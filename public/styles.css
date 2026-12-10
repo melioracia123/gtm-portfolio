@@ -647,7 +647,7 @@ a.case:hover .cv-pane.a{translate:0 -5px}a.case:hover .cv-pane.b{translate:0 3px
 .pk .ppf-clients .ppf-client:hover img{filter:none;opacity:1}
 .pk .ppf-client{font-size:16px;font-weight:600;letter-spacing:-.03em}
 .pk .ppf-cta{color:#0C0D10}
-.pk .ppf-cta-lg{background:var(--acc-fill,#3F5FE8);color:#fff}
+.pk .ppf-cta-lg{background:var(--acc-fill,#6E4DFF);color:#fff}
 .pk .ppf-cta:hover{color:#fff}
 .pk .ppf-thumb{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 
@@ -665,9 +665,9 @@ a.case:hover .cv-pane.a{translate:0 -5px}a.case:hover .cv-pane.b{translate:0 3px
 .pk-sign-links{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0}
 .pk-sign-links a{font-size:14px;text-decoration:none;padding:8px 14px;border-radius:999px;background:#1C1D23;color:var(--ink);transition:background-color .2s}
 .pk-sign-links a:hover{background:#2B2C34}
-.pk-sign-links a:first-child{background:var(--acc-fill,#3F5FE8)}
+.pk-sign-links a:first-child{background:var(--acc-fill,#6E4DFF)}
 @media (prefers-reduced-motion:reduce){.bf,.bf-view.on{animation:none;opacity:1;filter:none;translate:none}}
-@media (max-width:480px){.pk .ppf-brand{font-size:0}.pk .ppf-brand::before{content:"GM";font-size:15px}}
+@media (max-width:480px){.pk .ppf-brand-t{display:none}}
 
 /* ===== Theme: purple on black, type you can swap (see the tuner, ?tune) ===== */
 :root{--display:'Host Grotesk',system-ui,sans-serif;--head:var(--display);--body:'Host Grotesk',system-ui,sans-serif;--serif-it:'Newsreader',Georgia,serif}
@@ -733,3 +733,6 @@ body{font-family:var(--body)}
 .sl-title{display:block;font-size:clamp(1.25rem,2.1vw,2.1rem);line-height:1.04;font-weight:500;letter-spacing:-.025em}
 .sl-note{display:block;margin-top:.9em;font-size:12px;line-height:1.35}
 @media (max-width:639px){.sl-note,.sl-head span{display:none}.sl-head,.sl-switch{top:20px;font-size:14px}.sl-switch{gap:12px}.sl-field{border-radius:22px}.pk-scatter{padding:0 12px}}
+
+.sweep{height:24px;width:auto;flex:none;color:var(--acc-fill,#6E4DFF);fill:none;stroke:currentColor;stroke-width:4.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+@media (max-width:480px){.nav .brand>span{display:none}}

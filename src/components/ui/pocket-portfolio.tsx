@@ -415,7 +415,8 @@ const PPF_CSS = `
 .ppf-facts-row dd{margin:2px 0 0;font-size:11px;color:var(--ppf-soft);line-height:1.3}
 .ppf-badge{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:999px;background:var(--ppf-card);color:var(--ppf-soft);white-space:nowrap}
 .ppf-cta-lg{align-self:flex-start;height:36px;padding:0 16px;font-size:13px;margin-top:16px}
-.ppf-brand{display:inline-flex;align-items:center;height:30px;font-size:15px;font-weight:650;letter-spacing:-.03em;white-space:nowrap}
+.ppf-sweep{height:24px;width:auto;flex:none;color:var(--acc-fill,#6E4DFF);fill:none;stroke:currentColor;stroke-width:4.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ppf-brand{display:inline-flex;align-items:center;gap:10px;height:30px;font-size:15px;font-weight:650;letter-spacing:-.03em;white-space:nowrap}
 .ppf-cos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ppf-cos li{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:84px;padding:12px;border-radius:14px;background:var(--ppf-inner);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .25s,background-color .25s}
 .ppf-cos li:hover{box-shadow:inset 0 0 0 1px var(--ppf-accent)}
@@ -981,7 +982,7 @@ export default function PocketPortfolio({
               aria-label={"Back to top — " + name}
               onClick={() => infoRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })}
             >
-              {brand ? <span className="ppf-brand">{brand}</span> : <LogoMark />}
+              {brand ? <span className="ppf-brand"><svg className="ppf-sweep" viewBox="9 17 145 75" aria-hidden="true"><path d="M64 31C55 20 34 24 22 39 9 55 16 74 33 74c15 0 26-12 31-26m-26 6c10-5 21-7 32-7m-11 23c11-22 25-46 34-44 6 2-2 20-6 34 10-13 22-28 28-25 5 2-1 16 4 22 4 6 14 4 22-2 4-3 9-4 9 2-1 12-36 19-78 21-26 1-43 4-56 11" /></svg><span className="ppf-brand-t">{brand}</span></span> : <LogoMark />}
             </button>
             <div className="ppf-pills">
               {sections.map((id) => (
