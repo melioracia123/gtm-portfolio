@@ -7,10 +7,12 @@ import Tool from '../../components/Tool.astro';
 import Slot from '../../components/Slot.astro';
 export function getStaticPaths() { return flagships.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
 const { s } = Astro.props;
-const pw = process.env.LOCK_PASSWORD || 'preview-2026';
+// No default password: without LOCK_PASSWORD the private part is left out of the build entirely.
+const pw = process.env.LOCK_PASSWORD?.trim() || '';
+if (!pw && s.locked) console.warn(`[lock] LOCK_PASSWORD is not set: locked content of "${s.slug}" is left out of this build.`);
 const mode = s.locked === 'detail' ? 'detail' : s.locked ? 'full' : 'open';
 const publicBody = mode === 'detail' ? caseBody(s, 'public') : mode === 'open' ? caseBody(s) : '';
-const locked = mode === 'full' ? await encrypt(caseBody(s, 'public') + caseBody(s, 'private'), pw) : mode === 'detail' ? await encrypt(caseBody(s, 'private'), pw) : null;
+const locked = !pw ? null : mode === 'full' ? await encrypt(caseBody(s, 'public') + caseBody(s, 'private'), pw) : mode === 'detail' ? await encrypt(caseBody(s, 'private'), pw) : null;
 const base = import.meta.env.BASE_URL;
 ---
 <Base title={`${s.title} · ${site.name}`} description={s.oneLine}>
@@ -40,6 +42,12 @@ const base = import.meta.env.BASE_URL;
         <form class="pw" id="pwform"><label for="pw" class="sr" style="position:absolute;left:-9999px">Password</label><input id="pw" type="password" placeholder="Enter password" autocomplete="off" /><button class="btn" type="submit">Unlock →</button></form>
         <p class="err" id="err"></p>
         <p><a href={`mailto:${site.email}?subject=Access: ${s.title}`}>No password? Ask me for one ↗</a></p>
+      </section>
+    ) : mode !== 'open' ? (
+      <section class="block glass locked" id="lock-missing">
+        <div class="lock-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+        <h2>Locked content <span>isn't in this build.</span></h2>
+        <p><a href={`mailto:${site.email}?subject=Access: ${s.title}`}>Ask me for access ↗</a></p>
       </section>
     ) : null}
     <div id="unlocked"></div>
