@@ -243,3 +243,24 @@ a.case:hover{border-color:rgba(91,124,255,.55);transform:translateY(-2px);backgr
 }
 .ex-detail,.node-detail{scroll-margin-top:120px;scroll-margin-bottom:16px}
 a:focus-visible,button:focus-visible,input:focus-visible,.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* toolkit: logo tiles per layer with a detail panel (depth + systems that used the tool) */
+.tk-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}.tk-head h2{margin:0}
+.tk-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);overflow:hidden}
+.tk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;padding:16px;align-content:start}
+.tk-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,transform .2s var(--ease)}
+.tk-tile:hover{border-color:rgba(255,255,255,.22);transform:translateY(-1px)}
+.tk-tile[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}
+.tk-tile b{font-size:14px;font-weight:600;line-height:1.2}
+.tk-logo{width:40px;height:40px;flex:none;border-radius:10px;background:var(--ink);display:flex;align-items:center;justify-content:center;color:var(--bg);font:700 16px 'Inter Tight'}
+.tk-logo img{width:28px;height:28px;object-fit:contain;border-radius:4px}
+.tk-logo.lg{width:52px;height:52px;border-radius:14px}.tk-logo.lg img{width:36px;height:36px}
+.tk-count{position:absolute;top:12px;right:12px;font:500 11px 'JetBrains Mono',monospace;color:var(--mute)}
+.tk-detail{border-left:1px solid var(--line);padding:20px;background:rgba(0,0,0,.18)}
+.tk-d:not([hidden]){animation:slideIn .3s var(--ease)}
+.tk-d-head{display:flex;gap:14px;align-items:center}.tk-d-head b{display:block;font:600 19px 'Inter Tight';letter-spacing:-.01em;margin-bottom:4px}
+.tk-used{display:flex;flex-direction:column;margin-top:18px}
+.tk-used>*{padding:10px 0;border-top:1px solid var(--line);font-size:14px}.tk-used>.muted{border-top:0;padding-top:0}
+.tk-used a{color:var(--ink);text-decoration:none}.tk-used a:hover{color:var(--acc)}
+.tk-detail>.tk-d>p{margin:18px 0 0}
+@media (max-width:760px){.tk-panel{grid-template-columns:minmax(0,1fr)}.tk-detail{border-left:0;border-top:1px solid var(--line)}.tk-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));padding:12px}.tk-tile{padding:12px}.tk-count{display:none}}
+@media (prefers-reduced-motion:reduce){.tk-d:not([hidden]){animation:none}.tk-tile:hover{transform:none}}

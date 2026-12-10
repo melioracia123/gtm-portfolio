@@ -5,16 +5,56 @@ import { systemsUsing } from '../data';
 import { logoFor } from '../data/logos';
 const base = import.meta.env.BASE_URL;
 const label = ['', 'Familiar', 'Regular use', 'Owned in production'];
+const lock = '<svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+// Per layer: every tool with its depth and the systems that used it. The detail panel opens on the most-used tool.
+const layers = toolLayers.map((l) => {
+  const tools = l.tools.map(([t, lv]) => ({ t, lv, f: logoFor(t), used: systemsUsing(t).map((s) => ({ title: s.title, slug: s.slug, page: s.tier === 'flagship', locked: !!s.locked })) }));
+  const first = tools.reduce((a, b, i) => (b.used.length > tools[a].used.length ? i : a), 0);
+  return { layer: l.layer, tools, first };
+});
 ---
 <Base title="Toolkit · Giorgi Melikishvili" active="Toolkit">
-  <section class="wrap hero"><span class="eyebrow">Toolkit</span><h1 style="font-size:clamp(44px,7vw,88px)">The stack, <span>by layer.</span></h1><p class="sub">What each layer does, how deep I go with each tool, and where I've used it.</p></section>
-  <section class="wrap">{toolLayers.map((l) => (
-    <div class="block"><h2>{l.layer}</h2><div class="tool-grid">{l.tools.map(([t, lv]) => {
-      const used = systemsUsing(t); const f = logoFor(t);
-      return <div class="glass tool-card reveal">
-        <div class="tc-head">{f ? <img src={`${base}logos/${f}`} width="30" height="30" alt="" /> : <span class="avatar ph">{t[0]}</span>}<div><b>{t}</b><span class="depth">{[1,2,3].map((n) => <i class={n <= lv ? 'on' : ''}></i>)} {label[lv]}</span></div></div>
-        {used.length > 0 ? <div class="tc-used">{used.map((s) => s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}{s.locked && <Fragment set:html={' '+`<svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`} />}</a> : <span>{s.title}</span>)}</div> : null}
-      </div>;
-    })}</div></div>
+  <section class="wrap hero"><span class="eyebrow">Toolkit</span><h1 style="font-size:clamp(44px,7vw,88px)">The stack, <span>by layer.</span></h1><p class="sub">What I use at each layer, how deep I go with it, and where it shipped. Pick a tool to see the systems behind it.</p></section>
+  <section class="wrap">{layers.map((l, li) => (
+    <div class="block tk-layer reveal">
+      <div class="tk-head"><h2>{l.layer}</h2><span class="muted small">{l.tools.length} tools</span></div>
+      <div class="glass tk-panel">
+        <div class="tk-grid" role="list">{l.tools.map((x, i) => (
+          <button class="tk-tile" type="button" role="listitem" aria-pressed={i === l.first ? 'true' : 'false'} data-layer={li} data-i={i}>
+            <span class="tk-logo">{x.f ? <img src={`${base}logos/${x.f}`} width="28" height="28" alt="" loading="lazy" /> : <span>{x.t[0]}</span>}</span>
+            <b>{x.t}</b>
+            <span class="depth" aria-label={label[x.lv]}>{[1, 2, 3].map((n) => <i class={n <= x.lv ? 'on' : ''}></i>)}</span>
+            {x.used.length > 0 && <span class="tk-count">{x.used.length} {x.used.length === 1 ? 'system' : 'systems'}</span>}
+          </button>))}
+        </div>
+        <div class="tk-detail" aria-live="polite">{l.tools.map((x, i) => (
+          <div class="tk-d" data-i={i} hidden={i !== l.first}>
+            <div class="tk-d-head">
+              <span class="tk-logo lg">{x.f ? <img src={`${base}logos/${x.f}`} width="36" height="36" alt="" loading="lazy" /> : <span>{x.t[0]}</span>}</span>
+              <div><b>{x.t}</b><span class="depth">{[1, 2, 3].map((n) => <i class={n <= x.lv ? 'on' : ''}></i>)} {label[x.lv]}</span></div>
+            </div>
+            {x.used.length > 0
+              ? <div class="tk-used"><span class="muted small">Used in</span>{x.used.map((s) => s.page ? <a href={`${base}systems/${s.slug}/`}>{s.title}{s.locked && <Fragment set:html={' ' + lock} />}</a> : <span>{s.title}</span>)}</div>
+              : <p class="muted small">Used in client work that isn't written up here yet</p>}
+          </div>))}
+        </div>
+      </div>
+    </div>
   ))}</section>
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      document.querySelectorAll<HTMLElement>('.tk-panel').forEach((panel) => {
+        const tiles = panel.querySelectorAll<HTMLButtonElement>('.tk-tile');
+        const pick = (b: HTMLButtonElement) => {
+          tiles.forEach((t) => t.setAttribute('aria-pressed', t === b ? 'true' : 'false'));
+          panel.querySelectorAll<HTMLElement>('.tk-d').forEach((d) => (d.hidden = d.dataset.i !== b.dataset.i));
+        };
+        const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+        tiles.forEach((b) => {
+          b.addEventListener('click', () => pick(b));
+          if (hover) b.addEventListener('mouseenter', () => pick(b));
+        });
+      });
+    });
+  </script>
 </Base>
