@@ -8,20 +8,25 @@ export const problemTitle = (id: string) => problems.find((p) => p.id === id)?.t
 const legend: Record<string, string> = { trigger: 'Trigger', step: 'Step', ai: 'AI', gate: 'Gate', output: 'Output' };
 
 // The case body as an HTML string, so locked cases can be encrypted whole.
-export function caseBody(s: System): string {
+export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'): string {
   const nodes = (s.nodes ?? []).map((n, i) => `
     <li><button class="node node-${n.type}" data-i="${i}" aria-expanded="${i === 0}">
       <span class="node-type">${legend[n.type]}</span><span class="node-label">${esc(n.label)}</span><span class="node-tool">${esc(n.tool)}</span>
-    </button></li>`).join('<li class="arrow" aria-hidden="true">→</li>');
+    </button></li>`).map((h, i) => (i ? `<li class="arrow" aria-hidden="true" style="--d:${(i - 1) * 0.22}s">→</li>` : '') + h).join('');
   const details = (s.nodes ?? []).map((n, i) => `<div class="node-detail" data-i="${i}" ${i ? 'hidden' : ''}><strong>${esc(n.label)}</strong> · <span class="muted">${esc(n.tool)}</span><p>${esc(n.detail)}</p></div>`).join('');
-  return `
+  const pub = `
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${esc(s.problem)}</p></section>` : ''}
   ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· click a step</span></h2>
-    <div class="diagram glass"><ol class="flow">${nodes}</ol>${details}
-    <p class="legend">${Object.entries(legend).map(([k, v]) => `<span class="lg lg-${k}">${v}</span>`).join('')}</p></div></section>` : ''}
+    <div class="diagram glass reveal"><ol class="flow">${nodes}</ol>${details}
+    <p class="legend">${Object.entries(legend).map(([k, v]) => `<span class="lg lg-${k}">${v}</span>`).join('')}</p></div></section>` : ''}`;
+  const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map((k) => `<div class="glass kpi-card"><span class="mono">${esc(k.label)}</span><b data-count>${esc(k.value)}</b><small>${esc(k.source)}</small></div>`).join('');
+  const priv = `
+  ${part !== 'all' && kpis ? `<section class="block"><h2>Numbers</h2><div class="kpi-strip">${kpis}</div></section>` : ''}
   ${s.decisions ? `<section class="block"><h2>Decisions that mattered</h2><div class="grid2">${s.decisions.map((d) => `<div class="glass card"><span class="mono">Decision</span><h3>${esc(d.title)}</h3><p>${esc(d.why)}</p></div>`).join('')}</div></section>` : ''}
   ${s.result ? `<section class="block"><h2>Result</h2><div class="glass card"><ul class="list">${s.result.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div></section>` : ''}
-  ${s.broke ? `<section class="block"><h2>What broke, and what I changed</h2><div class="glass card broke"><p>${esc(s.broke)}</p></div></section>` : ''}`;
+  ${s.broke ? `<section class="block"><h2>What broke, and what I changed</h2><div class="glass card broke"><p>${esc(s.broke)}</p></div></section>` : ''}
+  ${part !== 'all' && s.shots ? `<section class="block"><h2>Screens</h2><div class="shots">${s.shots.map((c) => `<figure><div class="slot" style="aspect-ratio:16/9">${esc(c)}</div><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div></section>` : ''}`;
+  return part === 'public' ? pub : part === 'private' ? priv : pub + priv;
 }
 
 export async function encrypt(html: string, password: string) {

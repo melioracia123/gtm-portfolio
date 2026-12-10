@@ -9,6 +9,7 @@ export default {
   problems: ['spam', 'connect', 'numbers', 'agents', 'crm'],
   tools: ['Smartlead', 'Inboxkit', 'MillionVerifier', 'Airtable', 'Make', 'n8n', 'Cloudflare Workers', 'Claude Code'],
   status: 'Live', period: '2026',
+  locked: 'detail', // live client: design public, numbers and screens locked
   kpis: [
     { value: '[X]%', label: 'bounce rate', source: '[CONFIRM] Smartlead, month' },
     { value: '[X]', label: 'mailboxes monitored', source: 'settle 68 / 36 / 100+ first' },

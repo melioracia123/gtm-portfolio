@@ -1,10 +1,76 @@
 ---
 import Base from '../../layouts/Base.astro';
-import CaseCard from '../../components/CaseCard.astro';
-import { flagships, cards } from '../../data';
+import { systems } from '../../data';
+import { problems, lenses } from '../../data/site';
+import { logoFor } from '../../data/logos';
+const base = import.meta.env.BASE_URL;
+const data = systems.map((s) => ({
+  slug: s.slug, title: s.title, one: s.oneLine, client: s.client, period: s.period, status: s.status, tier: s.tier,
+  locked: s.locked ?? false, problems: s.problems, lenses: s.lenses,
+  tools: s.tools.map((t) => ({ t, f: logoFor(t) })),
+  steps: s.locked === true ? [] : (s.nodes ?? []).map((n) => ({ type: n.type, label: n.label })),
+  kpis: s.locked ? [] : (s.kpis ?? (s.metric ? [s.metric] : [])).slice(0, 3),
+}));
+const count = (id: string) => systems.filter((s) => s.problems.includes(id as any)).length;
+const lcount = (id: string) => id === 'all' ? systems.length : systems.filter((s) => s.lenses.includes(id as any)).length;
 ---
 <Base title="Systems · Giorgi Melikishvili" active="Systems">
-  <section class="wrap hero"><h1 style="font-size:clamp(44px,7vw,88px)">Selected <span>systems.</span></h1><p class="sub">Each one is a real build, with the problem, the system, the decisions and what broke. Some are locked: ask me for access.</p></section>
-  <section class="wrap"><div class="bento">{flagships.map((s) => <CaseCard s={s} />)}</div>
-  <h3 class="sub-h">Also built</h3><div class="cases small-cases">{cards.map((s) => <CaseCard s={s} />)}</div></section>
+  <section class="wrap hero" style="padding-bottom:0"><span class="eyebrow">Systems explorer · {systems.length} builds</span><h1 style="font-size:clamp(40px,6vw,76px)">Pick a problem. <span>See what I built.</span></h1></section>
+  <section class="wrap explorer">
+    <aside class="glass ex-filters">
+      <span class="mono">Problem</span>
+      <div class="ex-group" id="f-problem">
+        <button class="ex-f" aria-pressed="true" data-v="all"><span>All</span><i>{systems.length}</i></button>
+        {problems.map((p) => count(p.id) > 0 && <button class="ex-f" aria-pressed="false" data-v={p.id}><span>{p.title}</span><i>{count(p.id)}</i></button>)}
+      </div>
+      <span class="mono">Role</span>
+      <div class="ex-group" id="f-lens">
+        {lenses.map((l, i) => <button class="ex-f" aria-pressed={i === 0 ? 'true' : 'false'} data-v={l.id}><span>{l.label}</span><i>{lcount(l.id)}</i></button>)}
+      </div>
+    </aside>
+    <div class="ex-list" id="ex-list">
+      {data.map((s, i) => (
+        <button class="glass ex-row" data-i={i} data-problems={s.problems.join(' ')} data-lenses={s.lenses.join(' ')} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <div class="ex-row-main">
+            <span class="mono">{s.client} · {s.period}{s.locked === true ? ' · 🔒 locked' : s.locked ? ' · part locked' : ''}</span>
+            <b>{s.title}</b>
+            <span class="ex-tools">{s.tools.slice(0, 4).map((x) => x.f ? <img src={`${base}logos/${x.f}`} width="16" height="16" alt={x.t} title={x.t} /> : <em>{x.t}</em>)}</span>
+          </div>
+          {s.kpis[0] ? <div class="ex-kpi"><span class="mono">{s.kpis[0].label}</span><b>{s.kpis[0].value}</b></div> : <div class="ex-kpi"><span class="mono">{s.tier === 'flagship' ? 'case study' : 'build'}</span><b>→</b></div>}
+        </button>))}
+      <p class="muted" id="ex-empty" hidden>Nothing published for this combination yet.</p>
+    </div>
+    <aside class="glass ex-detail" id="ex-detail" aria-live="polite"></aside>
+  </section>
+  <script define:vars={{ data, base }}>
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const det = document.getElementById('ex-detail');
+    const show = (i) => {
+      const s = data[i];
+      document.querySelectorAll('.ex-row').forEach((r) => r.setAttribute('aria-pressed', r.dataset.i == i ? 'true' : 'false'));
+      const steps = s.steps.length ? `<ol class="mini-flow">${s.steps.slice(0, 6).map((n) => `<li class="mf-${n.type}"><small>${n.type}</small>${esc(n.label)}</li>`).join('')}</ol>` : `<div class="slot" style="aspect-ratio:16/7">🔒 Diagram unlocks with the key</div>`;
+      const kpis = s.kpis.length ? `<div class="kpi-row">${s.kpis.map((k) => `<div class="kpi"><b>${esc(k.value)}</b><span>${esc(k.label)}</span></div>`).join('')}</div>` : '';
+      const tools = `<div class="tags">${s.tools.map((x) => `<span class="tag">${x.f ? `<img src="${base}logos/${x.f}" width="14" height="14" alt="">` : ''}${esc(x.t)}</span>`).join('')}</div>`;
+      const link = s.tier === 'flagship' ? `<a class="btn" href="${base}systems/${s.slug}/" style="justify-content:center">${s.locked === true ? 'Unlock the full case' : 'Open the full case'} →</a>` : `<span class="muted small">Short build. Ask me about it on a call.</span>`;
+      det.innerHTML = `<span class="mono">${esc(s.client)} · ${esc(s.period)} · ${esc(s.status)}</span><h3>${esc(s.title)}</h3><p>${esc(s.one)}</p>${steps}${kpis}${tools}${link}`;
+    };
+    let prob = 'all', lens = 'all';
+    const apply = () => {
+      let first = null, n = 0;
+      document.querySelectorAll('.ex-row').forEach((r) => {
+        const ok = (prob === 'all' || r.dataset.problems.split(' ').includes(prob)) && (lens === 'all' || r.dataset.lenses.split(' ').includes(lens));
+        r.hidden = !ok; if (ok) { n++; if (first === null) first = r.dataset.i; }
+      });
+      document.getElementById('ex-empty').hidden = n > 0;
+      if (first !== null) show(first); else det.innerHTML = '<span class="muted">Nothing here yet.</span>';
+    };
+    const group = (id, set) => document.querySelectorAll(`#${id} .ex-f`).forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll(`#${id} .ex-f`).forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      set(b.dataset.v); apply();
+    }));
+    group('f-problem', (v) => prob = v); group('f-lens', (v) => lens = v);
+    document.querySelectorAll('.ex-row').forEach((r) => r.addEventListener('click', () => show(r.dataset.i)));
+    const q = new URLSearchParams(location.search).get('problem');
+    if (q) document.querySelector(`#f-problem [data-v="${CSS.escape(q)}"]`)?.click(); else show(0);
+  </script>
 </Base>

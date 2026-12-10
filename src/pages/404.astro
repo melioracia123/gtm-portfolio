@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Not found · Giorgi Melikishvili">
+  <section class="wrap contact" style="padding-top:120px"><div class="glass contact-card">
+    <span class="mono">404</span>
+    <h2>This page <span class="muted">didn't route.</span></h2>
+    <p class="muted">Even good workflows hit a dead end sometimes.</p>
+    <div class="row" style="justify-content:center;margin-top:18px"><a class="btn" href={base}>Back home</a><a class="btn btn-ghost" href={`${base}systems/`}>See the systems</a></div>
+  </div></section>
+</Base>

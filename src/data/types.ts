@@ -15,7 +15,8 @@ export interface System {
   metric?: { value: string; label: string; source: string };
   kpis?: { value: string; label: string; source: string }[]; // shown as big panels on the case page
   shots?: string[];        // screenshot captions; files go in public/shots/<slug>-1.png etc.
-  locked?: boolean;       // body encrypted; unlock with a password you share
+  // true = whole case encrypted; 'detail' = problem + diagram public, the rest (KPIs, decisions, results, screens) encrypted
+  locked?: boolean | 'detail';
   problem?: string;
   nodes?: { type: NodeType; label: string; tool: string; detail: string }[];
   decisions?: { title: string; why: string }[];
