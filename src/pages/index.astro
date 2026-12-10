@@ -23,10 +23,10 @@ const logo = (t: string) => logoFor(t);
   <section class="wrap hero-grid">
     <div class="glass hero-main reveal">
       <div class="spot-grid" aria-hidden="true"></div>
-      <h1>{site.hook[0]}<br /><span>{site.hook[1]}</span></h1>
+      <h1>{site.hook[0]}<br /><span class="shimmer">{site.hook[1]}</span></h1>
       <p class="sub">{site.subShort}</p>
       <div class="row">
-        <a class="btn" href="#systems">See the systems</a>
+        <a class="btn btn-ix" href={"#systems"}><span class="ix-dot" aria-hidden="true"></span><span class="ix-a">See the systems</span><span class="ix-b" aria-hidden="true">See the systems →</span></a>
         <a class="text-link" href={site.cv} download>Download CV (PDF)</a>
       </div>
       <p class="hero-proof">{site.proof.filter((p) => !isPending(p.value)).map((p) => `${p.value} ${p.label}`).join(' · ')}</p>
@@ -81,9 +81,13 @@ const logo = (t: string) => logoFor(t);
 
   <section class="sec wrap" id="toolkit">
     <div class="sec-head"><h2>The <span>toolkit.</span></h2><p><a href={`${base}toolkit/`}>Full toolkit →</a></p></div>
-    <div class="glass toolkit reveal">
-      {toolLayers.map((l) => <div class="tool-layer"><h3>{l.layer}</h3><div class="chips">{l.tools.map(([t, lv]) => <button class="tool" data-tool={t}>{logo(t) && <img src={`${base}logos/${logo(t)}`} width="16" height="16" alt="" />}{t}<i>{[1,2,3].map((n) => <b class={n <= lv ? 'on' : ''}></b>)}</i></button>)}</div></div>)}
-      <div class="uses" id="uses" aria-live="polite"><span class="muted">Select a tool</span></div>
+    <div class="glass tkh reveal">
+      {toolLayers.map((l) => (
+        <div class="tkh-row">
+          <h3>{l.layer}<span>{l.tools.length}</span></h3>
+          <ul class="tkh-tools">{l.tools.map(([t, lv]) => <li><button type="button" class:list={['tkh-tool', { core: lv === 3 }]} data-tool={t} aria-pressed="false">{logo(t) ? <img src={`${base}logos/${logo(t)}`} width="18" height="18" alt="" loading="lazy" /> : <span class="tkh-mono">{t[0]}</span>}{t}</button></li>)}</ul>
+        </div>))}
+      <div class="tkh-foot"><p class="uses" id="uses" aria-live="polite"><span class="muted">Pick a tool to see where it shipped</span></p><span class="tkh-key"><i aria-hidden="true"></i>Bright: owned in production</span></div>
     </div>
   </section>
 
@@ -118,7 +122,7 @@ const logo = (t: string) => logoFor(t);
       <div class="cc-main">
         <h2>Let's find your <span>right buyers.</span></h2>
         <p class="sub">Tell me where pipeline leaks today. I'll tell you which layer I'd fix first.</p>
-        <div class="row"><a class="btn" href={site.bookingUrl}>Book a call</a><a class="btn btn-ghost" href={`mailto:${site.email}`}>Email me</a></div>
+        <div class="row"><a class="btn btn-ix" href={site.bookingUrl}><span class="ix-dot" aria-hidden="true"></span><span class="ix-a">Book a call</span><span class="ix-b" aria-hidden="true">Book a call →</span></a><a class="btn btn-ghost" href={`mailto:${site.email}`}>Email me</a></div>
       </div>
       <ol class="cc-steps" aria-label="How a first call goes">
         <li><b>You walk me through the pipeline</b><span>Tools, data, where leads stall</span></li>
@@ -165,11 +169,13 @@ const logo = (t: string) => logoFor(t);
     group('problem-chips', 'p', (v, b) => { prob = v; document.getElementById('fixline').textContent = b.dataset.fix ? 'How I fix it: ' + b.dataset.fix : ''; if (v !== 'all') document.getElementById('systems').scrollIntoView({ behavior: 'smooth' }); });
     group('lens-chips', 'l', (v) => { lens = v; });
     const uses = document.getElementById('uses');
-    document.querySelectorAll('.tool').forEach((b) => b.addEventListener('click', () => {
-      document.querySelectorAll('.tool').forEach((x) => x.classList.toggle('active', x === b));
+    const tools = document.querySelectorAll('.tkh-tool');
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    tools.forEach((b) => ['click', ...(fine ? ['mouseenter'] : [])].forEach((ev) => b.addEventListener(ev, () => {
+      tools.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
       const hits = index.filter((s) => s.tools.includes(b.dataset.tool));
-      uses.innerHTML = hits.length ? '<strong>' + b.dataset.tool + '</strong> in: ' + hits.map(link).join(' · ') : '<span class="muted">Used in client work not shown here yet.</span>';
-    }));
+      uses.innerHTML = hits.length ? '<strong>' + b.dataset.tool + '</strong> in: ' + hits.map(link).join(' · ') : '<strong>' + b.dataset.tool + '</strong> <span class="muted">· used in client work not written up here yet</span>';
+    })));
     const hitsBox = document.getElementById('stage-hits');
     const pick = (b) => {
       document.querySelectorAll('.stage').forEach((x) => x.classList.toggle('active', x === b));

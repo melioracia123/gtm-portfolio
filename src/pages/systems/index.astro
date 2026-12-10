@@ -56,7 +56,8 @@ const lcount = (id: string) => id === 'all' ? systems.length : systems.filter((s
       const kpis = s.kpis.length ? `<div class="kpi-row">${s.kpis.map((k) => `<div class="kpi"><b>${esc(k.value).replace(/\[X\]/g, '<span class="tbc-x" title="Number being confirmed">?</span>')}</b><span>${esc(k.label)}</span></div>`).join('')}</div>` : '';
       const tools = `<div class="tags">${s.tools.map((x) => `<span class="tag">${x.f ? `<img src="${base}logos/${x.f}" width="14" height="14" alt="">` : ''}${esc(x.t)}</span>`).join('')}</div>`;
       const link = s.tier === 'flagship' ? `<a class="btn" href="${base}systems/${s.slug}/" style="justify-content:center">${s.locked === true ? 'Unlock the full case' : 'Open the full case'} →</a>` : `<span class="muted small">Short build. Ask me about it on a call.</span>`;
-      det.innerHTML = `<span class="mono">${esc(s.client)} · ${esc(s.period)} · ${esc(s.status)}</span><h2 class="h-card">${esc(s.title)}</h2><p>${esc(s.one)}</p>${steps}${kpis}${tools}${link}`;
+      const cover = `<div class="cover cv-${(i % 4) + 1}" aria-hidden="true"><span class="cv-pane a"></span><span class="cv-pane b"></span><span class="cv-pane c"></span><span class="cv-no">${s.tier === 'flagship' ? 'Case file' : 'Build'} ${String(+i + 1).padStart(2, '0')}</span><span class="cv-logos">${s.tools.filter((x) => x.f).slice(0, 3).map((x) => `<img src="${base}logos/${x.f}" width="18" height="18" alt="">`).join('')}</span></div>`;
+      det.innerHTML = cover + `<span class="mono">${esc(s.client)} · ${esc(s.period)} · ${esc(s.status)}</span><h2 class="h-card">${esc(s.title)}</h2><p>${esc(s.one)}</p>${steps}${kpis}${tools}${link}`;
     };
     let prob = 'all', lens = 'all';
     const apply = () => {

@@ -27,7 +27,7 @@ const caseFiles = flagships.map((s, i) => ({
   name: s.title,
   meta: s.locked ? 'Locked' : s.status,
   href: `${base}systems/${s.slug}/`,
-  art: (['ember', 'dusk', 'verdant', 'aurora'] as const)[i % 4],
+  art: (['graphite', 'steel', 'graphite', 'steel'] as const)[i % 4],
 }));
 ---
 <Base title="Component lab" active="">
@@ -45,7 +45,7 @@ const caseFiles = flagships.map((s, i) => ({
     <h2>2 · Glass folder as a "case files" folder</h2>
     <p class="muted">Click the folder to open it. Each file links to a case.</p>
     <div class="lab-row lab-folder">
-      <GlassFolder client:visible label="Case files" art="ember" seed={11} tone="dark" action="none" files={caseFiles} />
+      <GlassFolder client:visible label="Case files" art="graphite" seed={11} tone="dark" action="none" files={caseFiles} />
     </div>
   </section>
   <style>

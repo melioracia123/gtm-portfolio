@@ -47,13 +47,19 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
     // Also used after a locked case is unlocked, so its diagram animates when it scrolls into view.
     (window as any).gmReveal = (root: ParentNode) => root.querySelectorAll('.reveal').forEach((el) => io ? io.observe(el) : el.classList.add('in'));
     (window as any).gmReveal(document);
-    // Numbers count up once, only when they are plain numbers.
-    document.querySelectorAll('[data-count]').forEach((el) => {
-      const m = el.textContent.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/); if (!m || !io) return;
-      const to = parseFloat(m[2]), dec = (m[2].split('.')[1] || '').length; let t0;
-      const run = (t) => { t0 ??= t; const p = Math.min(1, (t - t0) / 900); el.textContent = m[1] + (to * (1 - Math.pow(1 - p, 3))).toFixed(dec) + m[3]; if (p < 1) requestAnimationFrame(run); };
-      new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); requestAnimationFrame(run); } }).observe(el);
+    // Numbers roll into place once, digit by digit, like an odometer. Only plain numbers roll; "?" placeholders stay as they are.
+    (window as any).gmCount = (root: ParentNode) => root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+      const text = el.textContent?.trim() ?? '';
+      if (el.dataset.rolled || !/^\D*\d[\d,.]*\D*$/.test(text)) return;
+      el.dataset.rolled = '1'; el.setAttribute('aria-label', text);
+      let n = 0;
+      el.innerHTML = [...text].map((ch) => /\d/.test(ch)
+        ? `<span class="odo" aria-hidden="true" style="--n:${n++}"><span class="odo-s" style="--v:${ch}">${'0123456789'.split('').map((d) => `<span>${d}</span>`).join('')}</span></span>`
+        : `<span aria-hidden="true">${ch}</span>`).join('');
+      if (!io) { el.classList.add('rolled'); return; }
+      new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); requestAnimationFrame(() => el.classList.add('rolled')); } }).observe(el);
     });
+    (window as any).gmCount(document);
     });
   </script>
 </body>

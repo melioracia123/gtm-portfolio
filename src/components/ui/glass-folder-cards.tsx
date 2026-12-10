@@ -27,7 +27,7 @@ import * as React from "react"
  * Self-contained: React is the only import. No CSS file, no images, no fonts.
  */
 
-export type ArtPreset = "aurora" | "ember" | "dusk" | "glacier" | "verdant"
+export type ArtPreset = "aurora" | "ember" | "dusk" | "glacier" | "verdant" | "graphite" | "steel"
 
 export type ArtRecipe = {
   /** `marble` folds the colours through each other; `streak` pulls them into a long exposure. */
@@ -107,6 +107,26 @@ export type GlassFolderProps = {
 
 // #region art
 export const ART_PRESETS: Record<ArtPreset, ArtRecipe> = {
+  // smoked glass: graphite with one cold blue glint (added for the portfolio)
+  graphite: {
+    style: "streak",
+    colors: ["#0b0c10", "#15171d", "#262a33", "#3b4150", "#5b7cff", "#1a1d24", "#0d0e12"],
+    scale: 0.75,
+    warp: 1.3,
+    angle: -0.55,
+    gloss: 0.32,
+    veins: 0,
+  },
+  // brushed steel, cool and quiet (added for the portfolio)
+  steel: {
+    style: "streak",
+    colors: ["#101217", "#2a2e37", "#5f6673", "#a9b0bd", "#3a4050", "#171a20"],
+    scale: 0.7,
+    warp: 1.6,
+    angle: 0.4,
+    gloss: 0.28,
+    veins: 0,
+  },
   // a long exposure: blush, oxblood and steel pulled across the frame
   aurora: {
     style: "streak",

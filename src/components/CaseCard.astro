@@ -2,15 +2,24 @@
 import type { System } from '../data/types';
 import Tool from './Tool.astro';
 import { mark } from '../lib';
+import { logoFor } from '../data/logos';
 const { s } = Astro.props as { s: System };
 const href = `${import.meta.env.BASE_URL}systems/${s.slug}/`;
 const isPage = s.tier === 'flagship';
 const Tag = isPage ? 'a' : 'div';
 const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).slice(0, isPage ? 3 : 1);
 const [lead] = kpis;
+const logos = s.tools.slice(0, 3).map((t) => logoFor(t)).filter(Boolean);
 const lockIcon = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 ---
 <Tag class:list={['case', 'reveal', { flagship: isPage, 'is-locked': s.locked }]} href={isPage ? href : undefined} data-problems={s.problems.join(' ')} data-lenses={s.lenses.join(' ')}>
+  {isPage && (
+    <div class={`cover cv-${((s.order - 1) % 4) + 1}`} aria-hidden="true">
+      <span class="cv-pane a"></span><span class="cv-pane b"></span><span class="cv-pane c"></span>
+      <span class="cv-no">Case file {String(s.order).padStart(2, '0')}</span>
+      <span class="cv-logos">{logos.map((f) => <img src={`${import.meta.env.BASE_URL}logos/${f}`} width="18" height="18" alt="" loading="lazy" />)}</span>
+    </div>
+  )}
   <div class="meta">
     <span>{s.client}</span>
     <span class="meta-r">{s.locked ? <span class="lock"><Fragment set:html={lockIcon} /> {s.locked === 'detail' ? 'Part locked' : 'Locked'}</span> : <>{s.period} · {s.status}</>}</span>

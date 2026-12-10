@@ -36,12 +36,22 @@ const base = import.meta.env.BASE_URL;
     </div>
     {publicBody && <div set:html={publicBody} />}
     {locked ? (
-      <section class="block glass locked" id="lockbox" data-salt={locked.salt} data-iv={locked.iv} data-data={locked.data}>
-        <div class="lock-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
-        <h2>{mode === 'detail' ? <>The numbers and screens <span>are locked.</span></> : <>Locked, <span>for now.</span></>}</h2>{mode === 'detail' && <p class="muted" style="margin:-6px 0 18px">KPIs, decisions, results and real screenshots, for people I've shared the key with.</p>}
-        <form class="pw" id="pwform"><label for="pw" class="sr" style="position:absolute;left:-9999px">Password</label><input id="pw" type="password" placeholder="Enter password" autocomplete="off" /><button class="btn" type="submit">Unlock →</button></form>
-        <p class="err" id="err"></p>
-        <p><a href={`mailto:${site.email}?subject=Access: ${s.title}`}>No password? Ask me for one ↗</a></p>
+      <section class="block lockwrap" id="lockbox" data-salt={locked.salt} data-iv={locked.iv} data-data={locked.data}>
+        <div class="padlock" data-phase="closing">
+          <svg class="shackle" viewBox="0 0 182 222" fill="none" aria-hidden="true" focusable="false">
+            <defs><linearGradient id="sh-light" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="140"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs>
+            {[[27, '#3a3f4a', 0], [22, '#5a616f', -1], [17, '#7d8594', -2], [12, '#a3abba', -3], [7, '#cbd2de', -4], [2.6, '#f4f6fa', -4.6]].map(([w, c, o]) => <path class="sh-bar" d="M19 144V88a72 72 0 0 1 144 0V222" stroke-width={w} stroke={c} transform={`translate(${o} ${o})`} />)}
+            <path d="M19 144V88a72 72 0 0 1 144 0V222" stroke-width="27" stroke="url(#sh-light)" />
+            <path class="sh-grip" d="M19 144V88a72 72 0 0 1 144 0V222" stroke-width="44" stroke="transparent" />
+          </svg>
+          <div class="pl-card glass">
+            <span class="pl-collar" aria-hidden="true"></span><span class="pl-collar r" aria-hidden="true"></span>
+            <h2>{mode === 'detail' ? 'The numbers and screens are locked' : 'This case is locked'}</h2>
+            <p class="muted">{mode === 'detail' ? "KPIs, decisions, results and real screenshots, for people I've shared the key with." : 'Client details stay private. Enter the key I sent you.'}</p>
+            <form class="pl-form" id="pwform"><label for="pw" class="sr">Key</label><input id="pw" type="password" placeholder="Enter the key" autocomplete="off" spellcheck="false" /><button class="btn btn-ix" type="submit"><span class="ix-dot" aria-hidden="true"></span><span class="ix-a">Unlock</span><span class="ix-b" aria-hidden="true">Unlock →</span></button></form>
+            <div class="pl-foot"><span class="pl-status" id="err" role="status">Locked</span><a href={`mailto:${site.email}?subject=Access: ${s.title}`}>No key? Ask me ↗</a></div>
+          </div>
+        </div>
       </section>
     ) : mode !== 'open' ? (
       <section class="block glass locked" id="lock-missing">
@@ -55,29 +65,91 @@ const base = import.meta.env.BASE_URL;
   </article>
   <script>
     document.addEventListener('astro:page-load', () => {
-    if (!document.querySelector('.diagram, #lockbox')) return;
-    // Diagram: click a step to see its detail.
+    if (!document.querySelector('[data-wf], #lockbox')) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Workflow canvas: wires between step cards, drawn from where the cards actually sit, so they follow any layout.
+    function draw(wf) {
+      const canvas = wf.querySelector('.wf-canvas'), svg = wf.querySelector('.wf-wires');
+      const nodes = [...wf.querySelectorAll('.wf-node')];
+      const c = canvas.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${c.width} ${c.height}`);
+      const on = +(wf.querySelector('.wf-node[aria-pressed="true"]')?.dataset.i ?? 0);
+      let out = '';
+      for (let i = 1; i < nodes.length; i++) {
+        const a = nodes[i - 1].getBoundingClientRect(), b = nodes[i].getBoundingClientRect();
+        const x1 = a.left + a.width / 2 - c.left, y1 = a.bottom - c.top, x2 = b.left + b.width / 2 - c.left, y2 = b.top - c.top;
+        const dy = Math.max(18, (y2 - y1) * 0.6);
+        const d = `M${x1} ${y1}C${x1} ${y1 + dy} ${x2} ${y2 - dy} ${x2} ${y2}`;
+        const hot = i === on || i === on + 1;
+        out += `<path class="wf-wire${hot ? ' hot' : ''}" d="${d}"/>${hot ? `<path class="wf-run" d="${d}"/>` : ''}<circle class="wf-port${hot ? ' hot' : ''}" cx="${x1}" cy="${y1}" r="3.5"/>`;
+      }
+      svg.innerHTML = out;
+    }
     function wire(root) {
-      root.querySelectorAll('.node').forEach((n) => n.addEventListener('click', () => {
-        root.querySelectorAll('.node').forEach((x) => x.setAttribute('aria-expanded', x === n ? 'true' : 'false'));
-        root.querySelectorAll('.node-detail').forEach((d) => d.hidden = d.dataset.i !== n.dataset.i);
-        // On phones the steps stack, so bring the opened detail into view.
-        if (matchMedia('(max-width: 700px)').matches) root.querySelector(`.node-detail[data-i="${n.dataset.i}"]`)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      }));
+      root.querySelectorAll('[data-wf]').forEach((wf) => {
+        const nodes = [...wf.querySelectorAll('.wf-node')];
+        const pick = (i, focus) => {
+          i = (i + nodes.length) % nodes.length;
+          nodes.forEach((n) => n.setAttribute('aria-pressed', n.dataset.i == i ? 'true' : 'false'));
+          wf.querySelectorAll('.wf-pane').forEach((p) => (p.hidden = p.dataset.i != i));
+          draw(wf);
+          if (focus) nodes[i].focus({ preventScroll: true });
+          // On phones the inspector sits under the steps, so bring it into view.
+          if (matchMedia('(max-width: 860px)').matches) wf.querySelector('.wf-inspector').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+        };
+        nodes.forEach((n) => n.addEventListener('click', () => pick(+n.dataset.i)));
+        wf.querySelectorAll('.wf-go').forEach((b) => b.addEventListener('click', () => {
+          const cur = +(wf.querySelector('.wf-node[aria-pressed="true"]')?.dataset.i ?? 0);
+          pick(cur + +b.dataset.d);
+        }));
+        new ResizeObserver(() => draw(wf)).observe(wf.querySelector('.wf-canvas'));
+        draw(wf);
+      });
     }
     wire(document);
+
+    // Padlock: closes when it appears, holds against a pull, shakes on a wrong key, opens on the right one.
     const box = document.getElementById('lockbox');
     if (box) {
+      const lock = box.querySelector('.padlock'), status = document.getElementById('err'), input = document.getElementById('pw');
+      const phase = (p) => (lock.dataset.phase = p);
+      const wait = (ms) => new Promise((r) => setTimeout(r, calm ? ms / 4 : ms));
+      wait(450).then(() => lock.dataset.phase === 'closing' && phase('idle'));
       const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-      const tryOpen = async (pw) => {
+      const decrypt = async (pw) => {
         const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
         const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(box.dataset.salt), iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-        const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.dataset.iv) }, key, b64(box.dataset.data)));
-        const out = document.getElementById('unlocked'); out.innerHTML = html; box.remove(); window.gmReveal ? window.gmReveal(out) : out.querySelectorAll('.reveal').forEach((e) => e.classList.add('in')); wire(out);
+        return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.dataset.iv) }, key, b64(box.dataset.data)));
+      };
+      const show = (html) => {
+        const out = document.getElementById('unlocked'); out.innerHTML = html; box.remove();
+        window.gmReveal ? window.gmReveal(out) : out.querySelectorAll('.reveal').forEach((e) => e.classList.add('in'));
+        window.gmCount?.(out); wire(out);
+      };
+      const tryOpen = async (pw, quiet) => {
+        phase('checking'); status.textContent = 'Checking'; status.classList.add('shimmer');
+        try {
+          const [html] = await Promise.all([decrypt(pw), wait(520)]);
+          status.classList.remove('shimmer'); status.textContent = 'Key accepted'; phase('open');
+          await wait(900); show(html);
+        } catch {
+          status.classList.remove('shimmer');
+          if (quiet) { phase('idle'); status.textContent = 'Locked'; return; }
+          phase('wrong'); status.textContent = 'That key did not work. Try again.';
+          await wait(1100); phase('idle'); input.select();
+        }
       };
       const k = new URLSearchParams(location.hash.slice(1)).get('key');
-      if (k) tryOpen(k).catch(() => {});
-      document.getElementById('pwform').addEventListener('submit', (e) => { e.preventDefault(); tryOpen(document.getElementById('pw').value).catch(() => document.getElementById('err').textContent = 'That password did not work.'); });
+      if (k) tryOpen(k, true);
+      document.getElementById('pwform').addEventListener('submit', (e) => { e.preventDefault(); if (input.value && lock.dataset.phase === 'idle') tryOpen(input.value); });
+      // Pull the shackle: it gives a little, then springs back. It never opens without the key.
+      const grip = box.querySelector('.sh-grip'); let from = null;
+      const resist = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) / lim + 1));
+      grip.addEventListener('pointerdown', (e) => { if (lock.dataset.phase === 'open') return; e.preventDefault(); grip.setPointerCapture(e.pointerId); from = [e.clientX, e.clientY]; lock.classList.add('pulling'); });
+      grip.addEventListener('pointermove', (e) => { if (!from) return; const x = resist(e.clientX - from[0], 36), y = resist(e.clientY - from[1], 40); lock.style.setProperty('--px', x + 'px'); lock.style.setProperty('--py', y + 'px'); lock.style.setProperty('--pr', x * 0.14 + 'deg'); });
+      const letGo = () => { if (!from) return; from = null; lock.classList.remove('pulling'); ['--px', '--py', '--pr'].forEach((v) => lock.style.removeProperty(v)); };
+      grip.addEventListener('pointerup', letGo); grip.addEventListener('pointercancel', letGo);
     }
     });
   </script>
