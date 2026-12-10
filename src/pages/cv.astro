@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Slot from '../components/Slot.astro';
 import Tool from '../components/Tool.astro';
 import { site, quotes } from '../data/site';
-import { experience, education, upwork } from '../data/cv';
+import { experience, education, upwork, upworkStats as us } from '../data/cv';
 import { flagships, cards } from '../data';
 const base = import.meta.env.BASE_URL;
 ---
@@ -12,13 +12,22 @@ const base = import.meta.env.BASE_URL;
   <section class="wrap cv-grid">
     <aside class="cv-side">
       <div class="glass card">
-        {site.photo ? <img src={site.photo} alt={site.name} class="photo" /> : <Slot label="Headshot · square" ratio="1/1" />}
+        {site.photoCv || site.photo ? <img src={site.photoCv || site.photo} alt={site.name} class="photo" width="640" height="640" /> : <Slot label="Headshot · square" ratio="1/1" />}
         <h2 class="h-card" style="margin-top:14px">{site.name}</h2>
         <span class="mono">{site.role} · {site.location}</span>
         <a class="btn" style="margin-top:14px;justify-content:center" href={site.cv} download>⤓ Download CV (PDF)</a>
         <div class="row" style="margin-top:10px"><a class="chip" href={site.linkedin}>LinkedIn</a>{site.upwork && <a class="chip" href={site.upwork}>Upwork</a>}<a class="chip" href={`mailto:${site.email}`}>Email</a></div>
       </div>
-      <div class="glass card"><span class="mono">Upwork</span><div class="kpi-row"><div class="kpi"><b>{upwork.length}</b><span>recent jobs</span></div></div></div>
+      <div class="glass card up-card">
+        <div class="up-head"><img src={`${base}logos/upwork.svg`} alt="Upwork" width="44" height="18" />{site.upwork && <a class="small" href={site.upwork}>Profile ↗</a>}</div>
+        <dl class="up-stats">
+          <div><dt>{us.earned}</dt><dd>earned</dd></div>
+          <div><dt>{us.jobs}</dt><dd>jobs done<br /><span>{us.fixed} fixed · {us.hourly} hourly</span></dd></div>
+          {us.hours && <div><dt>{us.hours}</dt><dd>hours</dd></div>}
+          <div><dt>{us.reviews}</dt><dd>client reviews</dd></div>
+        </dl>
+        <small class="muted">From the Upwork profile, {us.asOf}</small>
+      </div>
       <div class="glass card"><span class="mono">Education</span><p><b>{education.school}</b><br />{education.what} · {education.when}</p></div>
     </aside>
     <div class="cv-main">

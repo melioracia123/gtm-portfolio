@@ -9,11 +9,12 @@ export const site = {
   bookingUrl: 'mailto:giorgiimeliqishvilii@gmail.com?subject=Intro%20call', // [CONFIRM] swap for your Cal.com or Calendly link
   email: 'giorgiimeliqishvilii@gmail.com',
   linkedin: 'https://www.linkedin.com/in/giorgi-melikishvili-/',
-  upwork: '', // [CONFIRM] your Upwork profile URL; the link stays hidden while this is empty
+  upwork: 'https://www.upwork.com/freelancers/~01efee09bdd13f88ec',
   cv: '/Giorgi-Melikishvili-CV.pdf', // replace the PDF in public/ to update
   // Media slots. Leave '' to show a dashed placeholder.
   ogImage: '',     // full URL of the 1200x630 share image once you have it (GPT prompt 1 in the design doc)
-  photo: '',        // e.g. '/media/giorgi.jpg' (4:5 portrait)
+  photo: '/media/giorgi-portrait.webp', // home page portrait (square)
+  photoCv: '/media/giorgi-cv.webp',     // CV page portrait (square)
   photoWork: '',    // e.g. '/media/at-work.jpg' (4:3, desk / whiteboard / call)
   voiceIntro: '',   // e.g. '/media/intro.mp3' (ElevenLabs clone, 25-45 s)
   voiceTranscript: "Hi, I'm Giorgi. I build the systems behind outbound and RevOps: who to talk to, when, and with what context. Have a look around, and if something here looks like your problem, book a call.",

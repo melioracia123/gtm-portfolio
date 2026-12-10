@@ -431,7 +431,7 @@ const PPF_CSS = `
 .ppf-facts-row dd{margin:2px 0 0;font-size:11px;color:var(--ppf-soft);line-height:1.3}
 .ppf-badge{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:999px;background:var(--ppf-card);color:var(--ppf-soft);white-space:nowrap}
 .ppf-cta-lg{align-self:flex-start;height:36px;padding:0 16px;font-size:13px;margin-top:16px}
-.ppf-sweep{height:30px;width:auto;flex:none;color:var(--acc-fill,#6E4DFF);fill:none;stroke:currentColor;stroke-width:4.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ppf-sweep{height:30px;width:auto;flex:none;color:var(--acc-fill,#6E4DFF);fill:currentColor}
 .ppf-brand{display:inline-flex;align-items:center;gap:10px;height:30px;font-size:15px;font-weight:650;letter-spacing:-.03em;white-space:nowrap}
 .ppf-cos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ppf-cos li{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:84px;padding:12px;border-radius:14px;background:var(--ppf-inner);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .25s,background-color .25s}
