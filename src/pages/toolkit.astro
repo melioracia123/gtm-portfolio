@@ -13,7 +13,7 @@ const label = ['', 'Familiar', 'Regular use', 'Owned in production'];
       const used = systemsUsing(t); const f = logoFor(t);
       return <div class="glass tool-card reveal">
         <div class="tc-head">{f ? <img src={`${base}logos/${f}`} width="30" height="30" alt="" /> : <span class="avatar ph">{t[0]}</span>}<div><b>{t}</b><span class="depth">{[1,2,3].map((n) => <i class={n <= lv ? 'on' : ''}></i>)} {label[lv]}</span></div></div>
-        {used.length > 0 ? <div class="tc-used">{used.map((s) => s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}{s.locked && ' 🔒'}</a> : <span>{s.title}</span>)}</div> : null}
+        {used.length > 0 ? <div class="tc-used">{used.map((s) => s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}{s.locked && <Fragment set:html={' '+`<svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`} />}</a> : <span>{s.title}</span>)}</div> : null}
       </div>;
     })}</div></div>
   ))}</section>

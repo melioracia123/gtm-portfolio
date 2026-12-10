@@ -53,6 +53,8 @@ const base = import.meta.env.BASE_URL;
       root.querySelectorAll('.node').forEach((n) => n.addEventListener('click', () => {
         root.querySelectorAll('.node').forEach((x) => x.setAttribute('aria-expanded', x === n ? 'true' : 'false'));
         root.querySelectorAll('.node-detail').forEach((d) => d.hidden = d.dataset.i !== n.dataset.i);
+        // On phones the steps stack, so bring the opened detail into view.
+        if (matchMedia('(max-width: 700px)').matches) root.querySelector(`.node-detail[data-i="${n.dataset.i}"]`)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }));
     }
     wire(document);

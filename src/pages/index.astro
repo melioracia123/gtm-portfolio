@@ -71,13 +71,13 @@ const sampleWeeks = [0.34, 0.41, 0.38, 0.47, 0.44, 0.55, 0.52, 0.61, 0.66, 0.63,
   </section>
 
   <section class="sec wrap" id="pipeline">
-    <div class="sec-head"><h2>One pipeline, <span>five layers.</span></h2><p>Hover a layer.</p></div>
+    <div class="sec-head"><h2>One pipeline, <span>five layers.</span></h2><p>Pick a layer to see the systems that touch it</p></div>
     <div class="glass pipeline reveal">
       <ol class="stages">{stages.map((s, i) => <>
         {i > 0 && <li class="stage-arrow" aria-hidden="true">→</li>}
         <li><button class="stage" type="button" data-problems={s.problems.join(' ')}><span class="mono">{s.n}</span><b>{s.name}</b><small>{s.what}</small></button></li>
       </>)}</ol>
-      <div class="stage-hits" id="stage-hits"><span class="muted">Select a layer.</span></div>
+      <div class="stage-hits" id="stage-hits"><span class="muted">Select a layer</span></div>
     </div>
   </section>
 
@@ -98,7 +98,7 @@ const sampleWeeks = [0.34, 0.41, 0.38, 0.47, 0.44, 0.55, 0.52, 0.61, 0.66, 0.63,
     <div class="sec-head"><h2>The <span>toolkit.</span></h2><p><a href={`${base}toolkit/`}>Full toolkit →</a></p></div>
     <div class="glass toolkit reveal">
       {toolLayers.map((l) => <div class="tool-layer"><h3>{l.layer}</h3><div class="chips">{l.tools.map(([t, lv]) => <button class="tool" data-tool={t}>{logo(t) && <img src={`${base}logos/${logo(t)}`} width="16" height="16" alt="" />}{t}<i>{[1,2,3].map((n) => <b class={n <= lv ? 'on' : ''}></b>)}</i></button>)}</div></div>)}
-      <div class="uses" id="uses" aria-live="polite"><span class="muted">Select a tool.</span></div>
+      <div class="uses" id="uses" aria-live="polite"><span class="muted">Select a tool</span></div>
     </div>
   </section>
 
@@ -126,7 +126,7 @@ const sampleWeeks = [0.34, 0.41, 0.38, 0.47, 0.44, 0.55, 0.52, 0.61, 0.66, 0.63,
     document.addEventListener('astro:page-load', () => {
     const holder = document.getElementById('home-data'); if (!holder) return;
     const index = JSON.parse(holder.textContent);
-    const link = (s) => s.page ? `<a href="systems/${s.slug}/index.html">${s.title}${s.locked ? ' 🔒' : ''}</a>` : `<span>${s.title}</span>`;
+    const link = (s) => s.page ? `<a href="systems/${s.slug}/index.html">${s.title}${s.locked ? ' <svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' : ''}</a>` : `<span>${s.title}</span>`;
     let prob = 'all', lens = 'all';
     const apply = () => {
       let shown = 0;

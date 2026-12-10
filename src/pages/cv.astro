@@ -32,7 +32,7 @@ const base = import.meta.env.BASE_URL;
       </div>
       <div class="glass card"><span class="mono">Projects</span>
         <div class="proj-list">{[...flagships, ...cards].map((s) => (
-          <div class="proj"><div>{s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}</a> : s.title}{s.locked && ' 🔒'}<div class="muted small">{s.client} · {s.period}</div></div><div class="tags">{s.tools.slice(0, 3).map((t) => <Tool t={t} size={12} />)}</div></div>))}</div>
+          <div class="proj"><div>{s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}</a> : s.title}{s.locked && <Fragment set:html={' '+`<svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`} />}<div class="muted small">{s.client} · {s.period}</div></div><div class="tags">{s.tools.slice(0, 3).map((t) => <Tool t={t} size={12} />)}</div></div>))}</div>
       </div>
       <div class="glass card"><span class="mono">Upwork jobs</span>
         <div class="proj-list">{upwork.map((u) => <div class="proj"><div>{u.title}<div class="muted small">{u.when}</div></div><b>★ {u.score}</b></div>)}</div>

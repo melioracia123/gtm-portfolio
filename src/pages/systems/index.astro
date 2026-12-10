@@ -32,7 +32,7 @@ const lcount = (id: string) => id === 'all' ? systems.length : systems.filter((s
       {data.map((s, i) => (
         <button class="glass ex-row" data-i={i} data-problems={s.problems.join(' ')} data-lenses={s.lenses.join(' ')} aria-pressed={i === 0 ? 'true' : 'false'}>
           <div class="ex-row-main">
-            <span class="mono">{s.client} · {s.period}{s.locked === true ? ' · 🔒 locked' : s.locked ? ' · part locked' : ''}</span>
+            <span class="mono">{s.client} · {s.period}{s.locked === true ? ' · locked' : s.locked ? ' · part locked' : ''}</span>
             <b>{s.title}</b>
             <span class="ex-tools">{s.tools.slice(0, 4).map((x) => x.f ? <img src={`${base}logos/${x.f}`} width="16" height="16" alt={x.t} title={x.t} /> : <em>{x.t}</em>)}</span>
           </div>
@@ -52,7 +52,7 @@ const lcount = (id: string) => id === 'all' ? systems.length : systems.filter((s
     const show = (i) => {
       const s = data[i];
       document.querySelectorAll('.ex-row').forEach((r) => r.setAttribute('aria-pressed', r.dataset.i == i ? 'true' : 'false'));
-      const steps = s.steps.length ? `<ol class="mini-flow">${s.steps.slice(0, 6).map((n) => `<li class="mf-${n.type}"><small>${n.type}</small>${esc(n.label)}</li>`).join('')}</ol>` : `<div class="slot" style="aspect-ratio:16/7">🔒 Diagram unlocks with the key</div>`;
+      const steps = s.steps.length ? `<ol class="mini-flow">${s.steps.slice(0, 6).map((n) => `<li class="mf-${n.type}"><small>${n.type}</small>${esc(n.label)}</li>`).join('')}</ol>` : `<div class="slot" style="aspect-ratio:16/7"><svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> The diagram opens with the key</div>`;
       const kpis = s.kpis.length ? `<div class="kpi-row">${s.kpis.map((k) => `<div class="kpi"><b>${esc(k.value)}</b><span>${esc(k.label)}</span></div>`).join('')}</div>` : '';
       const tools = `<div class="tags">${s.tools.map((x) => `<span class="tag">${x.f ? `<img src="${base}logos/${x.f}" width="14" height="14" alt="">` : ''}${esc(x.t)}</span>`).join('')}</div>`;
       const link = s.tier === 'flagship' ? `<a class="btn" href="${base}systems/${s.slug}/" style="justify-content:center">${s.locked === true ? 'Unlock the full case' : 'Open the full case'} →</a>` : `<span class="muted small">Short build. Ask me about it on a call.</span>`;
@@ -66,14 +66,18 @@ const lcount = (id: string) => id === 'all' ? systems.length : systems.filter((s
         r.hidden = !ok; if (ok) { n++; if (first === null) first = r.dataset.i; }
       });
       document.getElementById('ex-empty').hidden = n > 0;
-      if (first !== null) show(first); else det.innerHTML = '<span class="muted">Nothing here yet.</span>';
+      if (first !== null) show(first); else det.innerHTML = '<span class="muted">Nothing here yet</span>';
     };
     const group = (id, set) => document.querySelectorAll(`#${id} .ex-f`).forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll(`#${id} .ex-f`).forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
       set(b.dataset.v); apply();
     }));
     group('f-problem', (v) => prob = v); group('f-lens', (v) => lens = v);
-    document.querySelectorAll('.ex-row').forEach((r) => r.addEventListener('click', () => show(r.dataset.i)));
+    document.querySelectorAll('.ex-row').forEach((r) => r.addEventListener('click', () => {
+      show(r.dataset.i);
+      // Below 1100px the detail panel sits under the list, so bring it into view.
+      if (matchMedia('(max-width: 1100px)').matches) det.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }));
     const q = new URLSearchParams(location.search).get('problem');
     if (q) document.querySelector(`#f-problem [data-v="${CSS.escape(q)}"]`)?.click(); else show(0);
     });
