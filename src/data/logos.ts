@@ -1,31 +1,32 @@
-// Tool name -> file in public/logos/. Files ending __placeholder.svg are dashed monograms:
+// Tool name -> file in public/logos/. Brand icons for tools that had no SVG come from each tool's own site icon (64px PNG).
+// Files ending __placeholder.svg are dashed monograms:
 // drop the real logo in public/logos/ (same name without __placeholder) and update this map.
 export const logos: Record<string, string> = {
-  "Clay": "clay__placeholder.svg",
-  "Apollo": "apollo__placeholder.svg",
-  "Prospeo": "prospeo__placeholder.svg",
+  "Clay": "clay.png",
+  "Apollo": "apollo.svg",
+  "Prospeo": "prospeo.png",
   "Sales Navigator": "sales-navigator.svg",
-  "RB2B": "rb2b__placeholder.svg",
-  "Albacross": "albacross__placeholder.svg",
-  "MillionVerifier": "millionverifier__placeholder.svg",
-  "Majestic": "majestic__placeholder.svg",
+  "RB2B": "rb2b.png",
+  "Albacross": "albacross.png",
+  "MillionVerifier": "millionverifier.png",
+  "Majestic": "majestic.png",
   "Semrush": "semrush.svg",
-  "Smartlead": "smartlead__placeholder.svg",
-  "Lemlist": "lemlist__placeholder.svg",
-  "Instantly": "instantly__placeholder.svg",
-  "Expandi": "expandi__placeholder.svg",
-  "PlusVibe": "plusvibe__placeholder.svg",
-  "SendSpark": "sendspark__placeholder.svg",
+  "Smartlead": "smartlead.png",
+  "Lemlist": "lemlist.png",
+  "Instantly": "instantly.png",
+  "Expandi": "expandi.png",
+  "PlusVibe": "plusvibe.png",
+  "SendSpark": "sendspark.png",
   "Twilio": "twilio.svg",
-  "Amplemarket": "amplemarket__placeholder.svg",
-  "Inboxkit": "inboxkit__placeholder.svg",
+  "Amplemarket": "amplemarket.png",
+  "Inboxkit": "inboxkit.png",
   "Cloudflare Workers": "cloudflare-workers.svg",
   "Google Workspace": "google-workspace.svg",
   "Microsoft 365": "microsoft-365.svg",
   "HubSpot": "hubspot.svg",
   "Airtable": "airtable.svg",
-  "GoHighLevel": "gohighlevel__placeholder.svg",
-  "Kommo": "kommo__placeholder.svg",
+  "GoHighLevel": "gohighlevel.png",
+  "Kommo": "kommo.png",
   "Zoho": "zoho.svg",
   "Salesforce": "salesforce.svg",
   "Make": "make.svg",
@@ -50,6 +51,6 @@ export const logos: Record<string, string> = {
   "GitHub": "github.svg",
   "Astro": "astro.svg",
   "Claude": "claude-code.svg",
-  "Instantly.ai": "instantly__placeholder.svg"
+  "Instantly.ai": "instantly.png"
 };
 export const logoFor = (tool: string) => logos[tool] ?? null;
