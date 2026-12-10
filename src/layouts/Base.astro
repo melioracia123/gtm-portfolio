@@ -1,8 +1,33 @@
 ---
 import { site } from '../data/site';
 import { ClientRouter } from 'astro:transitions';
+import { flagships } from '../data';
 const { title = `${site.name} · ${site.role}`, description = site.sub, active = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
+// Desktop menu: three sections that open into one morphing panel. Phones keep the plain scrollable link row.
+const I = {
+  sys: '<path d="M4.5 19.5v-6M9.5 19.5v-10M14.5 19.5v-7M19.5 19.5V5.5"/>',
+  prob: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  kit: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  doc: '<path d="M5.5 4.5h9l4 4v11h-13Z"/><path d="M14.5 4.5v4h4M8.5 12.5h7M8.5 16h5"/>',
+  me: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  case: '<path d="M3.5 7.5h17v12h-17ZM8.5 7.5v-3h7v3"/>',
+  out: '<path d="M14 4.5h5.5V10M19.5 4.5 11 13M10 5.5H4.5v14h14V14"/>',
+};
+const menu = [
+  { label: 'Work', match: ['Systems', 'Problems', 'Toolkit'], links: [
+    { t: 'Systems', d: 'Case files and smaller builds', h: `${base}systems/`, i: I.sys },
+    { t: 'Problems I fix', d: 'Where pipeline usually leaks', h: `${base}#problems`, i: I.prob },
+    { t: 'Toolkit', d: 'The stack, layer by layer', h: `${base}toolkit/`, i: I.kit },
+  ] },
+  { label: 'Case files', cols: 2, match: [], links: flagships.map((s) => ({ t: s.title, d: s.locked === true ? 'Locked · key on request' : s.client, h: `${base}systems/${s.slug}/`, i: s.locked === true ? I.lock : I.case })) },
+  { label: 'About', match: ['About', 'CV'], links: [
+    { t: 'About me', d: 'Background and a short voice intro', h: `${base}about/`, i: I.me },
+    { t: 'CV', d: 'Jobs, reviews and the PDF', h: `${base}cv/`, i: I.doc },
+    { t: 'LinkedIn', d: 'Posts and recommendations', h: site.linkedin, i: I.out },
+  ] },
+];
 const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`], ['Toolkit', `${base}toolkit/`], ['About', `${base}about/`], ['CV', `${base}cv/`]];
 ---
 <!doctype html>
@@ -16,7 +41,7 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
   <meta property="og:type" content="website" /><meta property="og:title" content={title} /><meta property="og:description" content={description} />
   {site.ogImage && <meta property="og:image" content={site.ogImage} />}<meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href={`${base}styles.css`} />
   <ClientRouter />
 </head>
@@ -26,7 +51,21 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
     <div class="nav glass">
       <a href={base} class="brand">{site.photo ? <img class="avatar" src={site.photo} alt="" /> : <span class="avatar ph">GM</span>}<span>Giorgi M<span class="muted">elikishvili</span></span></a>
       <a href={site.bookingUrl} class="btn btn-sm nav-cta">Book a call</a>
-      <nav>
+      <div class="mnav" data-mnav>
+        <ul class="mnav-bar">
+          {menu.map((m, i) => <li><button type="button" class="mnav-t" data-i={i} aria-expanded="false" aria-controls="mnav-panel" data-on={m.match.includes(active) ? '' : undefined}>{m.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.75 3 3 3-3"/></svg></button></li>)}
+        </ul>
+        <div class="mnav-pop" hidden>
+          <span class="mnav-bridge" aria-hidden="true"></span>
+          <svg class="mnav-caret" viewBox="0 0 16 9" aria-hidden="true"><path d="M0 9 8 1l8 8"/></svg>
+          <div class="mnav-panel" id="mnav-panel">
+            {menu.map((m, i) => <div class="mnav-sec" data-s={i} inert>
+              <ul class:list={['mnav-links', { two: m.cols === 2 }]}>{m.links.map((l) => <li><a href={l.h}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={l.i} /><span><b>{l.t}</b><small>{l.d}</small></span></a></li>)}</ul>
+            </div>)}
+          </div>
+        </div>
+      </div>
+      <nav class="nav-simple" aria-label="Main">
         {links.map(([l, h]) => <a href={h} aria-current={active === l ? 'page' : undefined}>{l}</a>)}
         <a href={site.linkedin} aria-label="LinkedIn" class="icon-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg></a>
         <a href={site.bookingUrl} class="btn btn-sm">Book a call</a>
@@ -60,6 +99,105 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
       new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); requestAnimationFrame(() => el.classList.add('rolled')); } }).observe(el);
     });
     (window as any).gmCount(document);
+    // KPI sparklines draw in once when seen (only cards with a real series have one).
+    (window as any).gmSpark = (root: ParentNode) => root.querySelectorAll('.spark:not(.drawn)').forEach((el) => io
+      ? new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); el.classList.add('drawn'); } }).observe(el)
+      : el.classList.add('drawn'));
+    (window as any).gmSpark(document);
+
+    // Morphing menu (after xevrion's morphing nav): one panel that resizes and slides between sections. Desktop only; phones use the link row.
+    const mn = document.querySelector<HTMLElement>('[data-mnav]');
+    if (mn && !mn.dataset.on) {
+      mn.dataset.on = '1';
+      const bar = mn.closest<HTMLElement>('.nav')!;
+      const ts = [...mn.querySelectorAll<HTMLButtonElement>('.mnav-t')];
+      const secs = [...mn.querySelectorAll<HTMLElement>('.mnav-sec')];
+      const pop = mn.querySelector<HTMLElement>('.mnav-pop')!;
+      let cur = -1, ot = 0, ct = 0, ht = 0;
+      const links = () => cur < 0 ? [] : [...secs[cur].querySelectorAll<HTMLElement>('a')];
+      const place = (i: number) => {
+        const b = bar.getBoundingClientRect(), t = ts[i].getBoundingClientRect();
+        const w = Math.min(secs[i].offsetWidth, b.width), h = secs[i].offsetHeight, c = t.left - b.left + t.width / 2;
+        const x = Math.max(0, Math.min(c - w / 2, b.width - w));
+        pop.style.cssText = `--w:${w}px;--h:${h}px;--x:${x}px;--cx:${Math.max(14, Math.min(c - x - 8, w - 30))}px`;
+      };
+      const open = (i: number, focus = false) => {
+        clearTimeout(ot); clearTimeout(ct); clearTimeout(ht);
+        if (cur === i) { if (focus) links()[0]?.focus(); return; }
+        const prev = cur; cur = i;
+        ts.forEach((t, k) => t.setAttribute('aria-expanded', String(k === i)));
+        secs.forEach((s, k) => { s.inert = k !== i; s.classList.toggle('on', k === i); s.classList.remove('in', 'out'); });
+        if (prev < 0) {
+          pop.hidden = false; pop.classList.add('still'); place(i); pop.offsetWidth; pop.classList.remove('still'); pop.classList.add('show');
+        } else {
+          pop.style.setProperty('--dir', String(i > prev ? 1 : -1)); place(i);
+          pop.style.setProperty('--dir', String(i > prev ? 1 : -1));
+          secs[prev].classList.add('out'); secs[i].classList.add('in');
+        }
+        if (focus) requestAnimationFrame(() => links()[0]?.focus());
+      };
+      const close = (refocus = false) => {
+        clearTimeout(ot); clearTimeout(ct); if (cur < 0) return;
+        const was = cur; cur = -1;
+        ts.forEach((t) => t.setAttribute('aria-expanded', 'false'));
+        secs.forEach((s) => { s.inert = true; });
+        pop.classList.remove('show'); ht = window.setTimeout(() => { if (cur < 0) { pop.hidden = true; secs.forEach((s) => s.classList.remove('on', 'in', 'out')); } }, 160);
+        if (refocus) ts[was].focus();
+      };
+      secs.forEach((s) => s.addEventListener('animationend', () => s.classList.remove('in', 'out')));
+      ts.forEach((t, i) => {
+        t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; clearTimeout(ot); if (cur >= 0) open(i); else ot = window.setTimeout(() => open(i), 80); });
+        t.addEventListener('pointerleave', () => { if (cur < 0) clearTimeout(ot); });
+        t.addEventListener('click', (e) => { const kb = e.detail === 0 || (e as PointerEvent).pointerType === 'touch'; if (cur === i && kb) close(); else open(i); });
+        t.addEventListener('focus', () => { if (cur >= 0 && cur !== i) open(i); });
+        t.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); open(i, true); }
+          else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); ts[(i + (e.key === 'ArrowRight' ? 1 : -1) + ts.length) % ts.length].focus(); }
+          else if (e.key === 'Escape') close();
+          else if (e.key === 'Tab' && !e.shiftKey && cur === i) { e.preventDefault(); links()[0]?.focus(); }
+        });
+      });
+      pop.addEventListener('keydown', (e) => {
+        const ls = links(), at = ls.indexOf(document.activeElement as HTMLElement);
+        if (e.key === 'Escape') { e.preventDefault(); close(true); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); ls[(at + (e.key === 'ArrowDown' ? 1 : -1) + ls.length) % ls.length]?.focus(); }
+        else if (e.key === 'Tab' && e.shiftKey && at === 0) { e.preventDefault(); ts[cur].focus(); }
+        else if (e.key === 'Tab' && !e.shiftKey && at === ls.length - 1) { const nx = ts[cur + 1]; if (nx) { e.preventDefault(); nx.focus(); } else close(); }
+      });
+      mn.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') clearTimeout(ct); });
+      mn.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; clearTimeout(ot); if (cur >= 0) ct = window.setTimeout(() => close(), 180); });
+      mn.addEventListener('focusout', (e) => { if (!mn.contains(e.relatedTarget as Node)) close(); });
+      document.addEventListener('pointerdown', (e) => { if (cur >= 0 && !mn.contains(e.target as Node)) close(); });
+      window.addEventListener('resize', () => { if (cur >= 0) place(cur); });
+    }
+
+    // Pulse bars (after 21st gradient-01): soft vertical bars on a canvas, heights drifting slowly. Drawn small and scaled up, so the edges stay soft.
+    document.querySelectorAll<HTMLCanvasElement>('canvas[data-pulse]').forEach((cv) => {
+      if (cv.dataset.on) return; cv.dataset.on = '1';
+      const ctx = cv.getContext('2d'); if (!ctx) return;
+      const pal = [[3, '#041371'], [16, '#2B4BDA'], [28, '#AC8D86'], [63, '#B28FCE'], [75, '#111578'], [76, '#94CBDB'], [100, '#3F72CA']].map(([p, h]) => [+p / 100, parseInt((h as string).slice(1, 3), 16), parseInt((h as string).slice(3, 5), 16), parseInt((h as string).slice(5, 7), 16)]);
+      const col = (t: number) => { let k = 0; while (k < pal.length - 2 && t > pal[k + 1][0]) k++; const [p0, ...a] = pal[k], [p1, ...b] = pal[k + 1]; const f = Math.min(1, Math.max(0, (t - p0) / (p1 - p0 || 1))); return a.map((v, j) => Math.round(v + (b[j] - v) * f)); };
+      const N = 11, W = (cv.width = 132), H = (cv.height = 72), amt = 0.46, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const draw = (t: number) => {
+        ctx.clearRect(0, 0, W, H);
+        const bw = (W / N) * 0.9; // narrow gaps between bars, softened by the blur
+        for (let i = 0; i < N; i++) {
+          const x = i / (N - 1), p = i * 0.9 + 1;
+          const env = 0.22 + 0.78 * Math.exp(-(((x - 0.98) / 0.62) ** 2));
+          const h = H * Math.min(1, env * (1 + amt * 0.42 * (Math.sin(t * 1.1 + p) - Math.sin(p))));
+          const sway = (W / N) * 0.12 * (Math.sin(t * 0.7 + p) - Math.sin(p));
+          const [r, g, b] = col(x), cx = (i + 0.5) * (W / N) + sway;
+          const gr = ctx.createLinearGradient(0, H, 0, H - h);
+          gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(0.32, `rgba(${r},${g},${b},.75)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = gr; ctx.fillRect(cx - bw / 2, H - h, bw, h);
+        }
+      };
+      if (still) { draw(0); return; }
+      let raf = 0, t0 = 0, acc = 0, last = 0;
+      const loop = (ms: number) => { if (!t0) t0 = ms; acc += Math.min(0.05, (ms - (last || ms)) / 1000); last = ms; draw(acc); raf = requestAnimationFrame(loop); };
+      new IntersectionObserver(([e]) => { if (e.isIntersecting && !raf) { last = 0; raf = requestAnimationFrame(loop); } else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; } }).observe(cv);
+      draw(0);
+    });
     });
   </script>
 </body>

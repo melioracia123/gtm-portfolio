@@ -47,12 +47,23 @@ function workflow(s: System) {
     </aside></div>`;
 }
 
+// A small line chart for a KPI, drawn only from real readings (oldest first). Smooth curve, area fades out below it.
+export function sparkline(points: number[]): string {
+  if (points.length < 2) return '';
+  const W = 150, H = 56, lo = Math.min(...points), hi = Math.max(...points), span = hi - lo || 1;
+  const xy = points.map((v, i) => [(i * W) / (points.length - 1), H - ((v - lo) / span) * H * 0.8 - H * 0.1]);
+  let d = `M${xy[0][0]} ${xy[0][1].toFixed(1)}`;
+  for (let i = 0; i < xy.length - 1; i++) { const [x1, y1] = xy[i], [x2, y2] = xy[i + 1], m = (x1 + x2) / 2; d += ` C${m} ${y1.toFixed(1)} ${m} ${y2.toFixed(1)} ${x2} ${y2.toFixed(1)}`; }
+  const up = points[points.length - 1] >= points[0];
+  return `<svg class="spark ${up ? 'up' : 'down'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area" d="${d} L${W} ${H} L0 ${H}Z"/><path class="spark-line" pathLength="1" d="${d}"/></svg>`;
+}
+
 // The case body as an HTML string, so locked cases can be encrypted whole.
 export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'): string {
   const pub = `
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${mark(s.problem)}</p></section>` : ''}
   ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· pick a step</span></h2>${workflow(s)}</section>` : ''}`;
-  const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map((k) => `<div class="glass kpi-card${isPending(k.value) ? ' is-tbc' : ''}"><span class="label">${esc(k.label)}</span><b data-count>${mark(k.value)}</b><small>${mark(k.source)}</small></div>`).join('');
+  const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map((k) => `<div class="glass kpi-card${isPending(k.value) ? ' is-tbc' : ''}${k.trend && !isPending(k.value) ? ' has-trend' : ''}"><span class="label">${esc(k.label)}</span><div class="kpi-main"><b data-count>${mark(k.value)}</b>${k.trend && !isPending(k.value) ? sparkline(k.trend) : ''}</div><small>${mark(k.source)}</small></div>`).join('');
   const priv = `
   ${part !== 'all' && kpis ? `<section class="block"><h2>Numbers</h2><div class="kpi-strip">${kpis}</div></section>` : ''}
   ${s.decisions ? `<section class="block"><h2>Decisions that mattered</h2><div class="grid2">${s.decisions.map((d) => `<div class="glass card"><span class="label">Decision</span><h3>${esc(d.title)}</h3><p>${esc(d.why)}</p></div>`).join('')}</div></section>` : ''}

@@ -125,7 +125,7 @@ const base = import.meta.env.BASE_URL;
       const show = (html) => {
         const out = document.getElementById('unlocked'); out.innerHTML = html; box.remove();
         window.gmReveal ? window.gmReveal(out) : out.querySelectorAll('.reveal').forEach((e) => e.classList.add('in'));
-        window.gmCount?.(out); wire(out);
+        window.gmCount?.(out); window.gmSpark?.(out); wire(out);
       };
       const tryOpen = async (pw, quiet) => {
         phase('checking'); status.textContent = 'Checking'; status.classList.add('shimmer');

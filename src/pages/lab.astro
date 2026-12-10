@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import { flagships } from '../data';
 import CaseMorphCard from '../components/ui/case-morph-card';
 import GlassFolder from '../components/ui/glass-folder-cards';
+import { sparkline } from '../lib';
 const base = import.meta.env.BASE_URL;
 // The card title is one line, so each case gets a short name here; the full title is on the case page.
 const short: Record<string, string> = { 'hiring-signal-engine': 'Hiring signals', 'outreach-ops-ai-oversight': 'Outreach ops', 'hubspot-revenue-engine': 'HubSpot engine' };
@@ -46,6 +47,14 @@ const caseFiles = flagships.map((s, i) => ({
     <p class="muted">Click the folder to open it. Each file links to a case.</p>
     <div class="lab-row lab-folder">
       <GlassFolder client:visible label="Case files" art="graphite" seed={11} tone="dark" action="none" files={caseFiles} />
+    </div>
+
+    <h2>3 · KPI card with a trend line</h2>
+    <p class="muted">Sample numbers, made up for this preview only. On a case page the line appears only when a KPI has a real series (<code>trend</code> in the case data).</p>
+    <div class="kpi-strip">
+      <div class="glass kpi-card has-trend"><span class="label">Replies per week · sample</span><div class="kpi-main"><b data-count>48</b><Fragment set:html={sparkline([12, 18, 15, 26, 31, 29, 48])} /></div><small>Sample data</small></div>
+      <div class="glass kpi-card has-trend"><span class="label">Bounce rate · sample</span><div class="kpi-main"><b data-count>1.8%</b><Fragment set:html={sparkline([6.1, 5.2, 4.8, 3.9, 2.7, 2.2, 1.8])} /></div><small>Sample data</small></div>
+      <div class="glass kpi-card"><span class="label">No series yet</span><div class="kpi-main"><b data-count>320</b></div><small>Plain card, no line</small></div>
     </div>
   </section>
   <style>

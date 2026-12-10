@@ -13,7 +13,7 @@ export interface System {
   status: 'Live' | 'Prototype' | 'Strategy' | 'Completed';
   period: string;
   metric?: { value: string; label: string; source: string };
-  kpis?: { value: string; label: string; source: string }[]; // shown as big panels on the case page
+  kpis?: { value: string; label: string; source: string; trend?: number[] }[]; // trend: real readings, oldest first (e.g. weekly), drawn as a small line. Leave it out when there is no series. // shown as big panels on the case page
   shots?: string[];        // screenshot captions; files go in public/shots/<slug>-1.png etc.
   // true = whole case encrypted; 'detail' = problem + diagram public, the rest (KPIs, decisions, results, screens) encrypted
   locked?: boolean | 'detail';
