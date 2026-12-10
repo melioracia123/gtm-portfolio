@@ -73,7 +73,7 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
   <link rel="stylesheet" href={`${base}styles.css`} />
   <ClientRouter />
 </head>
-<body>
+<body id="top">
   <canvas class="mesh" aria-hidden="true" transition:persist="mesh"></canvas>
   <div class="bg" aria-hidden="true"></div>
   {!bare && <header class="wrap navwrap" transition:name="site-nav" transition:animate="none">
@@ -103,8 +103,8 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
   </header>}
   <main><slot /></main>
   {!bare && <footer class="wrap foot">
-    <span>{site.name} · {site.location}</span>
-    <span><a href={site.linkedin}>LinkedIn</a> · {site.upwork && <><a href={site.upwork}>Upwork</a> · </>}<a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.cv}>CV (PDF)</a></span>
+    <span>© {new Date().getFullYear()} {site.name}. All rights reserved. · {site.location}</span>
+    <span><a href={site.linkedin}>LinkedIn</a> · <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={`${base}cv/`}>CV</a></span>
   </footer>}
   <script>
     import { mountMesh } from '../scripts/mesh-shader';

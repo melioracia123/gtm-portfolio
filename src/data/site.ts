@@ -2,7 +2,7 @@
 export const site = {
   name: 'Giorgi Melikishvili',
   role: 'GTM Engineer',
-  location: 'Tbilisi, Georgia (GMT+4)',
+  location: 'Tbilisi, Georgia',
   hook: ['The right buyers,', 'at the right moment.'],
   subShort: 'Signal, data, outreach and CRM systems. Built, automated, handed over.',
   sub: 'I build the signal, data, outreach and CRM systems that put the right people in front of your team, with the context to act. Then I automate the busywork around them.',

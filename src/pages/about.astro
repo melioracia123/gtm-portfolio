@@ -44,7 +44,7 @@ const base = import.meta.env.BASE_URL;
       {[['Week 0', 'Call', 'We find the one process that costs you the most.'], ['Week 1–2', 'Spec', 'Data map, tool audit, success metric with a date.'], ['Week 2–5', 'Build', 'In your accounts, weekly demo, Loom per milestone.'], ['Week 5', 'Gates', 'Alerts, approvals, error handling.'], ['After', 'Hand over', 'Docs, Loom, training. Optional retainer.']].map(([w, h, p]) => <div class="tl-step"><span class="mono">{w}</span><b>{h}</b><small>{p}</small></div>)}
     </div>
   </section>
-  <section class="wrap contact"><div class="glass contact-card"><h2>Want the full story? <span class="muted">Read the CV.</span></h2><div class="row" style="justify-content:center;margin-top:18px"><a class="btn" href={`${base}cv/`}>Open CV</a><a class="btn btn-ghost" href={site.cv} download>Download PDF</a></div></div></section>
+  <section class="wrap contact"><div class="glass contact-card"><h2>Want the full story? <span class="muted">Read the CV.</span></h2><div class="row" style="justify-content:center;margin-top:18px"><a class="btn" href={`${base}cv/`}>Open CV</a></div></div></section>
   <script>
     document.addEventListener('astro:page-load', () => {
     const b = document.getElementById('play2'), a = document.getElementById('intro2') as HTMLAudioElement | null;
