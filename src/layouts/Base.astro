@@ -12,6 +12,7 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
   <title>{title}</title><meta name="claude:search" content="A personal portfolio site for a GTM engineer: problems solved, interactive system diagrams with KPI panels, a toolkit map with logos, an about page with voice intro, and a CV page. Dark graphite background with frosted glass cards, rounded corners and one blue accent." /><meta name="description" content={description} />
   <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
   <meta name="theme-color" content="#0C0D10" />
+  <slot name="head" />
   <meta property="og:type" content="website" /><meta property="og:title" content={title} /><meta property="og:description" content={description} />
   {site.ogImage && <meta property="og:image" content={site.ogImage} />}<meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />

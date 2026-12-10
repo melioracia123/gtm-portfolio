@@ -1,2 +1,3 @@
 import { defineConfig } from 'astro/config';
-export default defineConfig({ build: { format: 'directory' } });
+import react from '@astrojs/react';
+export default defineConfig({ build: { format: 'directory' }, integrations: [react()] });

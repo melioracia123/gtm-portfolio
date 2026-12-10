@@ -1,0 +1,56 @@
+---
+// Component lab: not linked from the nav and kept out of search engines.
+// A place to try 21st.dev components with real portfolio content before any of them goes on a live page.
+import Base from '../layouts/Base.astro';
+import { flagships } from '../data';
+import CaseMorphCard from '../components/ui/case-morph-card';
+import GlassFolder from '../components/ui/glass-folder-cards';
+const base = import.meta.env.BASE_URL;
+// The card title is one line, so each case gets a short name here; the full title is on the case page.
+const short: Record<string, string> = { 'hiring-signal-engine': 'Hiring signals', 'outreach-ops-ai-oversight': 'Outreach ops', 'hubspot-revenue-engine': 'HubSpot engine' };
+const withDiagram = flagships.filter((s) => s.locked !== true);
+const cards = withDiagram.map((s) => ({
+  title: short[s.slug] ?? s.title,
+  author: s.client,
+  synopsis: s.oneLine,
+  href: `${base}systems/${s.slug}/`,
+  // Facts only: locked cases keep their numbers behind the key, and unconfirmed KPIs stay off.
+  stats: [
+    { value: s.status, label: 'Status' },
+    { value: s.period, label: 'Year' },
+    { value: String(s.tools.length), label: 'Tools' },
+    { value: String(s.nodes?.length ?? 0), label: 'Steps', restOnly: true },
+  ],
+  scenes: [0, 1, 2, 3].map((i) => ({ src: `${base}lab/${s.slug}-${i}.webp`, alt: i === 0 ? '' : `${s.title}: system diagram${i > 1 ? ', one step opened' : ''}` })),
+}));
+const caseFiles = flagships.map((s, i) => ({
+  name: s.title,
+  meta: s.locked ? 'Locked' : s.status,
+  href: `${base}systems/${s.slug}/`,
+  art: (['ember', 'dusk', 'verdant', 'aurora'] as const)[i % 4],
+}));
+---
+<Base title="Component lab" active="">
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="block lab">
+    <h1>Component lab</h1>
+    <p class="muted">Two components from 21st.dev, filled with real cases. Nothing here is on a live page yet.</p>
+
+    <h2>1 · Reading morph card as a case card</h2>
+    <p class="muted">Hover, tab to or tap a card. The cover is generated art; the carousel behind it is the case's own system diagram.</p>
+    <div class="lab-row">
+      {cards.map((c) => <CaseMorphCard client:visible {...c} />)}
+    </div>
+
+    <h2>2 · Glass folder as a "case files" folder</h2>
+    <p class="muted">Click the folder to open it. Each file links to a case.</p>
+    <div class="lab-row lab-folder">
+      <GlassFolder client:visible label="Case files" art="ember" seed={11} tone="dark" action="none" files={caseFiles} />
+    </div>
+  </section>
+  <style>
+    .lab h2 { margin-top: 56px; }
+    .lab-row { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 24px; align-items: flex-start; }
+    .lab-folder { padding-top: 140px; }
+  </style>
+</Base>

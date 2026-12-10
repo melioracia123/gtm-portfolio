@@ -12,7 +12,15 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "astro": "^7.4.14"
+    "@astrojs/react": "^7.1.10",
+    "astro": "^7.4.14",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
 }
