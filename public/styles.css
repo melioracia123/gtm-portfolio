@@ -351,3 +351,60 @@ section.sec+section.sec{padding-top:120px}
 .tk-tile::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(160px circle at var(--mx,50%) var(--my,50%),rgba(91,124,255,.22),transparent 70%);opacity:0;transition:opacity .3s}
 .tk-grid:hover .tk-tile::before{opacity:1}
 @media (prefers-reduced-motion:reduce){.tk-grid:hover .tk-tile::before{opacity:0}}
+
+/* ---- Impeccable review fixes (Dec 2026) ---- */
+/* Accent fills that carry text use a deeper blue: white on it is 5.2:1 (was 3.6:1). --acc stays for text, borders and glows. */
+:root{--acc-fill:#3F5FE8}
+.btn,.play{background:var(--acc-fill)}
+.chip[aria-pressed=true]{background:var(--acc-fill);border-color:var(--acc-fill)}
+/* Hero: headline, one button, photo, one line of proof */
+.hero-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr);grid-template-rows:auto;grid-template-areas:"main photo"}
+.hero-main{grid-row:auto;justify-content:center;gap:24px}
+.hero-photo{grid-row:auto}
+.text-link{color:var(--ink);font-weight:500;font-size:15px;padding:12px 4px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3)}
+.text-link:hover{text-decoration-color:var(--acc)}
+.hero-proof{margin:0;color:var(--mute);font-size:14px}
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "photo"}}
+@media (max-width:560px){.hero-grid{grid-template-areas:"main" "photo"}.hero-main .row .btn{flex:0 1 auto}}
+/* Tools: a still row, not an endless marquee */
+.logo-row{list-style:none;margin:14px 0 0;padding:6px 4px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.logo-row .mq-item{color:var(--mute)}
+/* Testimonials: all visible, no auto-scroll */
+.q-col{min-height:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.q-track{position:static;animation:none}
+/* Numbers still being confirmed: visibly in progress, never passed off as real */
+.tbc{display:inline-flex;align-items:center;gap:6px;font:600 11px/1.6 Inter,sans-serif;letter-spacing:.02em;color:var(--warn);border:1px dashed rgba(245,184,61,.55);border-radius:999px;padding:1px 9px;white-space:nowrap;vertical-align:middle}
+.tbc-x{display:inline-flex;align-items:center;justify-content:center;min-width:1.1em;padding:0 .12em;border:2px dashed rgba(245,184,61,.6);border-radius:.18em;color:var(--warn);font-size:.8em;line-height:1.15}
+.is-tbc>b{color:var(--mute)}
+/* Labels that were monospace costume now use the text face; mono stays for dates and data */
+.label{display:block;margin:0;font:500 13px/1.4 Inter,sans-serif;color:var(--mute);letter-spacing:0}
+.case .meta{font:500 12px/1.4 Inter,sans-serif}
+.case-meta{margin:0 0 18px;color:var(--mute);font-size:14px}
+.h-card{font-size:22px;line-height:1.15}
+.lock-note{display:flex;align-items:center;gap:8px;margin:2px 0;color:var(--mute);font-size:14px}
+/* Diagram nodes: full tinted border by type instead of a bar down one side */
+.node,.node[aria-expanded=true]{box-shadow:none}
+.node-ai{border-color:rgba(91,124,255,.5)}.node-gate{border-color:rgba(245,184,61,.45)}.node-trigger{border-color:rgba(110,231,183,.4)}.node-output{border-color:rgba(140,144,153,.5)}
+.node[aria-expanded=true]{border-color:var(--acc);background:var(--acc-soft);box-shadow:0 0 0 1px var(--acc)}
+/* Placeholders: plain dashed frame, no decorative stripes */
+.slot{background:rgba(255,255,255,.02)}
+/* Readable small text and tap targets of at least 24px */
+.avatar.ph{font-size:12px}
+.nav nav a{display:inline-flex;align-items:center;min-height:32px;padding:4px 2px}
+.icon-link{min-width:32px;justify-content:center}
+.nav nav a.btn{min-height:0}
+/* Even line breaks */
+h1,h2,h3{text-wrap:balance}
+p,li,blockquote{text-wrap:pretty}
+/* Long step names wrap inside the rail on phones */
+.rail span{overflow-wrap:anywhere;hyphens:auto}
+/* 11px floor for small functional text */
+.tbc{font-size:12px}
+.node-type,.lg,.mini-flow small{font-size:11px}
+/* No cards inside cards: inner tiles become plain rows */
+.card .kpi,.ex-detail .kpi{background:none;border:0;border-radius:0;padding:0}
+.node-detail{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 2px 0}
+.spotify-ph{background:none;border:0;padding:0}
+.card p.small{max-width:68ch}
+/* The "?" marker scales with the number it stands in for */
+.kpi-card b .tbc-x,.kpi-lead b .tbc-x,.kpi b .tbc-x,.kpi-rest b .tbc-x,.ex-kpi b .tbc-x{font-size:.78em;line-height:1.1;color:var(--warn)}

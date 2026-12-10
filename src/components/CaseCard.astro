@@ -1,6 +1,7 @@
 ---
 import type { System } from '../data/types';
 import Tool from './Tool.astro';
+import { mark } from '../lib';
 const { s } = Astro.props as { s: System };
 const href = `${import.meta.env.BASE_URL}systems/${s.slug}/`;
 const isPage = s.tier === 'flagship';
@@ -21,12 +22,12 @@ const lockIcon = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" st
     <ol class="rail" aria-label="How it works">{steps.map((n) => <li class={`rl-${n.type}`}><i aria-hidden="true"></i><small>{n.type}</small><span>{n.label}</span></li>)}</ol>
   )}
   {isPage && s.locked === true && (
-    <div class="rail rail-locked" aria-label="Diagram locked"><i></i><i></i><i></i><i></i><span class="lock"><Fragment set:html={lockIcon} /> Diagram opens with the key</span></div>
+    <p class="lock-note"><Fragment set:html={lockIcon} /> The diagram and numbers open with a key. Ask me for one.</p>
   )}
   {lead && !s.locked && (
     <div class="case-kpis">
-      <div class="kpi-lead"><b>{lead.value}</b><span>{lead.label}</span></div>
-      {rest.length > 0 && <ul class="kpi-rest">{rest.map((k) => <li><b>{k.value}</b> {k.label}</li>)}</ul>}
+      <div class="kpi-lead"><b set:html={mark(lead.value)} /><span>{lead.label}</span></div>
+      {rest.length > 0 && <ul class="kpi-rest">{rest.map((k) => <li><b set:html={mark(k.value)} /> {k.label}</li>)}</ul>}
     </div>
   )}
   <div class="case-foot">

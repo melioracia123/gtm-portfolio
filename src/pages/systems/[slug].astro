@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { flagships } from '../../data';
-import { caseBody, encrypt, problemTitle } from '../../lib';
+import { caseBody, encrypt, problemTitle, mark, isPending } from '../../lib';
 import { site } from '../../data/site';
 import Tool from '../../components/Tool.astro';
 import Slot from '../../components/Slot.astro';
@@ -21,18 +21,18 @@ const base = import.meta.env.BASE_URL;
       <p><a href={`${base}systems/`} class="muted">← All systems</a></p>
       <div class="case-top">
         <div>
-          <span class="eyebrow">{s.client} · {s.period} · {s.status}</span>
           <h1>{s.title}</h1>
           <p class="lead">{s.oneLine}</p>
+          <p class="case-meta">{s.client} · {s.period} · {s.status}</p>
           <div class="tags">{s.tools.map((t) => <Tool t={t} />)}</div>
           <div class="chips" style="margin-top:14px">{s.problems.map((p) => <a class="chip" href={`${base}#problems`} style="text-decoration:none">"{problemTitle(p)}"</a>)}</div>
         </div>
         <div class="glass media-card">
           {s.loom ? <iframe src={s.loom} title="Loom walkthrough" allowfullscreen loading="lazy" style="aspect-ratio:16/9;width:100%;border:0;border-radius:14px"></iframe> : <Slot label="Loom walkthrough · 2 to 3 min" kind="video" />}
-          <div class="media-foot"><span class="mono">Walkthrough by me</span><span class="mono">▶ audio summary · [add]</span></div>
+          <div class="media-foot"><span class="mono">Walkthrough by me</span></div>
         </div>
       </div>
-      {mode === 'open' && (s.kpis || s.metric) && <div class="kpi-strip">{(s.kpis ?? [s.metric!]).map((k) => <div class="glass kpi-card"><span class="mono">{k.label}</span><b data-count>{k.value}</b><small>{k.source}</small></div>)}</div>}
+      {mode === 'open' && (s.kpis || s.metric) && <div class="kpi-strip">{(s.kpis ?? [s.metric!]).map((k) => <div class:list={["glass kpi-card", { "is-tbc": isPending(k.value) }]}><span class="label">{k.label}</span><b data-count set:html={mark(k.value)} /><small set:html={mark(k.source)} /></div>)}</div>}
     </div>
     {publicBody && <div set:html={publicBody} />}
     {locked ? (

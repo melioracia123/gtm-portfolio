@@ -35,7 +35,7 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
   <main><slot /></main>
   <footer class="wrap foot">
     <span>{site.name} · {site.location}</span>
-    <span><a href={site.linkedin}>LinkedIn</a> · <a href={site.upwork}>Upwork</a> · <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.cv}>CV (PDF)</a></span>
+    <span><a href={site.linkedin}>LinkedIn</a> · {site.upwork && <><a href={site.upwork}>Upwork</a> · </>}<a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.cv}>CV (PDF)</a></span>
   </footer>
   <script>
     // Bundled scripts run once; with View Transitions, page setup hangs off astro:page-load (fires on first load and after every navigation).

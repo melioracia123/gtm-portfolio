@@ -14,7 +14,7 @@ const layers = toolLayers.map((l) => {
 });
 ---
 <Base title="Toolkit · Giorgi Melikishvili" active="Toolkit">
-  <section class="wrap hero"><span class="eyebrow">Toolkit</span><h1 style="font-size:clamp(44px,7vw,88px)">The stack, <span>by layer.</span></h1><p class="sub">What I use at each layer, how deep I go with it, and where it shipped. Pick a tool to see the systems behind it.</p></section>
+  <section class="wrap hero"><h1 style="font-size:clamp(44px,7vw,88px)">The stack, <span>by layer.</span></h1><p class="sub">What I use at each layer, how deep I go with it, and where it shipped. Pick a tool to see the systems behind it.</p></section>
   <section class="wrap">{layers.map((l, li) => (
     <div class="block tk-layer reveal">
       <div class="tk-head"><h2>{l.layer}</h2><span class="muted small">{l.tools.length} tools</span></div>

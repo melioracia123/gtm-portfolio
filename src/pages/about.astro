@@ -2,12 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Slot from '../components/Slot.astro';
 import { site } from '../data/site';
+import { mark } from '../lib';
 const base = import.meta.env.BASE_URL;
 ---
 <Base title="About · Giorgi Melikishvili" active="About">
   <section class="wrap hero">
-    <span class="eyebrow">About · how I think</span>
-    <h1 style="font-size:clamp(40px,6vw,76px)">I build the plumbing,<br /><span>so your team can have the conversations.</span></h1>
+        <h1 style="font-size:clamp(40px,6vw,76px)">I build the plumbing,<br /><span>so your team can have the conversations.</span></h1>
   </section>
   <section class="wrap about-grid">
     <div class="glass card about-photo reveal">
@@ -32,11 +32,11 @@ const base = import.meta.env.BASE_URL;
       <span class="mono">Off the clock · what I'm listening to</span>
       {site.spotify
         ? <iframe src={site.spotify} width="100%" height="152" style="border:0;border-radius:12px" allow="encrypted-media" loading="lazy" title="Spotify"></iframe>
-        : <div class="spotify-ph"><div class="art">art</div><div><b>[Your band or playlist]</b><small>Paste a Spotify embed link into site.ts → spotify</small><div class="bar"><i></i></div></div><span class="sp-play">▶</span></div>}
+        : <div class="spotify-ph"><div class="art">art</div><div><b><span class="tbc">Your band or playlist</span></b><small>Paste a Spotify embed link into site.ts → spotify</small><div class="bar"><i></i></div></div><span class="sp-play">▶</span></div>}
     </div>
   </section>
   <section class="wrap sec">
-    <div class="grid4">{site.now.map((n) => <div class="glass card reveal"><span class="mono">{n.k}</span><p>{n.v}</p></div>)}</div>
+    <div class="grid4">{site.now.map((n) => <div class="glass card reveal"><span class="mono">{n.k}</span><p set:html={mark(n.v)} /></div>)}</div>
   </section>
   <section class="wrap sec">
     <div class="sec-head"><h2>How a project <span>runs.</span></h2><p>The same five steps, whatever the stack.</p></div>

@@ -6,10 +6,10 @@ export const site = {
   hook: ['The right buyers,', 'at the right moment.'],
   subShort: 'Signal, data, outreach and CRM systems. Built, automated, handed over.',
   sub: 'I build the signal, data, outreach and CRM systems that put the right people in front of your team, with the context to act. Then I automate the busywork around them.',
-  bookingUrl: '#contact', // [CONFIRM] Cal.com or Calendly link
+  bookingUrl: 'mailto:giorgiimeliqishvilii@gmail.com?subject=Intro%20call', // [CONFIRM] swap for your Cal.com or Calendly link
   email: 'giorgiimeliqishvilii@gmail.com',
   linkedin: 'https://www.linkedin.com/in/giorgi-melikishvili-/',
-  upwork: '#', // [CONFIRM]
+  upwork: '', // [CONFIRM] your Upwork profile URL; the link stays hidden while this is empty
   cv: '/Giorgi-Melikishvili-CV.pdf', // replace the PDF in public/ to update
   // Media slots. Leave '' to show a dashed placeholder.
   ogImage: '',     // full URL of the 1200x630 share image once you have it (GPT prompt 1 in the design doc)

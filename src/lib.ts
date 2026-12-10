@@ -3,6 +3,14 @@ import type { System } from './data/types';
 import { problems } from './data/site';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+// Placeholders stay visible but read as work in progress, not as real figures:
+// [X] becomes a dashed "?" and [CONFIRM] a "Being confirmed" tag. Input is escaped first.
+export const mark = (s: string) => esc(s)
+  .replace(/\[X\]/g, '<span class="tbc-x" title="Number being confirmed">?</span>')
+  .replace(/\s*\[CONFIRM\]\s*/g, ' <span class="tbc">Being confirmed</span> ')
+  .replace(/\[(Your [^\]]+)\]/g, '<span class="tbc">$1</span>')
+  .trim();
+export const isPending = (s = '') => /\[(X|CONFIRM)\]/.test(s);
 export const problemTitle = (id: string) => problems.find((p) => p.id === id)?.title ?? id;
 
 // One SVG connector between two steps, kept in the same list item as the step it points to so a wrapped row never ends on a dangling arrow. The light runs along it once, in order, when the diagram enters view.
@@ -17,18 +25,18 @@ export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'):
     <li><button class="node node-${n.type}" data-i="${i}" aria-expanded="${i === 0}">
       <span class="node-type">${legend[n.type]}</span><span class="node-label">${esc(n.label)}</span><span class="node-tool">${esc(n.tool)}</span>
     </button></li>`).map((h, i) => h.replace('<li>', `<li style="--d:${(i * STEP).toFixed(2)}s">${i ? connector(i) : ''}`)).join('');
-  const details = (s.nodes ?? []).map((n, i) => `<div class="node-detail" data-i="${i}" ${i ? 'hidden' : ''}><strong>${esc(n.label)}</strong> · <span class="muted">${esc(n.tool)}</span><p>${esc(n.detail)}</p></div>`).join('');
+  const details = (s.nodes ?? []).map((n, i) => `<div class="node-detail" data-i="${i}" ${i ? 'hidden' : ''}><strong>${esc(n.label)}</strong> · <span class="muted">${esc(n.tool)}</span><p>${mark(n.detail)}</p></div>`).join('');
   const pub = `
-  ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${esc(s.problem)}</p></section>` : ''}
+  ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${mark(s.problem)}</p></section>` : ''}
   ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· click a step</span></h2>
     <div class="diagram glass reveal"><ol class="flow">${nodes}</ol>${details}
     <p class="legend">${Object.entries(legend).map(([k, v]) => `<span class="lg lg-${k}">${v}</span>`).join('')}</p></div></section>` : ''}`;
-  const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map((k) => `<div class="glass kpi-card"><span class="mono">${esc(k.label)}</span><b data-count>${esc(k.value)}</b><small>${esc(k.source)}</small></div>`).join('');
+  const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map((k) => `<div class="glass kpi-card${isPending(k.value) ? ' is-tbc' : ''}"><span class="label">${esc(k.label)}</span><b data-count>${mark(k.value)}</b><small>${mark(k.source)}</small></div>`).join('');
   const priv = `
   ${part !== 'all' && kpis ? `<section class="block"><h2>Numbers</h2><div class="kpi-strip">${kpis}</div></section>` : ''}
-  ${s.decisions ? `<section class="block"><h2>Decisions that mattered</h2><div class="grid2">${s.decisions.map((d) => `<div class="glass card"><span class="mono">Decision</span><h3>${esc(d.title)}</h3><p>${esc(d.why)}</p></div>`).join('')}</div></section>` : ''}
-  ${s.result ? `<section class="block"><h2>Result</h2><div class="glass card"><ul class="list">${s.result.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div></section>` : ''}
-  ${s.broke ? `<section class="block"><h2>What broke, and what I changed</h2><div class="glass card broke"><p>${esc(s.broke)}</p></div></section>` : ''}
+  ${s.decisions ? `<section class="block"><h2>Decisions that mattered</h2><div class="grid2">${s.decisions.map((d) => `<div class="glass card"><span class="label">Decision</span><h3>${esc(d.title)}</h3><p>${esc(d.why)}</p></div>`).join('')}</div></section>` : ''}
+  ${s.result ? `<section class="block"><h2>Result</h2><div class="glass card"><ul class="list">${s.result.map((r) => `<li>${mark(r)}</li>`).join('')}</ul></div></section>` : ''}
+  ${s.broke ? `<section class="block"><h2>What broke, and what I changed</h2><div class="glass card broke"><p>${mark(s.broke)}</p></div></section>` : ''}
   ${part !== 'all' && s.shots ? `<section class="block"><h2>Screens</h2><div class="shots">${s.shots.map((c) => `<figure><div class="slot" style="aspect-ratio:16/9">${esc(c)}</div><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div></section>` : ''}`;
   return part === 'public' ? pub : part === 'private' ? priv : pub + priv;
 }
