@@ -36,15 +36,15 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
     <span>{site.name} · {site.location}</span>
     <span><a href={site.linkedin}>LinkedIn</a> · <a href={site.upwork}>Upwork</a> · <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.cv}>CV (PDF)</a></span>
   </footer>
-  <script is:inline>
-    // Inline scripts re-run after every client-side navigation (View Transitions), so each one is wrapped to stay re-runnable.
-    (() => {
+  <script>
+    // Bundled scripts run once; with View Transitions, page setup hangs off astro:page-load (fires on first load and after every navigation).
+    document.addEventListener('astro:page-load', () => {
     // Motion: each card fades up once as it enters the screen. Nothing loops.
     const io = 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches
       ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
     // Also used after a locked case is unlocked, so its diagram animates when it scrolls into view.
-    window.gmReveal = (root) => root.querySelectorAll('.reveal').forEach((el) => io ? io.observe(el) : el.classList.add('in'));
-    window.gmReveal(document);
+    (window as any).gmReveal = (root: ParentNode) => root.querySelectorAll('.reveal').forEach((el) => io ? io.observe(el) : el.classList.add('in'));
+    (window as any).gmReveal(document);
     // Numbers count up once, only when they are plain numbers.
     document.querySelectorAll('[data-count]').forEach((el) => {
       const m = el.textContent.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/); if (!m || !io) return;
@@ -52,7 +52,7 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
       const run = (t) => { t0 ??= t; const p = Math.min(1, (t - t0) / 900); el.textContent = m[1] + (to * (1 - Math.pow(1 - p, 3))).toFixed(dec) + m[3]; if (p < 1) requestAnimationFrame(run); };
       new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); requestAnimationFrame(run); } }).observe(el);
     });
-    })();
+    });
   </script>
 </body>
 </html>

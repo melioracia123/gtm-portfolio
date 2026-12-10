@@ -42,7 +42,11 @@ const lcount = (id: string) => id === 'all' ? systems.length : systems.filter((s
     </div>
     <aside class="glass ex-detail" id="ex-detail" aria-live="polite"></aside>
   </section>
-  <script define:vars={{ data, base }}>
+  <script type="application/json" id="ex-data" set:html={JSON.stringify({ data, base }).replace(/</g, '\\u003c')}></script>
+  <script>
+    document.addEventListener('astro:page-load', () => {
+    const holder = document.getElementById('ex-data'); if (!holder) return;
+    const { data, base } = JSON.parse(holder.textContent);
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const det = document.getElementById('ex-detail');
     const show = (i) => {
@@ -72,5 +76,6 @@ const lcount = (id: string) => id === 'all' ? systems.length : systems.filter((s
     document.querySelectorAll('.ex-row').forEach((r) => r.addEventListener('click', () => show(r.dataset.i)));
     const q = new URLSearchParams(location.search).get('problem');
     if (q) document.querySelector(`#f-problem [data-v="${CSS.escape(q)}"]`)?.click(); else show(0);
+    });
   </script>
 </Base>

@@ -45,8 +45,9 @@ const base = import.meta.env.BASE_URL;
     <div id="unlocked"></div>
     {mode === 'open' && s.shots && <section class="block"><h2>Screens <span class="muted">· names blurred</span></h2><div class="shots">{s.shots.map((c) => <figure><Slot label={c} /><figcaption>{c}</figcaption></figure>)}</div></section>}
   </article>
-  <script is:inline>
-    (() => {
+  <script>
+    document.addEventListener('astro:page-load', () => {
+    if (!document.querySelector('.diagram, #lockbox')) return;
     // Diagram: click a step to see its detail.
     function wire(root) {
       root.querySelectorAll('.node').forEach((n) => n.addEventListener('click', () => {
@@ -68,6 +69,6 @@ const base = import.meta.env.BASE_URL;
       if (k) tryOpen(k).catch(() => {});
       document.getElementById('pwform').addEventListener('submit', (e) => { e.preventDefault(); tryOpen(document.getElementById('pw').value).catch(() => document.getElementById('err').textContent = 'That password did not work.'); });
     }
-    })();
+    });
   </script>
 </Base>

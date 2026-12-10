@@ -171,24 +171,24 @@ a.case:hover{border-color:rgba(91,124,255,.55);transform:translateY(-2px);backgr
 @media (max-width:1100px){.explorer{grid-template-columns:220px 1fr}.ex-detail{grid-column:1/-1;position:static}}
 @media (max-width:700px){.explorer{grid-template-columns:1fr}.ex-filters{position:static}.ex-group{flex-direction:row;flex-wrap:wrap}.ex-f{border-color:var(--line)}}
 /* diagram: SVG connectors; a soft light runs along them once, step by step, when the diagram enters view */
-.flow>li{display:flex}
+.flow>li{display:flex;align-items:center}
 .node{box-shadow:inset 3px 0 0 var(--bar);transition:border-color .2s,background .2s,box-shadow .3s var(--ease)}
 .node[aria-expanded=true]{box-shadow:inset 3px 0 0 var(--bar),0 0 0 1px var(--acc),0 0 28px -4px var(--acc-glow)}
 .node:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.flow .arrow{align-items:center;justify-content:center;width:44px;flex:none}
+.flow .arrow{display:flex;align-items:center;justify-content:center;width:50px;padding-right:6px;flex:none}.flow{row-gap:12px}
 .flow .arrow svg{display:block;width:44px;height:16px;overflow:visible}
 .c-track,.c-head{fill:none;stroke:var(--track);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .c-light{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:24 200;stroke-dashoffset:24;opacity:0;filter:drop-shadow(0 0 4px var(--acc))}
 .diagram.in .c-light{animation:trace .55s var(--ease) var(--d,0s) forwards}
 .diagram.in .c-head{animation:headOn .3s var(--ease) calc(var(--d,0s) + .4s) forwards}
-.diagram.in .flow>li:not(.arrow) .node{animation:nodeLit .9s var(--ease) calc(var(--d,0s) + .1s)}
+.diagram.in .flow .node{animation:nodeLit .9s var(--ease) calc(var(--d,0s) + .1s)}
 @keyframes trace{0%{opacity:1;stroke-dashoffset:24}80%{opacity:1}100%{opacity:0;stroke-dashoffset:-100}}
 @keyframes headOn{to{stroke:var(--acc)}}
 @keyframes nodeLit{30%{border-color:var(--acc)}}
 .node-detail:not([hidden]){animation:slideIn .35s var(--ease)}
 @keyframes slideIn{from{opacity:0;transform:translateX(-12px)}}
-@media (max-width:700px){.flow{flex-direction:column;align-items:stretch}.flow .node{width:100%}.flow .arrow{width:auto;height:30px}.flow .arrow svg{width:30px;transform:rotate(90deg)}}
-@media (prefers-reduced-motion:reduce){.diagram.in .c-light,.diagram.in .flow>li:not(.arrow) .node,.node-detail:not([hidden]){animation:none}.diagram.in .c-head{animation:none;stroke:var(--acc)}}
+@media (max-width:700px){.flow{flex-direction:column;align-items:stretch;gap:0}.flow>li{flex-direction:column;align-items:stretch}.flow .node{width:100%}.flow .arrow{width:auto;height:30px;padding:0}.flow .arrow svg{width:30px;transform:rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.diagram.in .c-light,.diagram.in .flow .node,.node-detail:not([hidden]){animation:none}.diagram.in .c-head{animation:none;stroke:var(--acc)}}
 /* page transitions: a short crossfade; the nav has its own name and does not animate */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:var(--ease)}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

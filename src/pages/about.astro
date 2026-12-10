@@ -45,10 +45,10 @@ const base = import.meta.env.BASE_URL;
     </div>
   </section>
   <section class="wrap contact"><div class="glass contact-card"><h2>Want the full story? <span class="muted">Read the CV.</span></h2><div class="row" style="justify-content:center;margin-top:18px"><a class="btn" href={`${base}cv/`}>Open CV</a><a class="btn btn-ghost" href={site.cv} download>Download PDF</a></div></div></section>
-  <script is:inline>
-    (() => {
-    const b = document.getElementById('play2'), a = document.getElementById('intro2');
+  <script>
+    document.addEventListener('astro:page-load', () => {
+    const b = document.getElementById('play2'), a = document.getElementById('intro2') as HTMLAudioElement | null;
     if (b && a) b.addEventListener('click', () => { a.paused ? a.play() : a.pause(); b.classList.toggle('on', !a.paused); });
-    })();
+    });
   </script>
 </Base>
