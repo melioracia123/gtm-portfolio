@@ -392,7 +392,7 @@ section.sec+section.sec{padding-top:120px}
 .avatar.ph{font-size:12px}
 .nav nav a{display:inline-flex;align-items:center;min-height:32px;padding:4px 2px}
 .icon-link{min-width:32px;justify-content:center}
-.nav nav a.btn{min-height:0}
+.nav nav a.btn{min-height:0;padding:9px 16px}
 /* Even line breaks */
 h1,h2,h3{text-wrap:balance}
 p,li,blockquote{text-wrap:pretty}

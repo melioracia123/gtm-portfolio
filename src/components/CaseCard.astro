@@ -6,9 +6,8 @@ const { s } = Astro.props as { s: System };
 const href = `${import.meta.env.BASE_URL}systems/${s.slug}/`;
 const isPage = s.tier === 'flagship';
 const Tag = isPage ? 'a' : 'div';
-const steps = (s.nodes ?? []).slice(0, 4);
 const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).slice(0, isPage ? 3 : 1);
-const [lead, ...rest] = kpis;
+const [lead] = kpis;
 const lockIcon = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 ---
 <Tag class:list={['case', 'reveal', { flagship: isPage, 'is-locked': s.locked }]} href={isPage ? href : undefined} data-problems={s.problems.join(' ')} data-lenses={s.lenses.join(' ')}>
@@ -18,20 +17,16 @@ const lockIcon = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" st
   </div>
   <h3>{s.title}</h3>
   {isPage && <p class="one">{s.oneLine}</p>}
-  {isPage && steps.length > 0 && s.locked !== true && (
-    <ol class="rail" aria-label="How it works">{steps.map((n) => <li class={`rl-${n.type}`}><i aria-hidden="true"></i><small>{n.type}</small><span>{n.label}</span></li>)}</ol>
-  )}
   {isPage && s.locked === true && (
-    <p class="lock-note"><Fragment set:html={lockIcon} /> The diagram and numbers open with a key. Ask me for one.</p>
+    <p class="lock-note"><Fragment set:html={lockIcon} /> Opens with a key</p>
   )}
   {lead && !s.locked && (
     <div class="case-kpis">
       <div class="kpi-lead"><b set:html={mark(lead.value)} /><span>{lead.label}</span></div>
-      {rest.length > 0 && <ul class="kpi-rest">{rest.map((k) => <li><b set:html={mark(k.value)} /> {k.label}</li>)}</ul>}
     </div>
   )}
   <div class="case-foot">
-    <div class="tags">{s.tools.slice(0, isPage ? 5 : 3).map((t) => <Tool t={t} />)}</div>
+    {!isPage && <div class="tags">{s.tools.slice(0, 3).map((t) => <Tool t={t} />)}</div>}
     {isPage && <span class="go">{s.locked === true ? 'Unlock the case' : 'Open the case'}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>}
   </div>
 </Tag>
