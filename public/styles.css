@@ -328,3 +328,26 @@ section.sec+section.sec{padding-top:120px}
 @media (max-width:700px){section.sec+section.sec{padding-top:80px}.contact{padding-top:80px}}
 @media (max-width:560px){.tk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px}.tk-tile{padding:10px;gap:8px}.tk-tile b{font-size:12px}.tk-logo{width:32px;height:32px;border-radius:8px}.tk-logo img{width:22px;height:22px}}
 @media (max-width:560px){.case .meta{flex-direction:column;gap:2px}}
+/* pass 3 · hero spotlight grid (after 21st "Spotlight Grid") */
+.hero-main{position:relative;isolation:isolate;overflow:hidden}
+.spot-grid{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit}
+.spot-grid::before,.spot-grid::after{content:"";position:absolute;inset:0;background-size:24px 24px}
+.spot-grid::before{background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px);-webkit-mask-image:linear-gradient(135deg,#000 25%,transparent 80%);mask-image:linear-gradient(135deg,#000 25%,transparent 80%)}
+.spot-grid::after{background-image:radial-gradient(var(--acc) 1.6px,transparent 2.1px);opacity:var(--so,0);-webkit-mask-image:radial-gradient(circle 260px at var(--sx,50%) var(--sy,40%),#000,transparent 70%);mask-image:radial-gradient(circle 260px at var(--sx,50%) var(--sy,40%),#000,transparent 70%)}
+/* pass 3 · case connectors stay lit after the beam passes (after 21st "Klyv Animated Beam") */
+@keyframes trackLit{to{stroke:var(--acc-glow)}}
+.diagram.in .c-track{animation:trackLit .4s var(--ease) calc(var(--d,0s) + .45s) forwards}
+/* pass 3 · testimonial wall: lead quote + slow vertical marquee (after 21st "Vertical Testimonials Marquee") */
+.q-wall{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.q-wall .q-lead{grid-column:auto;grid-row:auto}
+.q-col{position:relative;overflow:hidden;min-height:420px;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.q-track{position:absolute;inset:0 0 auto;display:flex;flex-direction:column;gap:14px;animation:qScroll 46s linear infinite}
+.q-col:hover .q-track,.q-col:focus-within .q-track{animation-play-state:paused}
+@keyframes qScroll{to{transform:translateY(calc(-50% - 7px))}}
+@media (max-width:900px){.q-wall{grid-template-columns:minmax(0,1fr)}.q-col{min-height:0;-webkit-mask-image:none;mask-image:none}.q-track{position:static;animation:none}.q-track>[aria-hidden]{display:none}}
+@media (prefers-reduced-motion:reduce){.q-col{min-height:0;-webkit-mask-image:none;mask-image:none}.q-track{position:static;animation:none}.q-track>[aria-hidden]{display:none}.diagram.in .c-track{animation:none;stroke:var(--acc-glow)}}
+/* pass 3 · toolkit tile spotlight (after 21st "Card Spotlight") */
+.tk-tile{overflow:hidden;isolation:isolate}
+.tk-tile::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(160px circle at var(--mx,50%) var(--my,50%),rgba(91,124,255,.22),transparent 70%);opacity:0;transition:opacity .3s}
+.tk-grid:hover .tk-tile::before{opacity:1}
+@media (prefers-reduced-motion:reduce){.tk-grid:hover .tk-tile::before{opacity:0}}

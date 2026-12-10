@@ -7,7 +7,7 @@ export const problemTitle = (id: string) => problems.find((p) => p.id === id)?.t
 
 // One SVG connector between two steps, kept in the same list item as the step it points to so a wrapped row never ends on a dangling arrow. The light runs along it once, in order, when the diagram enters view.
 const STEP = 0.45;
-const connector = (i: number) => `<span class="arrow" aria-hidden="true" style="--d:${((i - 1) * STEP + 0.1).toFixed(2)}s"><svg viewBox="0 0 48 16" focusable="false"><path class="c-track" d="M2 8H45"/><path class="c-head" d="M40 3.5 45 8l-5 4.5"/><path class="c-light" d="M2 8H45" pathLength="100"/></svg></span>`;
+const connector = (i: number) => `<span class="arrow" aria-hidden="true" style="--d:${((i - 1) * STEP + 0.1).toFixed(2)}s"><svg viewBox="0 0 48 16" focusable="false"><defs><linearGradient id="beam-${i}" gradientUnits="userSpaceOnUse" x1="2" y1="8" x2="45" y2="8"><stop offset="0" stop-color="var(--acc)" stop-opacity="0"/><stop offset=".6" stop-color="var(--acc)"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path class="c-track" d="M2 8H45"/><path class="c-head" d="M40 3.5 45 8l-5 4.5"/><path class="c-light" d="M2 8H45" pathLength="100" style="stroke:url(#beam-${i})"/></svg></span>`;
 
 const legend: Record<string, string> = { trigger: 'Trigger', step: 'Step', ai: 'AI', gate: 'Gate', output: 'Output' };
 

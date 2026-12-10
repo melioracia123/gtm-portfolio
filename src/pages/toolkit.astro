@@ -50,6 +50,11 @@ const layers = toolLayers.map((l) => {
           panel.querySelectorAll<HTMLElement>('.tk-d').forEach((d) => (d.hidden = d.dataset.i !== b.dataset.i));
         };
         const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+        // Card spotlight (after 21st "Card Spotlight"): each tile gets a soft light at the pointer position.
+        const grid = panel.querySelector<HTMLElement>('.tk-grid');
+        if (hover && grid && !matchMedia('(prefers-reduced-motion: reduce)').matches) grid.addEventListener('pointermove', (e) => {
+          tiles.forEach((t) => { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', `${e.clientX - r.left}px`); t.style.setProperty('--my', `${e.clientY - r.top}px`); });
+        });
         tiles.forEach((b) => {
           b.addEventListener('click', () => { pick(b); if (matchMedia('(max-width: 760px)').matches) panel.querySelector('.tk-detail')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
           if (hover) b.addEventListener('mouseenter', () => pick(b));
