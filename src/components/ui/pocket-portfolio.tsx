@@ -96,6 +96,9 @@ export interface PocketPortfolioProps {
   /** Short proof numbers in the unfolded info card. */
   facts?: { value: string; label: string }[]
   factsLabel?: string
+  /** Companies worked with: a logo wall in the unfolded info card. Without a logo the name is set as a wordmark. */
+  companies?: { name: string; logo?: string; note?: string }[]
+  companiesLabel?: string
   /** Short text in place of the drawn logo mark in the nav, e.g. initials. */
   brand?: string
   /** Main call to action on the contact card, always visible. */
@@ -413,6 +416,16 @@ const PPF_CSS = `
 .ppf-badge{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:999px;background:var(--ppf-card);color:var(--ppf-soft);white-space:nowrap}
 .ppf-cta-lg{align-self:flex-start;height:36px;padding:0 16px;font-size:13px;margin-top:16px}
 .ppf-brand{display:inline-flex;align-items:center;height:30px;font-size:15px;font-weight:650;letter-spacing:-.03em;white-space:nowrap}
+.ppf-cos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ppf-cos li{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:84px;padding:12px;border-radius:14px;background:var(--ppf-inner);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .25s,background-color .25s}
+.ppf-cos li:hover{box-shadow:inset 0 0 0 1px var(--ppf-accent)}
+.ppf-cos img{width:28px;height:28px;object-fit:contain;border-radius:7px;filter:grayscale(1) brightness(1.3);opacity:.85;transition:filter .3s,opacity .3s}
+.ppf-cos li:hover img{filter:none;opacity:1}
+.ppf-co-mono{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ppf-card);font-size:13px;font-weight:650;color:var(--ppf-soft);transition:background-color .25s,color .25s}
+.ppf-cos li:hover .ppf-co-mono{background:var(--ppf-accent);color:var(--ppf-accent-ink)}
+.ppf-co-name{font-size:14px;font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.ppf-cos small{position:absolute;top:12px;right:12px;font-size:10px;color:var(--ppf-soft)}
+@container (max-width:400px){.ppf-cos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ppf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @container (max-width:400px){
@@ -605,7 +618,7 @@ function ProjectArt({ preset, accent, uid, label }: { preset: ArtPreset; accent:
               <stop offset="1" stopColor="#0d0d16" />
             </linearGradient>
           </defs>
-          <rect width="160" height="160" fill={accent} />
+          <rect width="160" height="160" style={{ fill: accent }} />
           <circle cx="20" cy="140" r="46" fill="#fff" opacity=".18" />
           <rect x="36" y="12" width="130" height="250" rx="24" fill="#0e0e0e" />
           <rect x="37.5" y="13.5" width="127" height="247" rx="22.5" fill="none" stroke="#5a5a5a" strokeWidth="1" />
@@ -660,7 +673,7 @@ function ProjectArt({ preset, accent, uid, label }: { preset: ArtPreset; accent:
           <path d="M80 28 132 54 80 80 28 54z" fill="#f8f3ea" />
           <path d="M28 54 80 80v58L28 112z" fill="#d8c6aa" />
           <path d="M80 80 132 54v58L80 138z" fill="#c7ad89" />
-          <path d="M80 96 132 70v14L80 110z" fill={accent} />
+          <path d="M80 96 132 70v14L80 110z" style={{ fill: accent }} />
           <circle cx="54" cy="92" r="9" fill="none" stroke="#6b5a42" strokeWidth="1.6" />
           <path d="M49 92h10M54 87v10" stroke="#6b5a42" strokeWidth="1.4" />
           <path d="M40 106l28 14M40 112l20 10" stroke="#6b5a42" strokeWidth="1.2" opacity=".6" />
@@ -671,9 +684,9 @@ function ProjectArt({ preset, accent, uid, label }: { preset: ArtPreset; accent:
       return (
         <svg {...box}>
           <rect width="160" height="160" fill="#141414" />
-          <circle cx="104" cy="58" r="42" fill={accent} />
+          <circle cx="104" cy="58" r="42" style={{ fill: accent }} />
           <path d="M62 66c14-8 28 8 42 0s28 8 42 0v94H62z" fill="#141414" />
-          <path d="M62 78c14-8 28 8 42 0s28 8 42 0" fill="none" stroke={accent} strokeWidth="2" opacity=".6" />
+          <path d="M62 78c14-8 28 8 42 0s28 8 42 0" fill="none" style={{ stroke: accent }} strokeWidth="2" opacity=".6" />
           <text x="12" y="132" fontSize={Math.min(36, 190 / Math.max(1, word.length))} fontWeight="800" fill="#f2f2f2" fontFamily="system-ui,sans-serif" letterSpacing="-2">{word}</text>
           <text x="13" y="148" fontSize="7" fill="#9b9b9b" fontFamily="system-ui,sans-serif" letterSpacing="1.5">12—14 JUL · LIVE</text>
           <text x="13" y="22" fontSize="7" fill="#9b9b9b" fontFamily="system-ui,sans-serif" letterSpacing="1.5">VOL. 04</text>
@@ -688,9 +701,9 @@ function ProjectArt({ preset, accent, uid, label }: { preset: ArtPreset; accent:
               <path key={i} d={"M0 " + (i * 20 + 10) + "h160M" + (i * 20 + 10) + " 0v160"} />
             ))}
           </g>
-          <path d="M0 108h160M0 58h160" stroke={accent} strokeWidth="1" />
+          <path d="M0 108h160M0 58h160" style={{ stroke: accent }} strokeWidth="1" />
           <text x="10" y="108" fontSize="84" fontWeight="700" fill="#111" fontFamily="system-ui,sans-serif" letterSpacing="-5">Aa</text>
-          <circle cx="138" cy="30" r="8" fill={accent} />
+          <circle cx="138" cy="30" r="8" style={{ fill: accent }} />
           <text x="11" y="140" fontSize="8" fill="#555" fontFamily="system-ui,sans-serif">{label.slice(0, 28)}</text>
         </svg>
       )
@@ -701,11 +714,11 @@ function ProjectArt({ preset, accent, uid, label }: { preset: ArtPreset; accent:
           <g fill="none" stroke="#fff" strokeOpacity=".09" strokeWidth="1.2">
             {[34, 62, 90, 118, 146].map((r) => <circle key={r} cx="18" cy="142" r={r} />)}
           </g>
-          <path d="M18 142 150 40" stroke={accent} strokeOpacity=".5" strokeWidth="1.2" />
+          <path d="M18 142 150 40" style={{ stroke: accent }} strokeOpacity=".5" strokeWidth="1.2" />
           {[[48, 96, 2.5], [92, 120, 2.5], [70, 58, 2.5], [128, 92, 2.5], [112, 56, 4.5]].map(([x, y, r], i) => (
-            <circle key={i} cx={x} cy={y} r={r} fill={i === 4 ? accent : "#fff"} opacity={i === 4 ? 1 : 0.45} />
+            <circle key={i} cx={x} cy={y} r={r} style={{ fill: i === 4 ? accent : "#fff" }} opacity={i === 4 ? 1 : 0.45} />
           ))}
-          <circle cx="112" cy="56" r="11" fill="none" stroke={accent} strokeWidth="1.2" opacity=".6" />
+          <circle cx="112" cy="56" r="11" fill="none" style={{ stroke: accent }} strokeWidth="1.2" opacity=".6" />
           <rect x="12" y="14" width="38" height="5" rx="2.5" fill="#fff" opacity=".25" />
         </svg>
       )
@@ -714,7 +727,7 @@ function ProjectArt({ preset, accent, uid, label }: { preset: ArtPreset; accent:
         <svg {...box}>
           <rect width="160" height="160" fill="#15161b" />
           {[0, 1, 2, 3, 4].map((i) => (
-            <rect key={i} x={16} y={26 + i * 24} width={128 - i * 22} height="16" rx="8" fill={i === 4 ? accent : "#fff"} opacity={i === 4 ? 1 : 0.1 + i * 0.05} />
+            <rect key={i} x={16} y={26 + i * 24} width={128 - i * 22} height="16" rx="8" style={{ fill: i === 4 ? accent : "#fff" }} opacity={i === 4 ? 1 : 0.1 + i * 0.05} />
           ))}
           {[0, 1, 2, 3].map((i) => <circle key={i} cx={136 - i * 22} cy={34 + i * 24} r="2" fill="#fff" opacity=".5" />)}
         </svg>
@@ -726,10 +739,10 @@ function ProjectArt({ preset, accent, uid, label }: { preset: ArtPreset; accent:
           {[0, 1, 2, 3].map((i) => (
             <g key={i} transform={"translate(14 " + (18 + i * 32) + ")"}>
               <rect width="132" height="24" rx="7" fill="#fff" opacity={i === 1 ? 0.12 : 0.05} />
-              <circle cx="14" cy="12" r="6" fill={i === 1 ? accent : "#fff"} opacity={i === 1 ? 1 : 0.3} />
+              <circle cx="14" cy="12" r="6" style={{ fill: i === 1 ? accent : "#fff" }} opacity={i === 1 ? 1 : 0.3} />
               <rect x="28" y="8" width={44 + (i % 2) * 18} height="3.5" rx="1.75" fill="#fff" opacity=".45" />
               <rect x="28" y="15" width="30" height="3" rx="1.5" fill="#fff" opacity=".2" />
-              <rect x="104" y="8" width="20" height="8" rx="4" fill={i === 1 ? accent : "#fff"} opacity={i === 1 ? 0.5 : 0.12} />
+              <rect x="104" y="8" width="20" height="8" rx="4" style={{ fill: i === 1 ? accent : "#fff" }} opacity={i === 1 ? 0.5 : 0.12} />
             </g>
           ))}
         </svg>
@@ -744,7 +757,7 @@ function ProjectArt({ preset, accent, uid, label }: { preset: ArtPreset; accent:
           {[[34, 40], [128, 36], [30, 118], [132, 122], [80, 22]].map(([x, y], i) => (
             <rect key={i} x={x - 9} y={y - 9} width="18" height="18" rx="5" fill="#26272e" stroke="#fff" strokeOpacity=".15" />
           ))}
-          <circle cx="80" cy="80" r="20" fill={accent} />
+          <circle cx="80" cy="80" r="20" style={{ fill: accent }} />
           <path d="M80 68c.8 6.5 2.8 9.4 12 12-9.2 2.6-11.2 5.5-12 12-.8-6.5-2.8-9.4-12-12 9.2-2.6 11.2-5.5 12-12z" fill="#fff" />
         </svg>
       )
@@ -756,7 +769,7 @@ function ProjectArt({ preset, accent, uid, label }: { preset: ArtPreset; accent:
             const on = r === 1 && c === 2
             return (
               <g key={r + "-" + c} transform={"translate(" + (16 + c * 46) + " " + (26 + r * 40) + ")"}>
-                <rect width="36" height="26" rx="4" fill={on ? accent : "#fff"} opacity={on ? 1 : 0.08} />
+                <rect width="36" height="26" rx="4" style={{ fill: on ? accent : "#fff" }} opacity={on ? 1 : 0.08} />
                 <path d="M2 3l16 12 16-12" fill="none" stroke="#fff" strokeOpacity={on ? 0.9 : 0.25} strokeWidth="1.3" />
               </g>
             )
@@ -769,14 +782,14 @@ function ProjectArt({ preset, accent, uid, label }: { preset: ArtPreset; accent:
         <svg {...box}>
           <rect width="160" height="160" fill="#2a2a2a" />
           <g transform="rotate(-14 80 80)">
-            <rect x="26" y="52" width="98" height="58" rx="4" fill={accent} />
+            <rect x="26" y="52" width="98" height="58" rx="4" style={{ fill: accent }} />
           </g>
           <g transform="rotate(6 80 80)">
             <rect x="34" y="56" width="98" height="58" rx="4" fill="#f5f5f5" />
             <rect x="44" y="66" width="30" height="5" rx="2.5" fill="#111" />
             <rect x="44" y="96" width="50" height="3" rx="1.5" fill="#999" />
             <rect x="44" y="102" width="36" height="3" rx="1.5" fill="#bbb" />
-            <circle cx="118" cy="70" r="5" fill={accent} />
+            <circle cx="118" cy="70" r="5" style={{ fill: accent }} />
           </g>
         </svg>
       )
@@ -827,6 +840,8 @@ export default function PocketPortfolio({
   monogram,
   facts = [],
   factsLabel = "In numbers",
+  companies = [],
+  companiesLabel = "Worked with",
   cta,
   brand,
   projects = DEFAULT_PROJECTS,
@@ -1025,7 +1040,7 @@ export default function PocketPortfolio({
                   </React.Fragment>
                 ))}
               </p>
-              {services.length || experience.length || facts.length ? (
+              {services.length || experience.length || facts.length || companies.length ? (
                 <div className="ppf-sub">
                   {facts.length ? (
                     <div>
@@ -1050,6 +1065,20 @@ export default function PocketPortfolio({
                           </span>
                         ))}
                       </div>
+                    </div>
+                  ) : null}
+                  {companies.length ? (
+                    <div>
+                      <h2 className="ppf-h">{companiesLabel}</h2>
+                      <ul className="ppf-cos">
+                        {companies.map((c) => (
+                          <li key={c.name} className={c.logo ? "has-logo" : undefined}>
+                            {c.logo ? <img src={c.logo} alt="" width={28} height={28} loading="lazy" /> : <span className="ppf-co-mono" aria-hidden="true">{c.name[0]}</span>}
+                            <span className="ppf-co-name">{c.name}</span>
+                            {c.note ? <small>{c.note}</small> : null}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   ) : null}
                   {experience.length ? (

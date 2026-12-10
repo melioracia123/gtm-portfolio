@@ -2,8 +2,10 @@
 // Home: the "pocket" layout. A pill nav folds three cards (Info, Work, Contact); wide screens split into a sticky left column and the work on the right.
 import Base from '../layouts/Base.astro';
 import PocketPortfolio from '../components/ui/pocket-portfolio';
-import { site, offers, toolLayers } from '../data/site';
-import { experience } from '../data/cv';
+import ScatterList from '../components/ui/scatter-list';
+import { site, offers, toolLayers, problems } from '../data/site';
+import { upwork } from '../data/cv';
+import fs from 'node:fs';
 import { logoFor } from '../data/logos';
 import { flagships, cards } from '../data';
 import { isPending } from '../lib';
@@ -27,11 +29,18 @@ const projects = [...flagships, ...cards].map((s) => ({
 const stack = ['Clay', 'HubSpot', 'Airtable', 'Make', 'n8n', 'Smartlead', 'Lemlist', 'Claude Code', 'Cloudflare Workers', 'Apollo', 'Instantly', 'Expandi'];
 const clients = stack.map((t) => ({ name: t, logo: logoFor(t) ? `${base}logos/${logoFor(t)}` : undefined }));
 const facts = site.proof.filter((p) => !isPending(p.value)).map((p) => ({ value: p.value, label: p.label }));
+// Companies from the CV. Drop a logo into public/logos/companies/<slug>.svg (or .png / .webp) and it replaces the wordmark.
+const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const logoFile = (n: string) => ['svg', 'png', 'webp'].map((e) => `logos/companies/${slug(n)}.${e}`).find((f) => fs.existsSync(`public/${f}`));
+const companies = ['Synder', 'ISF Digital', 'Signify', 'Velvetech', 'Hypergen', 'Innovecs', 'Social Boost', 'Gegidze', 'DistantJobs', 'IPM Software']
+  .map((name) => ({ name, logo: logoFile(name) ? base + logoFile(name) : undefined }));
+companies.splice(4, 0, { name: 'Upwork', logo: `${base}logos/upwork.svg`, note: upwork.every((u) => u.score === '5.0') ? '5.0 ★' : undefined } as any);
 const hook = `${site.hook[0]} ${site.hook[1]}`.split(' ');
 const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
 ---
 <Base bare>
   <section class="pk-intro" aria-label="Intro">
+    <div class="pk-glow" aria-hidden="true"></div>
     <p class="eyebrow bf" style="--d:0">{site.role} · Tbilisi</p>
     <p class="pk-hook">{hook.map((w, i) => <><span class:list={['bf', { it: i >= site.hook[0].split(' ').length }]} style={`--d:${i + 1}`}>{w}</span>{' '}</>)}</p>
   </section>
@@ -47,7 +56,7 @@ const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
       monogram="GM"
       brand="Giorgi Melikishvili"
       portrait={site.photo || undefined}
-      accent="#5B7CFF"
+      accent="var(--acc-fill)"
       accentForeground="#ffffff"
       theme="dark"
       minHeight="0"
@@ -59,7 +68,8 @@ const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
       clients={clients}
       facts={facts}
       services={offers.map((o) => o.name)}
-      experience={experience.slice(0, 4).map((x) => ({ years: x.when, role: x.role, org: x.org }))}
+      experience={[]}
+      companies={companies}
       availability="Open to new GTM builds"
       cta={{ label: 'Book a call', href: site.bookingUrl }}
       socials={[
@@ -71,6 +81,12 @@ const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
       ]}
     />
   </div>
+
+  <section class="pk-scatter" aria-label="Problems I fix">
+    <ScatterList client:visible items={problems.map((p) => ({ title: `"${p.title}"`.replace(/-/g, '\u2011'), note: p.fix.replace(/-/g, '\u2011'), href: `${base}systems/?problem=${p.id}` }))}>
+      <h2 class="sl-head">Sound familiar? <span>Tap empty space to shuffle. Pick one to see what I built for it.</span></h2>
+    </ScatterList>
+  </section>
 
   <footer class="pk-sign">
     <p class="pk-sign-h"><span class="bf bf-view" style="--d:0">Let's find your</span> <span class="bf bf-view it" style="--d:1">right buyers.</span></p>

@@ -41,11 +41,39 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
   <meta property="og:type" content="website" /><meta property="og:title" content={title} /><meta property="og:description" content={description} />
   {site.ogImage && <meta property="og:image" content={site.ogImage} />}<meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script is:inline>
+    // Type and colour presets. The saved choice (set with the ?tune panel) is applied before the first paint.
+    window.__gm = {
+      fonts: {
+        grotesk: { label: 'Host Grotesk', display: "'Host Grotesk',system-ui,sans-serif", body: "'Host Grotesk',system-ui,sans-serif" },
+        editorial: { label: 'Newsreader + Inter', display: "'Newsreader',Georgia,serif", body: "'Inter',system-ui,sans-serif", head: "'Inter',system-ui,sans-serif", url: 'family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600;700' },
+        expressive: { label: 'Bricolage', display: "'Bricolage Grotesque',system-ui,sans-serif", body: "'Inter',system-ui,sans-serif", url: 'family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700' },
+        tech: { label: 'Space Grotesk', display: "'Space Grotesk',system-ui,sans-serif", body: "'Inter',system-ui,sans-serif", url: 'family=Space+Grotesk:wght@400..700&family=Inter:wght@400;500;600;700' },
+        instrument: { label: 'Instrument Sans', display: "'Instrument Sans',system-ui,sans-serif", body: "'Instrument Sans',system-ui,sans-serif", url: 'family=Instrument+Sans:wdth,wght@75..100,400..700' },
+      },
+      accents: {
+        violet: { label: 'Violet', rgb: '124 92 255', acc: '#A08BFF', fill: '#6E4DFF' },
+        lilac: { label: 'Lilac', rgb: '182 156 255', acc: '#C7B5FF', fill: '#8B6CFF' },
+        electric: { label: 'Electric', rgb: '139 44 255', acc: '#B27BFF', fill: '#7B2CF5' },
+        orchid: { label: 'Orchid', rgb: '200 92 255', acc: '#D9A3FF', fill: '#A63EF0' },
+        blue: { label: 'Blue', rgb: '91 124 255', acc: '#8FA6FF', fill: '#3F5FE8' },
+      },
+      apply(st) {
+        const r = document.documentElement.style, f = this.fonts[st.font] || this.fonts.grotesk, a = this.accents[st.accent] || this.accents.violet;
+        if (f.url && !document.getElementById('gm-f-' + st.font)) { const l = document.createElement('link'); l.id = 'gm-f-' + st.font; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + f.url + '&display=swap'; document.head.appendChild(l); }
+        r.setProperty('--display', f.display); r.setProperty('--body', f.body); r.setProperty('--head', f.head || f.display);
+        r.setProperty('--acc-rgb', a.rgb); r.setProperty('--acc', a.acc); r.setProperty('--acc-fill', a.fill);
+      },
+    };
+    const gmLoad = () => { try { const st = JSON.parse(localStorage.getItem('gm-style') || 'null'); if (st) window.__gm.apply(st); } catch (e) {} };
+    gmLoad(); document.addEventListener('astro:after-swap', gmLoad);
+  </script>
   <link rel="stylesheet" href={`${base}styles.css`} />
   <ClientRouter />
 </head>
 <body>
+  <canvas class="mesh" aria-hidden="true" transition:persist="mesh"></canvas>
   <div class="bg" aria-hidden="true"></div>
   {!bare && <header class="wrap navwrap" transition:name="site-nav" transition:animate="none">
     <div class="nav glass">
@@ -78,6 +106,31 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
     <span><a href={site.linkedin}>LinkedIn</a> · {site.upwork && <><a href={site.upwork}>Upwork</a> · </>}<a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.cv}>CV (PDF)</a></span>
   </footer>}
   <script>
+    import { mountMesh } from '../scripts/mesh-shader';
+    // The mesh background mounts once and survives page changes (transition:persist).
+    const meshEl = document.querySelector<HTMLCanvasElement>('canvas.mesh');
+    if (meshEl && !(window as any).__mesh) { (window as any).__mesh = 1; mountMesh(meshEl); }
+
+    // Tuner: add ?tune to any address to try fonts and accent colours. The choice is saved in this browser only.
+    const tuner = () => {
+      const q = new URLSearchParams(location.search);
+      if (q.has('tune')) localStorage.setItem('gm-tune', q.get('tune') === 'off' ? '' : '1');
+      if (!localStorage.getItem('gm-tune') || document.querySelector('.tune')) return;
+      const gm = (window as any).__gm; let st = { font: 'grotesk', accent: 'violet' };
+      try { st = { ...st, ...JSON.parse(localStorage.getItem('gm-style') || '{}') }; } catch {}
+      const box = document.createElement('aside'); box.className = 'tune'; box.setAttribute('aria-label', 'Type and colour');
+      const row = (title: string, key: 'font' | 'accent', set: Record<string, any>) => `<h2>${title}</h2><div class="t-row">${Object.entries(set).map(([id, v]) => `<button type="button" data-k="${key}" data-v="${id}" ${key === 'accent' ? `class="sw" style="background:${v.fill}" aria-label="${v.label}" title="${v.label}"` : ''}>${key === 'font' ? v.label : ''}</button>`).join('')}</div>`;
+      box.innerHTML = `<button type="button" class="t-x" aria-label="Close the tuner">×</button>${row('Type', 'font', gm.fonts)}${row('Accent', 'accent', gm.accents)}<p class="muted small" style="margin:0">Saved in this browser. <code>?tune=off</code> hides this.</p>`;
+      const sync = () => box.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((b) => b.setAttribute('aria-pressed', String((st as any)[b.dataset.k!] === b.dataset.v)));
+      box.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!b) return;
+        if (b.classList.contains('t-x')) { box.remove(); localStorage.setItem('gm-tune', ''); return; }
+        (st as any)[b.dataset.k!] = b.dataset.v; localStorage.setItem('gm-style', JSON.stringify(st)); gm.apply(st); sync();
+      });
+      sync(); document.body.appendChild(box);
+    };
+    document.addEventListener('astro:page-load', tuner);
+
     // Bundled scripts run once; with View Transitions, page setup hangs off astro:page-load (fires on first load and after every navigation).
     document.addEventListener('astro:page-load', () => {
     // Motion: each card fades up once as it enters the screen. Nothing loops.
