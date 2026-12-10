@@ -59,11 +59,12 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
         orchid: { label: 'Orchid', rgb: '200 92 255', acc: '#D9A3FF', fill: '#A63EF0' },
         blue: { label: 'Blue', rgb: '91 124 255', acc: '#8FA6FF', fill: '#405EE8' },
       },
+      widths: { centered: { label: 'Centred' }, full: { label: 'Full width' } },
       apply(st) {
         const r = document.documentElement.style, f = this.fonts[st.font] || this.fonts.grotesk, a = this.accents[st.accent] || this.accents.violet;
         if (f.url && !document.getElementById('gm-f-' + st.font)) { const l = document.createElement('link'); l.id = 'gm-f-' + st.font; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + f.url + '&display=swap'; document.head.appendChild(l); }
         r.setProperty('--display', f.display); r.setProperty('--body', f.body); r.setProperty('--head', f.head || f.display);
-        r.setProperty('--acc-rgb', a.rgb); r.setProperty('--acc', a.acc); r.setProperty('--acc-fill', a.fill);
+        document.documentElement.dataset.width = st.width === 'full' ? 'full' : ''; r.setProperty('--acc-rgb', a.rgb); r.setProperty('--acc', a.acc); r.setProperty('--acc-fill', a.fill);
       },
     };
     const gmLoad = () => { try { const st = JSON.parse(localStorage.getItem('gm-style') || 'null'); if (st) window.__gm.apply(st); } catch (e) {} };
@@ -116,11 +117,11 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
       const q = new URLSearchParams(location.search);
       if (q.has('tune')) localStorage.setItem('gm-tune', q.get('tune') === 'off' ? '' : '1');
       if (!localStorage.getItem('gm-tune') || document.querySelector('.tune')) return;
-      const gm = (window as any).__gm; let st = { font: 'grotesk', accent: 'violet' };
+      const gm = (window as any).__gm; let st = { font: 'grotesk', accent: 'violet', width: 'centered' };
       try { st = { ...st, ...JSON.parse(localStorage.getItem('gm-style') || '{}') }; } catch {}
       const box = document.createElement('aside'); box.className = 'tune'; box.setAttribute('aria-label', 'Type and colour');
-      const row = (title: string, key: 'font' | 'accent', set: Record<string, any>) => `<h2>${title}</h2><div class="t-row">${Object.entries(set).map(([id, v]) => `<button type="button" data-k="${key}" data-v="${id}" ${key === 'accent' ? `class="sw" style="background:${v.fill}" aria-label="${v.label}" title="${v.label}"` : ''}>${key === 'font' ? v.label : ''}</button>`).join('')}</div>`;
-      box.innerHTML = `<button type="button" class="t-x" aria-label="Close the tuner">×</button>${row('Type', 'font', gm.fonts)}${row('Accent', 'accent', gm.accents)}<p class="muted small" style="margin:0">Saved in this browser. <code>?tune=off</code> hides this.</p>`;
+      const row = (title: string, key: 'font' | 'accent' | 'width', set: Record<string, any>) => `<h2>${title}</h2><div class="t-row">${Object.entries(set).map(([id, v]) => `<button type="button" data-k="${key}" data-v="${id}" ${key === 'accent' ? `class="sw" style="background:${v.fill}" aria-label="${v.label}" title="${v.label}"` : ''}>${key === 'accent' ? '' : v.label}</button>`).join('')}</div>`;
+      box.innerHTML = `<button type="button" class="t-x" aria-label="Close the tuner">×</button>${row('Type', 'font', gm.fonts)}${row('Accent', 'accent', gm.accents)}${row('Width', 'width', gm.widths)}<p class="muted small" style="margin:0">Saved in this browser. <code>?tune=off</code> hides this.</p>`;
       const sync = () => box.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((b) => b.setAttribute('aria-pressed', String((st as any)[b.dataset.k!] === b.dataset.v)));
       box.addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!b) return;

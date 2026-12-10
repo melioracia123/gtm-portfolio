@@ -58,6 +58,10 @@ export interface PocketProject {
   href?: string
   /** Small label next to the title, e.g. "Locked". */
   badge?: string
+  /** Shown when the row is open: a short paragraph, the system's steps and labelled facts. */
+  summary?: string
+  steps?: string[]
+  details?: { label: string; value: string }[]
 }
 
 export interface PocketClient {
@@ -101,6 +105,10 @@ export interface PocketPortfolioProps {
   companiesLabel?: string
   /** Short text in place of the drawn logo mark in the nav, e.g. initials. */
   brand?: string
+  /** A stroked line mark drawn in the nav (inherits the accent colour). With `brand` it sits before the text. */
+  brandMark?: { d: string; viewBox: string; label?: string }
+  /** Large name and a role line beside the portrait. */
+  headline?: { name: string; role?: string }
   /** Main call to action on the contact card, always visible. */
   cta?: { label: string; href: string }
   projects?: PocketProject[]
@@ -256,7 +264,7 @@ const DEFAULT_EXPERIENCE: PocketExperience[] = [
 // #region logic
 /** "13:55:19" in the given zone; falls back to local time if the zone is unknown. */
 function formatClock(date: Date, timeZone: string | undefined, hour12: boolean): string {
-  const opts: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12 }
+  const opts: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", hour12 }
   let out: string
   try {
     out = new Intl.DateTimeFormat("en-GB", { ...opts, timeZone }).format(date)
@@ -311,11 +319,11 @@ const PPF_CSS = `
 .ppf-logo{width:22px;height:22px;flex:none;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
 .ppf-logo:hover,.ppf-logo:focus-visible{transform:rotate(180deg)}
 .ppf-pills{display:flex;gap:5px}
-.ppf-pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 7px 0 12px;border-radius:999px;background:var(--ppf-pill);font-size:16px;white-space:nowrap;transition:background-color .25s,color .25s,transform .2s}
+.ppf-pill{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 9px 0 15px;border-radius:999px;background:var(--ppf-pill);font-size:17px;white-space:nowrap;transition:background-color .25s,color .25s,transform .2s}
 .ppf-pill:hover{background:var(--ppf-pill-hover)}
 .ppf-pill:active{transform:scale(.96)}
 .ppf-pill[aria-expanded="true"]{background:var(--ppf-accent);color:var(--ppf-accent-ink)}
-.ppf-pm{width:18px;height:18px;flex:none}
+.ppf-pm{width:19px;height:19px;flex:none}
 .ppf-pm-v{transform-origin:9px 9px;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .ppf-root [aria-expanded="true"] .ppf-pm-v{transform:rotate(90deg) scaleX(0)}
 
@@ -329,14 +337,18 @@ const PPF_CSS = `
 .ppf-top{display:flex;gap:12px;align-items:flex-start}
 .ppf-portrait{width:120px;height:120px;flex:none;border-radius:12px;overflow:hidden;background:var(--ppf-inner);position:relative}
 .ppf-portrait img{width:120px;height:120px;object-fit:cover;filter:grayscale(1)}
-.ppf-meta{flex:1;display:flex;justify-content:space-between;align-items:flex-start;font-size:12px;min-width:0}
+.ppf-meta{flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12px;min-width:0;align-self:stretch}
+.ppf-head{min-width:0}
+.ppf-name{margin:0;font-size:26px;line-height:1.02;font-weight:600;letter-spacing:-.04em;text-wrap:balance}
+.ppf-role{margin:6px 0 0;font-size:13px;color:var(--ppf-soft)}
+.ppf-clock-loc{color:var(--ppf-soft)}
 .ppf-langs{display:flex;gap:7px}
 .ppf-lang{color:var(--ppf-soft);transition:color .2s}
 .ppf-lang:hover{color:var(--ppf-ink)}
 .ppf-lang[aria-pressed="true"]{color:var(--ppf-ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.ppf-clock{font-variant-numeric:tabular-nums;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.ppf-clock small{font-size:10px;color:var(--ppf-soft);opacity:0;transform:translateY(-3px);transition:opacity .25s,transform .25s}
-.ppf-clock:hover small,.ppf-clock:focus-visible small{opacity:1;transform:none}
+.ppf-clock{font-variant-numeric:tabular-nums;text-align:left;display:flex;align-items:baseline;gap:8px;font-size:13px;padding:6px 10px;border-radius:999px;background:var(--ppf-inner);transition:background-color .2s}
+.ppf-clock:hover{background:var(--ppf-pill-hover)}
+.ppf-clock small{font-size:11px;color:var(--ppf-soft)}
 .ppf-bio{font-size:17px;line-height:1.24;letter-spacing:-.02em;margin:64px 2px 4px;text-wrap:pretty;font-weight:450}
 .ppf-bio span{display:inline-block;animation:ppf-word .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--w) * 14ms)}
 @keyframes ppf-word{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
@@ -366,15 +378,19 @@ const PPF_CSS = `
 .ppf-thumb svg,.ppf-thumb img,.ppf-hero svg,.ppf-hero img{width:100%;height:100%;object-fit:cover}
 .ppf-row:hover .ppf-thumb{transform:scale(1.04) rotate(-1.5deg)}
 .ppf-row-t{flex:1;min-width:0;padding-top:4px;display:flex;flex-direction:column;gap:14px}
-.ppf-title{font-size:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ppf-title{font-size:15px;font-weight:500;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .ppf-arrow{width:14px;height:14px;opacity:0;transform:translateX(-4px);transition:opacity .25s,transform .35s}
 .ppf-row:hover .ppf-arrow,.ppf-row:focus-visible .ppf-arrow,.ppf-row[aria-expanded="true"] .ppf-arrow{opacity:1;transform:none}
 .ppf-row[aria-expanded="true"] .ppf-arrow{transform:rotate(90deg)}
-.ppf-desc{font-size:11px;line-height:1.35;color:var(--ppf-soft);margin:0}
-.ppf-detail{padding:0 10px 10px}
+.ppf-desc{font-size:13px;line-height:1.4;color:var(--ppf-soft);margin:0}
+.ppf-detail{padding:2px 14px 14px}
+.ppf-sum{margin:0 0 14px;font-size:14px;line-height:1.45;color:var(--ppf-ink);max-width:62ch;text-wrap:pretty}
+.ppf-steps{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px;counter-reset:st}
+.ppf-steps li{counter-increment:st;display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:5px 10px 5px 6px;border-radius:999px;background:var(--ppf-card)}
+.ppf-steps li::before{content:counter(st);display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ppf-pill);font-size:10px;color:var(--ppf-soft);font-variant-numeric:tabular-nums}
 .ppf-hero{aspect-ratio:16/10;border-radius:12px;overflow:hidden;width:100%}
-.ppf-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;margin:10px 2px 8px}
-.ppf-facts dt{color:var(--ppf-soft)}
+.ppf-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;font-size:13px;margin:0 0 14px;padding:12px 0 0;border-top:1px solid var(--ppf-line)}
+.ppf-facts dt{color:var(--ppf-soft);font-size:11px}
 .ppf-facts dd{margin:2px 0 0}
 .ppf-detail-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .ppf-cta{display:inline-flex;align-items:center;gap:6px;font-size:12px;height:30px;padding:0 12px;border-radius:999px;background:var(--ppf-ink);color:var(--ppf-card);transition:background-color .25s,color .25s}
@@ -415,7 +431,7 @@ const PPF_CSS = `
 .ppf-facts-row dd{margin:2px 0 0;font-size:11px;color:var(--ppf-soft);line-height:1.3}
 .ppf-badge{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:999px;background:var(--ppf-card);color:var(--ppf-soft);white-space:nowrap}
 .ppf-cta-lg{align-self:flex-start;height:36px;padding:0 16px;font-size:13px;margin-top:16px}
-.ppf-sweep{height:24px;width:auto;flex:none;color:var(--acc-fill,#6E4DFF);fill:none;stroke:currentColor;stroke-width:4.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ppf-sweep{height:30px;width:auto;flex:none;color:var(--acc-fill,#6E4DFF);fill:none;stroke:currentColor;stroke-width:4.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .ppf-brand{display:inline-flex;align-items:center;gap:10px;height:30px;font-size:15px;font-weight:650;letter-spacing:-.03em;white-space:nowrap}
 .ppf-cos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ppf-cos li{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:84px;padding:12px;border-radius:14px;background:var(--ppf-inner);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .25s,background-color .25s}
@@ -443,8 +459,8 @@ const PPF_CSS = `
   .ppf-root[data-layout="auto"] .ppf-col-a{position:sticky;top:20px;flex:0 0 420px}
   .ppf-root[data-layout="auto"] .ppf-nav{position:relative;top:0}
   .ppf-root[data-layout="auto"] .ppf-work .ppf-thumb{width:128px;height:128px}
-  .ppf-root[data-layout="auto"] .ppf-desc{font-size:12px}
-  .ppf-root[data-layout="auto"] .ppf-title{font-size:14px}
+  .ppf-root[data-layout="auto"] .ppf-desc{font-size:14px;line-height:1.45}
+  .ppf-root[data-layout="auto"] .ppf-title{font-size:17px;letter-spacing:-.02em}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -845,6 +861,8 @@ export default function PocketPortfolio({
   companiesLabel = "Worked with",
   cta,
   brand,
+  brandMark,
+  headline,
   projects = DEFAULT_PROJECTS,
   clients = DEFAULT_CLIENTS,
   socials = DEFAULT_SOCIALS,
@@ -982,7 +1000,7 @@ export default function PocketPortfolio({
               aria-label={"Back to top — " + name}
               onClick={() => infoRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })}
             >
-              {brand ? <span className="ppf-brand"><svg className="ppf-sweep" viewBox="9 17 145 75" aria-hidden="true"><path d="M64 31C55 20 34 24 22 39 9 55 16 74 33 74c15 0 26-12 31-26m-26 6c10-5 21-7 32-7m-11 23c11-22 25-46 34-44 6 2-2 20-6 34 10-13 22-28 28-25 5 2-1 16 4 22 4 6 14 4 22-2 4-3 9-4 9 2-1 12-36 19-78 21-26 1-43 4-56 11" /></svg><span className="ppf-brand-t">{brand}</span></span> : <LogoMark />}
+              {brandMark || brand ? <span className="ppf-brand">{brandMark ? <svg className="ppf-sweep" viewBox={brandMark.viewBox} aria-hidden="true"><path d={brandMark.d} /></svg> : null}{brand ? <span className="ppf-brand-t">{brand}</span> : null}</span> : <LogoMark />}
             </button>
             <div className="ppf-pills">
               {sections.map((id) => (
@@ -1011,7 +1029,12 @@ export default function PocketPortfolio({
                 )}
               </div>
               <div className="ppf-meta">
-                {langs.length > 1 ? (
+                {headline ? (
+                  <div className="ppf-head">
+                    <h1 className="ppf-name">{headline.name}</h1>
+                    {headline.role ? <p className="ppf-role">{headline.role}</p> : null}
+                  </div>
+                ) : langs.length > 1 ? (
                   <div className="ppf-langs" role="group" aria-label="Language">
                     {langs.map((l) => (
                       <button key={l.code} type="button" className="ppf-lang" aria-pressed={l.code === lang.code} onClick={() => setCode(l.code)}>
@@ -1028,8 +1051,9 @@ export default function PocketPortfolio({
                   onClick={() => setHour12((h) => !h)}
                   aria-label={"Local time in " + location + ", switch to " + (hour12 ? "24" : "12") + "-hour"}
                 >
-                  <time suppressHydrationWarning>{now ? formatClock(now, timeZone, hour12) : "--:--:--"}</time>
-                  <small>{location}</small>
+                  <span className="ppf-clock-loc">{location}</span>
+                  <time suppressHydrationWarning>{now ? formatClock(now, timeZone, hour12) : "--:--"}</time>
+                  <small>local time</small>
                 </button>
               </div>
             </div>
@@ -1145,22 +1169,24 @@ export default function PocketPortfolio({
                     </button>
                     <Fold open={isOpen} id={uid + "-p" + i}>
                       <div className="ppf-detail">
-                        <div className="ppf-hero">
-                          <Cover project={p} index={i} accent={accent} uid={uid + "h" + i} />
-                        </div>
+                        {p.summary ? <p className="ppf-sum">{p.summary}</p> : null}
+                        {p.steps?.length ? (
+                          <ol className="ppf-steps" aria-label="How it works">
+                            {p.steps.map((st) => (
+                              <li key={st}>{st}</li>
+                            ))}
+                          </ol>
+                        ) : null}
                         <dl className="ppf-facts">
-                          {p.year ? (
-                            <div>
-                              <dt>{t.year}</dt>
-                              <dd>{p.year}</dd>
+                          {(p.details ?? [
+                            ...(p.year ? [{ label: t.year, value: p.year }] : []),
+                            ...(p.role ? [{ label: t.role, value: p.role }] : []),
+                          ]).map((d) => (
+                            <div key={d.label}>
+                              <dt>{d.label}</dt>
+                              <dd>{d.value}</dd>
                             </div>
-                          ) : null}
-                          {p.role ? (
-                            <div>
-                              <dt>{t.role}</dt>
-                              <dd>{p.role}</dd>
-                            </div>
-                          ) : null}
+                          ))}
                         </dl>
                         <div className="ppf-detail-foot">
                           <div className="ppf-chips">

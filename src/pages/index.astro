@@ -8,6 +8,7 @@ import { upwork } from '../data/cv';
 import fs from 'node:fs';
 import { logoFor } from '../data/logos';
 import { flagships, cards } from '../data';
+const problemTitle = (id: string) => problems.find((p) => p.id === id)?.title;
 import { isPending } from '../lib';
 const base = import.meta.env.BASE_URL;
 // Each case gets a drawn cover that says what kind of system it is.
@@ -22,9 +23,19 @@ const projects = [...flagships, ...cards].map((s) => ({
   art: pickArt(s.problems) as any,
   year: s.period,
   role: s.client,
-  tags: s.tools.slice(0, 3),
+  tags: s.tools,
   href: s.tier === 'flagship' ? `${base}systems/${s.slug}/` : undefined,
   badge: s.locked === true ? 'Locked' : s.locked === 'detail' ? 'Part locked' : undefined,
+  // Shown when a row is opened. Locked cases keep to the public basics; placeholder numbers never show.
+  summary: s.locked === true || isPending(s.problem) ? undefined : s.problem,
+  steps: s.locked === true ? undefined : s.nodes?.map((n) => n.label),
+  details: [
+    { label: 'Client', value: s.client },
+    { label: 'When', value: s.period },
+    { label: 'Status', value: s.status },
+    ...(problemTitle(s.problems[0]) ? [{ label: 'Fixes', value: `"${problemTitle(s.problems[0])}"` }] : []),
+    ...(!s.locked && s.result?.find((r) => !isPending(r)) ? [{ label: 'Result', value: s.result.find((r) => !isPending(r))! }] : []),
+  ],
 }));
 const stack = ['Clay', 'HubSpot', 'Airtable', 'Make', 'n8n', 'Smartlead', 'Lemlist', 'Claude Code', 'Cloudflare Workers', 'Apollo', 'Instantly', 'Expandi'];
 const clients = stack.map((t) => ({ name: t, logo: logoFor(t) ? `${base}logos/${logoFor(t)}` : undefined }));
@@ -51,10 +62,11 @@ const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
       name={site.name}
       handle="in/giorgi-melikishvili"
       email={site.email}
-      location="Tbilisi, GE"
+      location="Tbilisi"
       timeZone="Asia/Tbilisi"
       monogram="GM"
-      brand="Giorgi Melikishvili"
+      headline={{ name: site.name, role: site.role }}
+      brandMark={{ viewBox: '9 17 145 75', d: 'M64 31C55 20 34 24 22 39 9 55 16 74 33 74c15 0 26-12 31-26m-26 6c10-5 21-7 32-7m-11 23c11-22 25-46 34-44 6 2-2 20-6 34 10-13 22-28 28-25 5 2-1 16 4 22 4 6 14 4 22-2 4-3 9-4 9 2-1 12-36 19-78 21-26 1-43 4-56 11' }}
       portrait={site.photo || undefined}
       accent="var(--acc-fill)"
       accentForeground="#ffffff"
@@ -69,7 +81,6 @@ const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
       facts={facts}
       services={offers.map((o) => o.name)}
       experience={[]}
-      companies={companies}
       availability="Open to new GTM builds"
       cta={{ label: 'Book a call', href: site.bookingUrl }}
       socials={[
@@ -81,6 +92,22 @@ const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
       ]}
     />
   </div>
+
+  <section class="pk-cos" aria-labelledby="cos-h">
+    <div class="pk-cos-head">
+      <h2 id="cos-h">Companies I've worked with</h2>
+      <p>Recruitment, software, agencies and SaaS.</p>
+    </div>
+    <ul class="pk-cos-grid">
+      {companies.map((c: any) => (
+        <li class:list={{ 'has-logo': c.logo }}>
+          {c.logo ? <img src={c.logo} alt={c.name} loading="lazy" /> : <span class="pk-co-word">{c.name}</span>}
+          {c.note && <small>{c.note}</small>}
+        </li>
+      ))}
+      <li class="pk-co-next"><a href={site.bookingUrl}>Your team next <span aria-hidden="true">→</span></a></li>
+    </ul>
+  </section>
 
   <section class="pk-scatter" aria-label="Problems I fix">
     <ScatterList client:visible items={problems.map((p) => ({ title: `"${p.title}"`.replace(/-/g, '\u2011'), note: p.fix.replace(/-/g, '\u2011'), href: `${base}systems/?problem=${p.id}` }))}>

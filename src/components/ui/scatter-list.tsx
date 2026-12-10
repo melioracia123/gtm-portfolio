@@ -144,6 +144,8 @@ export function createElasticLayer(box: HTMLElement, canvas: HTMLCanvasElement, 
       const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let node = walk.nextNode(); node; node = walk.nextNode()) {
         const cs = getComputedStyle(node.parentElement!);
+        // Each part can carry its own colour in --sl-c (title, note, number); the DOM text itself is transparent here.
+        g.fillStyle = cs.getPropertyValue("--sl-c").trim() || "#fff";
         const size = parseFloat(cs.fontSize);
         g.font = `${cs.fontStyle} ${cs.fontWeight} ${size * dpr}px ${cs.fontFamily}`;
         const track = parseFloat(cs.letterSpacing) || 0;
@@ -423,8 +425,9 @@ export function ScatterList({ items, duration = 1, elastic = true, stretch = 1, 
         const cells = gsap.utils.shuffle([...Array(cols * rows).keys()]);
         return entries.map((el, i) => {
           const c = cells[i % cells.length];
-          const room = Math.max(0, cw - el.offsetWidth - 12);
-          const roomY = Math.max(0, ch - el.offsetHeight - 8);
+          // Half the free room is used for jitter, so neighbours keep clear air between them.
+          const room = Math.max(0, cw - el.offsetWidth - 24) * 0.5;
+          const roomY = Math.max(0, ch - el.offsetHeight - 16) * 0.5;
           return { x: padX + (c % cols) * cw + Math.random() * room, y: top + Math.floor(c / cols) * ch + Math.random() * roomY };
         });
       };
@@ -542,6 +545,7 @@ export function ScatterList({ items, duration = 1, elastic = true, stretch = 1, 
         {items.map((it, i) => {
           const body = (
             <>
+              <span className="sl-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
               <span className="sl-title">{it.title}</span>
               {it.note && <span className="sl-note">{it.note}</span>}
             </>
