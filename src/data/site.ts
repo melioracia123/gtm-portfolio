@@ -1,0 +1,83 @@
+// Edit this file to change site-wide copy.
+export const site = {
+  name: 'Giorgi Melikishvili',
+  role: 'GTM Engineer',
+  location: 'Tbilisi, Georgia (GMT+4)',
+  hook: ['The right buyers,', 'at the right moment.'],
+  subShort: 'Signal, data, outreach and CRM systems. Built, automated, handed over.',
+  sub: 'I build the signal, data, outreach and CRM systems that put the right people in front of your team, with the context to act. Then I automate the busywork around them.',
+  bookingUrl: '#contact', // [CONFIRM] Cal.com or Calendly link
+  email: 'giorgiimeliqishvilii@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/giorgi-melikishvili-/',
+  upwork: '#', // [CONFIRM]
+  cv: '/Giorgi-Melikishvili-CV.pdf', // replace the PDF in public/ to update
+  // Media slots. Leave '' to show a dashed placeholder.
+  photo: '',        // e.g. '/media/giorgi.jpg' (4:5 portrait)
+  photoWork: '',    // e.g. '/media/at-work.jpg' (4:3, desk / whiteboard / call)
+  voiceIntro: '',   // e.g. '/media/intro.mp3' (ElevenLabs clone, 25-45 s)
+  voiceTranscript: "Hi, I'm Giorgi. I build the systems behind outbound and RevOps: who to talk to, when, and with what context. Have a look around, and if something here looks like your problem, book a call.",
+  spotify: '',      // a Spotify embed URL, e.g. 'https://open.spotify.com/embed/playlist/<id>'
+  now: [
+    { k: 'Now', v: 'Building AI oversight agents for outbound ops.' },
+    { k: 'Learning', v: 'MCP servers and Claude Code agents.' },
+    { k: 'Community', v: 'Clay Club Europe [CONFIRM]' },
+    { k: 'Off the clock', v: '[Your band / sport / book]' },
+  ],
+  rules: ['Signals before volume.', 'Every number gets a source and a date.', 'Automate the boring step, never the judgment.', 'Leave docs and a Loom behind.'],
+  // Proof strip: only numbers you can defend on a call. All [CONFIRM].
+  proof: [
+    { value: '4+', label: 'years building B2B GTM systems', note: 'since 2022' },
+    { value: '10+', label: 'companies across recruitment, software, agencies and SaaS', note: 'per CV' },
+    { value: '[X]%', label: 'bounce rate held across high-volume sending', note: '[CONFIRM] source + date' },
+    { value: '[X] hrs', label: 'manual work removed per week', note: '[CONFIRM] source + date' },
+  ],
+};
+
+export const lenses = [
+  { id: 'all', label: 'Everything' },
+  { id: 'gtm', label: 'GTM engineer' },
+  { id: 'revops', label: 'RevOps' },
+  { id: 'ai', label: 'AI automation' },
+  { id: 'growth', label: 'Growth' },
+] as const;
+
+// Problems in the buyer's words. Order = demand from the Dec 2026 buyer research.
+export const problems = [
+  { id: 'connect', title: "Our tools don't talk to each other", fix: 'One integration layer between CRM, enrichment, sequencers and the rest, with error handling.' },
+  { id: 'agents', title: 'We want AI agents doing parts of the work', fix: 'AI steps inside real workflows, with guardrails and a human in the loop where it matters.' },
+  { id: 'numbers', title: "Leadership can't trust the numbers", fix: 'Reports built from clean source data, sent on a schedule, with alerts when something breaks.' },
+  { id: 'inbound', title: "Inbound leads aren't captured or worked", fix: 'Visitor and form capture, enrichment with phone, email and context, then routing and personalised follow-up.' },
+  { id: 'crm', title: 'Our CRM is a mess', fix: 'Lifecycle stages, properties, dedupe and ownership rules your team actually follows.' },
+  { id: 'lists', title: 'Reps build lists and research leads by hand', fix: 'Enrichment waterfalls and research agents that hand reps a ready list.' },
+  { id: 'signals', title: "We can't tell who's in-market right now", fix: 'Signals like hiring, funding and website visits, turned into timed outreach.' },
+  { id: 'spam', title: 'Our emails land in spam', fix: 'Domains, mailboxes, SPF, DKIM, DMARC, warm-up and blocklist monitoring.' },
+  { id: 'generic', title: 'Our messaging is generic', fix: 'Personalisation from real research: first lines, landing pages, video and voice.' },
+  { id: 'speed', title: 'New leads sit unassigned', fix: 'Routing rules, SLAs and instant alerts so nobody waits.' },
+] as const;
+
+export type ProblemId = (typeof problems)[number]['id'];
+
+// Tools by layer. level: 3 = owned in production, 2 = regular use, 1 = familiar.
+export const toolLayers = [
+  { layer: 'Signals & data', tools: [['Clay', 3], ['Apollo', 3], ['Prospeo', 2], ['Sales Navigator', 3], ['RB2B', 2], ['Albacross', 2], ['MillionVerifier', 3], ['Majestic', 2], ['Semrush', 2]] },
+  { layer: 'Outreach', tools: [['Smartlead', 3], ['Lemlist', 3], ['Instantly', 2], ['Expandi', 3], ['PlusVibe', 2], ['SendSpark', 2], ['Twilio', 2], ['Amplemarket', 2]] },
+  { layer: 'Infrastructure', tools: [['Inboxkit', 3], ['Cloudflare Workers', 2], ['Google Workspace', 3], ['Microsoft 365', 2]] },
+  { layer: 'CRM', tools: [['HubSpot', 3], ['Airtable', 3], ['GoHighLevel', 2], ['Kommo', 2], ['Zoho', 1], ['Salesforce', 1]] },
+  { layer: 'Automation & AI', tools: [['Make', 3], ['n8n', 3], ['Zapier', 2], ['Claude Code', 3], ['MCP servers', 2], ['OpenAI', 2]] },
+  { layer: 'Analytics & ads', tools: [['GA4', 2], ['Looker Studio', 2], ['Google Ads', 2], ['Meta Ads', 2], ['LinkedIn Ads', 2]] },
+] as const;
+
+// Upwork reviews (public, 5.0 unless noted). Client names withheld.
+export const quotes = [
+  { text: "Giorgi doesn't just deliver; he over-delivers. We've barely started, and we're already seeing tangible, measurable results that exceed our expectations.", who: 'Upwork client', project: 'AI personalised business development automations', date: 'Mar 2025' },
+  { text: "Giorgi was both creative and proactive in finding solutions to our request. He's talented and I highly recommend anyone needing help using Clay.com.", who: 'Upwork client', project: 'Clay jobs with LinkedIn and email sequencing', date: 'Mar 2025' },
+  { text: 'Giorgi has a lot of knowledge and has helped us a lot. We can recommend him to everybody.', who: 'Upwork client', project: 'Clay, Airtable and Make data enrichment', date: 'Mar 2025' },
+  { text: 'Work completed as requested with no issues. Communication was clear and concise.', who: 'Upwork client', project: 'GTM engineer for a creative campaign', date: 'Sep 2025' },
+];
+
+export const offers = [
+  { name: 'Signal & data engine', time: '2-week sprint', what: 'Find who is in-market, enrich them and hand your team a ready list, wired into your CRM.' },
+  { name: 'Sending infrastructure', time: '1 to 2 weeks', what: 'Domains, mailboxes, authentication, warm-up and monitoring that keep you out of spam.' },
+  { name: 'CRM & revenue architecture', time: '2 to 4 weeks', what: 'HubSpot or Airtable lifecycle, routing, workflows and reports people trust.' },
+  { name: 'Automation & AI agents', time: 'scoped per workflow', what: 'Make, n8n and Claude agents that remove a named manual process, with docs and a handover Loom.' },
+];

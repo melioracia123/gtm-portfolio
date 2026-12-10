@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Slot from '../components/Slot.astro';
+import Tool from '../components/Tool.astro';
+import { site, quotes } from '../data/site';
+import { experience, education, upwork } from '../data/cv';
+import { flagships, cards } from '../data';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="CV · Giorgi Melikishvili" active="CV">
+  <section class="wrap hero"><span class="eyebrow">Curriculum vitae</span><h1 style="font-size:clamp(44px,7vw,88px)">The <span>record.</span></h1></section>
+  <section class="wrap cv-grid">
+    <aside class="cv-side">
+      <div class="glass card">
+        {site.photo ? <img src={site.photo} alt={site.name} class="photo" /> : <Slot label="Headshot · square" ratio="1/1" />}
+        <h3 style="margin-top:14px">{site.name}</h3>
+        <span class="mono">{site.role} · {site.location}</span>
+        <a class="btn" style="margin-top:14px;justify-content:center" href={site.cv} download>⤓ Download CV (PDF)</a>
+        <div class="row" style="margin-top:10px"><a class="chip" href={site.linkedin}>LinkedIn</a><a class="chip" href={site.upwork}>Upwork</a><a class="chip" href={`mailto:${site.email}`}>Email</a></div>
+      </div>
+      <div class="glass card"><span class="mono">Upwork</span><div class="kpi-row"><div class="kpi"><b>5.0</b><span>score</span></div><div class="kpi"><b>{upwork.length}</b><span>recent jobs</span></div></div></div>
+      <div class="glass card"><span class="mono">Education</span><p><b>{education.school}</b><br />{education.what} · {education.when}</p></div>
+    </aside>
+    <div class="cv-main">
+      <div class="glass card"><span class="mono">Summary</span><p class="lead">I build the systems behind outbound and RevOps: signals, data, sending infrastructure, CRM and the AI agents that keep them honest.</p></div>
+      <div class="glass card"><span class="mono">Experience</span>
+        {experience.map((e) => (
+          <div class="job">
+            <div><b>{e.when}</b><div class="muted small">{e.what}</div></div>
+            <div><h3>{e.role} · {e.org}{e.confirm && <span class="confirm"> [CONFIRM]</span>}</h3><ul class="list">{e.points.map((p) => <li>{p}</li>)}</ul></div>
+          </div>))}
+      </div>
+      <div class="glass card"><span class="mono">Projects</span>
+        <div class="proj-list">{[...flagships, ...cards].map((s) => (
+          <div class="proj"><div>{s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}</a> : s.title}{s.locked && ' 🔒'}<div class="muted small">{s.client} · {s.period}</div></div><div class="tags">{s.tools.slice(0, 3).map((t) => <Tool t={t} size={12} />)}</div></div>))}</div>
+      </div>
+      <div class="glass card"><span class="mono">Upwork jobs</span>
+        <div class="proj-list">{upwork.map((u) => <div class="proj"><div>{u.title}<div class="muted small">{u.when}</div></div><b>★ {u.score}</b></div>)}</div>
+      </div>
+      <div class="grid2">{quotes.map((q) => <blockquote class="glass card quote">“{q.text}”<footer>{q.project}</footer></blockquote>)}</div>
+    </div>
+  </section>
+</Base>

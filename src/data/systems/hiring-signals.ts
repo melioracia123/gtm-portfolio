@@ -1,0 +1,35 @@
+import type { System } from '../types';
+export default {
+  slug: 'hiring-signal-engine',
+  tier: 'flagship', order: 1,
+  title: 'Hiring-signal prospecting engine',
+  oneLine: 'I built a signal engine that finds companies actively hiring, enriches the decision makers and runs email, LinkedIn and AI-video outreach.',
+  client: 'Built across 3 recruitment agencies',
+  lenses: ['gtm', 'growth'],
+  problems: ['signals', 'lists', 'generic', 'connect'],
+  tools: ['Clay', 'Apollo', 'Instantly', 'Expandi', 'SendSpark', 'GoHighLevel'],
+  status: 'Completed', period: '2025',
+  kpis: [
+    { value: '[X]%', label: 'positive reply rate', source: '[CONFIRM] Instantly, month' },
+    { value: '−[X] h/wk', label: 'research time per recruiter', source: '[CONFIRM] client estimate' },
+    { value: '[X]', label: 'hiring signals processed / week', source: '[CONFIRM] Clay' },
+    { value: '3', label: 'agencies on the same engine', source: 'project list' },
+  ],
+  shots: ['Clay table with signal filters (names blurred)', 'Sequence in Instantly / Expandi', 'Weekly results view'],
+  metric: { value: '[X]%', label: 'reply rate', source: '[CONFIRM] Instantly export, date' },
+  problem: 'Recruiters spent hours finding companies that were hiring, then sent the same message to everyone. By the time they reached out, the role was often filled.',
+  nodes: [
+    { type: 'trigger', label: 'New hiring signal', tool: 'Clay', detail: 'Job posts for software roles are pulled daily. A company qualifies when it has open roles that match the agency\'s candidate pool.' },
+    { type: 'step', label: 'Find decision makers', tool: 'Clay · Apollo', detail: 'Hiring managers and founders are found per company, then emails go through a waterfall of providers and verification.' },
+    { type: 'gate', label: 'Fit and freshness check', tool: 'Clay', detail: 'Roles older than [X] days, agencies and companies already in the CRM are dropped before anyone is contacted.' },
+    { type: 'ai', label: 'Research and personalise', tool: 'Clay AI · SendSpark', detail: 'An AI step writes a first line from the job post. For top accounts, SendSpark generates a personalised video.' },
+    { type: 'step', label: 'Multichannel sequence', tool: 'Instantly · Expandi', detail: 'Email and LinkedIn run in one cadence, timed to the signal.' },
+    { type: 'output', label: 'Replies into the CRM', tool: 'GoHighLevel', detail: 'Replies and engaged leads land in the CRM for the recruiter to work.' },
+  ],
+  decisions: [
+    { title: 'Signal first, list second', why: 'Starting from live job posts meant every contact had a reason to hear from us this week.' },
+    { title: 'Video only for the top tier', why: 'AI video costs more per lead, so it went only to accounts with several open roles.' },
+  ],
+  result: ['[CONFIRM] Reply rate and positive replies, with source and date', '[CONFIRM] Hours of manual research removed per week'],
+  broke: '[CONFIRM] What broke, e.g. stale job posts or duplicate companies across agencies, and what you changed.',
+} satisfies System;

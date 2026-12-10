@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { toolLayers } from '../data/site';
+import { systemsUsing } from '../data';
+import { logoFor } from '../data/logos';
+const base = import.meta.env.BASE_URL;
+const label = ['', 'Familiar', 'Regular use', 'Owned in production'];
+---
+<Base title="Toolkit · Giorgi Melikishvili" active="Toolkit">
+  <section class="wrap hero"><span class="eyebrow">Toolkit</span><h1 style="font-size:clamp(44px,7vw,88px)">The stack, <span>by layer.</span></h1><p class="sub">What each layer does, how deep I go with each tool, and where I've used it.</p></section>
+  <section class="wrap">{toolLayers.map((l) => (
+    <div class="block"><h2>{l.layer}</h2><div class="tool-grid">{l.tools.map(([t, lv]) => {
+      const used = systemsUsing(t); const f = logoFor(t);
+      return <div class="glass tool-card reveal">
+        <div class="tc-head">{f ? <img src={`${base}logos/${f}`} width="30" height="30" alt="" /> : <span class="avatar ph">{t[0]}</span>}<div><b>{t}</b><span class="depth">{[1,2,3].map((n) => <i class={n <= lv ? 'on' : ''}></i>)} {label[lv]}</span></div></div>
+        {used.length > 0 ? <div class="tc-used">{used.map((s) => s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}{s.locked && ' 🔒'}</a> : <span>{s.title}</span>)}</div> : null}
+      </div>;
+    })}</div></div>
+  ))}</section>
+</Base>

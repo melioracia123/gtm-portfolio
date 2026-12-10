@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import { flagships } from '../../data';
+import { caseBody, encrypt, problemTitle } from '../../lib';
+import { site } from '../../data/site';
+import Tool from '../../components/Tool.astro';
+import Slot from '../../components/Slot.astro';
+export function getStaticPaths() { return flagships.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
+const { s } = Astro.props;
+const body = caseBody(s);
+const locked = s.locked ? await encrypt(body, process.env.LOCK_PASSWORD || 'preview-2026') : null;
+const base = import.meta.env.BASE_URL;
+---
+<Base title={`${s.title} · ${site.name}`} description={s.oneLine}>
+  <article class="wrap">
+    <div class="case-hero">
+      <p><a href={`${base}systems/`} class="muted">← All systems</a></p>
+      <div class="case-top">
+        <div>
+          <span class="eyebrow">{s.client} · {s.period} · {s.status}</span>
+          <h1>{s.title}</h1>
+          <p class="lead">{s.oneLine}</p>
+          <div class="tags">{s.tools.map((t) => <Tool t={t} />)}</div>
+          <div class="chips" style="margin-top:14px">{s.problems.map((p) => <a class="chip" href={`${base}#problems`} style="text-decoration:none">"{problemTitle(p)}"</a>)}</div>
+        </div>
+        <div class="glass media-card">
+          {s.loom ? <iframe src={s.loom} title="Loom walkthrough" allowfullscreen loading="lazy" style="aspect-ratio:16/9;width:100%;border:0;border-radius:14px"></iframe> : <Slot label="Loom walkthrough · 2 to 3 min" kind="video" />}
+          <div class="media-foot"><span class="mono">Walkthrough by me</span><span class="mono">▶ audio summary · [add]</span></div>
+        </div>
+      </div>
+      {!locked && (s.kpis || s.metric) && <div class="kpi-strip">{(s.kpis ?? [s.metric!]).map((k) => <div class="glass kpi-card"><span class="mono">{k.label}</span><b data-count>{k.value}</b><small>{k.source}</small></div>)}</div>}
+    </div>
+    {locked ? (
+      <section class="block glass locked" id="lockbox" data-salt={locked.salt} data-iv={locked.iv} data-data={locked.data}>
+        <div class="lock-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+        <h2>Locked, <span>for now.</span></h2>
+        <form class="pw" id="pwform"><label for="pw" class="sr" style="position:absolute;left:-9999px">Password</label><input id="pw" type="password" placeholder="Enter password" autocomplete="off" /><button class="btn" type="submit">Unlock →</button></form>
+        <p class="err" id="err"></p>
+        <p><a href={`mailto:${site.email}?subject=Access: ${s.title}`}>No password? Ask me for one ↗</a></p>
+      </section>
+    ) : <div set:html={body} />}
+    <div id="unlocked"></div>
+    {!locked && s.shots && <section class="block"><h2>Screens <span class="muted">· names blurred</span></h2><div class="shots">{s.shots.map((c) => <figure><Slot label={c} /><figcaption>{c}</figcaption></figure>)}</div></section>}
+  </article>
+  <script is:inline>
+    // Diagram: click a step to see its detail.
+    function wire(root) {
+      root.querySelectorAll('.node').forEach((n) => n.addEventListener('click', () => {
+        root.querySelectorAll('.node').forEach((x) => x.setAttribute('aria-expanded', x === n ? 'true' : 'false'));
+        root.querySelectorAll('.node-detail').forEach((d) => d.hidden = d.dataset.i !== n.dataset.i);
+      }));
+    }
+    wire(document);
+    const box = document.getElementById('lockbox');
+    if (box) {
+      const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+      const tryOpen = async (pw) => {
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+        const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(box.dataset.salt), iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.dataset.iv) }, key, b64(box.dataset.data)));
+        const out = document.getElementById('unlocked'); out.innerHTML = html; box.remove(); wire(out);
+      };
+      const k = new URLSearchParams(location.hash.slice(1)).get('key');
+      if (k) tryOpen(k).catch(() => {});
+      document.getElementById('pwform').addEventListener('submit', (e) => { e.preventDefault(); tryOpen(document.getElementById('pw').value).catch(() => document.getElementById('err').textContent = 'That password did not work.'); });
+    }
+  </script>
+</Base>

@@ -1,0 +1,18 @@
+---
+import type { System } from '../data/types';
+import Tool from './Tool.astro';
+const { s } = Astro.props as { s: System };
+const href = `${import.meta.env.BASE_URL}systems/${s.slug}/`;
+const isPage = s.tier === 'flagship';
+const Tag = isPage ? 'a' : 'div';
+const steps = (s.nodes ?? []).slice(0, 4);
+---
+<Tag class:list={['case', 'reveal', { flagship: isPage, 'is-locked': s.locked }]} href={isPage ? href : undefined} data-problems={s.problems.join(' ')} data-lenses={s.lenses.join(' ')}>
+  <div class="meta"><span>{s.client}</span><span>{s.locked ? <span class="lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Locked</span> : `${s.period} · ${s.status}`}</span></div>
+  <h3>{s.title}</h3>
+  {isPage && <p class="one">{s.oneLine}</p>}
+  {isPage && steps.length > 0 && !s.locked && <ol class="mini-flow" aria-label="How it works">{steps.map((n) => <li class={`mf-${n.type}`}><small>{n.type}</small>{n.label}</li>)}</ol>}
+  {(s.kpis || s.metric) && <div class="kpi-row">{(s.kpis ?? [s.metric!]).slice(0, isPage ? 3 : 1).map((k) => <div class="kpi"><b>{k.value}</b><span>{k.label}</span></div>)}</div>}
+  <div class="tags">{s.tools.slice(0, isPage ? 5 : 3).map((t) => <Tool t={t} />)}</div>
+  {isPage && <span class="go">{s.locked ? 'Unlock the full case' : 'Open the case'} →</span>}
+</Tag>

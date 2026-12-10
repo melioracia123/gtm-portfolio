@@ -1,0 +1,25 @@
+import type { ProblemId } from './site';
+export type NodeType = 'trigger' | 'step' | 'ai' | 'gate' | 'output';
+export interface System {
+  slug: string;
+  tier: 'flagship' | 'card';
+  order: number;
+  title: string;          // outcome-led
+  oneLine: string;        // "I built X for Y"
+  client: string;         // descriptor unless naming is approved
+  lenses: ('gtm' | 'revops' | 'ai' | 'growth')[];
+  problems: ProblemId[];
+  tools: string[];
+  status: 'Live' | 'Prototype' | 'Strategy' | 'Completed';
+  period: string;
+  metric?: { value: string; label: string; source: string };
+  kpis?: { value: string; label: string; source: string }[]; // shown as big panels on the case page
+  shots?: string[];        // screenshot captions; files go in public/shots/<slug>-1.png etc.
+  locked?: boolean;       // body encrypted; unlock with a password you share
+  problem?: string;
+  nodes?: { type: NodeType; label: string; tool: string; detail: string }[];
+  decisions?: { title: string; why: string }[];
+  result?: string[];
+  broke?: string;
+  loom?: string;
+}

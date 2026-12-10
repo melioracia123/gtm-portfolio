@@ -1,0 +1,6 @@
+---
+import { logoFor } from '../data/logos';
+const { t, size = 14 } = Astro.props as { t: string; size?: number };
+const f = logoFor(t);
+---
+<span class="tag">{f && <img src={`${import.meta.env.BASE_URL}logos/${f}`} width={size} height={size} alt="" loading="lazy" />}{t}</span>
