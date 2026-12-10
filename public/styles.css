@@ -1,5 +1,5 @@
 /* Dark glass · Graphite. Change the accent in one place: --acc. */
-:root{--bg:#0C0D10;--ink:#F2F3F5;--mute:#8C9099;--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.045);--glass-2:rgba(255,255,255,.07);--acc:#5B7CFF;--acc-ink:#fff;--acc-soft:rgba(91,124,255,.14);--ok:#6EE7B7;--warn:#F5B83D;--r:22px;--r-sm:14px;--ease:cubic-bezier(.2,.7,.2,1)}
+:root{--bg:#0C0D10;--ink:#F2F3F5;--mute:#8C9099;--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.045);--glass-2:rgba(255,255,255,.07);--acc:#5B7CFF;--acc-ink:#fff;--acc-soft:rgba(91,124,255,.14);--acc-glow:rgba(91,124,255,.55);--track:rgba(255,255,255,.18);--ok:#6EE7B7;--warn:#F5B83D;--r:22px;--r-sm:14px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}body{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 520px at 88% -8%,rgba(76,111,255,.20),transparent 60%),radial-gradient(700px 520px at -5% 55%,rgba(76,111,255,.08),transparent 60%),var(--bg)}
@@ -125,10 +125,10 @@ a.case:hover{border-color:rgba(91,124,255,.55);transform:translateY(-2px);backgr
 .block{margin-top:56px}.block h2{font-size:30px;margin-bottom:16px}.list{margin:0;padding-left:18px}.list li{margin:6px 0;color:#D3D6DC}
 .diagram{padding:24px}
 .flow{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.arrow{color:var(--mute);font-size:18px}
-.node{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);border-radius:var(--r-sm);background:rgba(255,255,255,.035);color:var(--ink);padding:10px 14px;cursor:pointer;font:inherit;min-width:150px;transition:border-color .2s,background .2s}
+.node{--bar:transparent;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);border-radius:var(--r-sm);background:rgba(255,255,255,.035);color:var(--ink);padding:10px 14px;cursor:pointer;font:inherit;min-width:150px;transition:border-color .2s,background .2s}
 .node:hover{border-color:rgba(255,255,255,.25)}.node[aria-expanded=true]{border-color:var(--acc);background:var(--acc-soft)}
 .node-type{font:500 10px 'JetBrains Mono';text-transform:uppercase;color:var(--mute)}.node-label{font-weight:600}.node-tool{font-size:12px;color:var(--mute)}
-.node-ai{box-shadow:inset 3px 0 0 var(--acc)}.node-gate{box-shadow:inset 3px 0 0 var(--warn)}.node-trigger{box-shadow:inset 3px 0 0 var(--ok)}.node-output{box-shadow:inset 3px 0 0 var(--mute)}
+.node-ai{--bar:var(--acc)}.node-gate{--bar:var(--warn)}.node-trigger{--bar:var(--ok)}.node-output{--bar:var(--mute)}
 .node-detail{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:var(--r-sm);padding:16px 18px}.node-detail p{margin:6px 0 0;color:#B4B8C0}
 .legend{display:flex;gap:8px;margin:14px 0 0;flex-wrap:wrap}.lg{font:500 10px 'JetBrains Mono';border:1px solid var(--line);border-radius:999px;padding:3px 9px;text-transform:uppercase;color:var(--mute)}
 .lg-ai{border-color:var(--acc)}.lg-gate{border-color:var(--warn)}.lg-trigger{border-color:var(--ok)}
@@ -170,9 +170,25 @@ a.case:hover{border-color:rgba(91,124,255,.55);transform:translateY(-2px);backgr
 .ex-detail{position:sticky;top:96px;padding:22px;display:flex;flex-direction:column;gap:14px}.ex-detail h3{font-size:24px}.ex-detail p{margin:0;color:#B4B8C0;font-size:15px}
 @media (max-width:1100px){.explorer{grid-template-columns:220px 1fr}.ex-detail{grid-column:1/-1;position:static}}
 @media (max-width:700px){.explorer{grid-template-columns:1fr}.ex-filters{position:static}.ex-group{flex-direction:row;flex-wrap:wrap}.ex-f{border-color:var(--line)}}
-/* diagram: a light runs once along the arrows when the diagram comes into view */
-.flow .arrow{position:relative;width:26px;height:2px;background:var(--line);font-size:0;border-radius:2px;overflow:hidden}
-.flow .arrow::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--acc),transparent);transform:translateX(-100%)}
-.diagram.in .flow .arrow::after{animation:run .8s var(--ease) var(--d,0s) forwards}
-@keyframes run{to{transform:translateX(100%)}}
-@media (max-width:700px){.flow .arrow{display:none}}
+/* diagram: SVG connectors; a soft light runs along them once, step by step, when the diagram enters view */
+.flow>li{display:flex}
+.node{box-shadow:inset 3px 0 0 var(--bar);transition:border-color .2s,background .2s,box-shadow .3s var(--ease)}
+.node[aria-expanded=true]{box-shadow:inset 3px 0 0 var(--bar),0 0 0 1px var(--acc),0 0 28px -4px var(--acc-glow)}
+.node:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.flow .arrow{align-items:center;justify-content:center;width:44px;flex:none}
+.flow .arrow svg{display:block;width:44px;height:16px;overflow:visible}
+.c-track,.c-head{fill:none;stroke:var(--track);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.c-light{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:24 200;stroke-dashoffset:24;opacity:0;filter:drop-shadow(0 0 4px var(--acc))}
+.diagram.in .c-light{animation:trace .55s var(--ease) var(--d,0s) forwards}
+.diagram.in .c-head{animation:headOn .3s var(--ease) calc(var(--d,0s) + .4s) forwards}
+.diagram.in .flow>li:not(.arrow) .node{animation:nodeLit .9s var(--ease) calc(var(--d,0s) + .1s)}
+@keyframes trace{0%{opacity:1;stroke-dashoffset:24}80%{opacity:1}100%{opacity:0;stroke-dashoffset:-100}}
+@keyframes headOn{to{stroke:var(--acc)}}
+@keyframes nodeLit{30%{border-color:var(--acc)}}
+.node-detail:not([hidden]){animation:slideIn .35s var(--ease)}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}}
+@media (max-width:700px){.flow{flex-direction:column;align-items:stretch}.flow .node{width:100%}.flow .arrow{width:auto;height:30px}.flow .arrow svg{width:30px;transform:rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.diagram.in .c-light,.diagram.in .flow>li:not(.arrow) .node,.node-detail:not([hidden]){animation:none}.diagram.in .c-head{animation:none;stroke:var(--acc)}}
+/* page transitions: a short crossfade; the nav has its own name and does not animate */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:var(--ease)}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

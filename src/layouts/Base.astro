@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import { ClientRouter } from 'astro:transitions';
 const { title = `${site.name} · ${site.role}`, description = site.sub, active = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`], ['Toolkit', `${base}toolkit/`], ['About', `${base}about/`], ['CV', `${base}cv/`]];
@@ -16,10 +17,11 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href={`${base}styles.css`} />
+  <ClientRouter />
 </head>
 <body>
   <div class="bg" aria-hidden="true"></div>
-  <header class="wrap navwrap">
+  <header class="wrap navwrap" transition:name="site-nav" transition:animate="none">
     <div class="nav glass">
       <a href={base} class="brand">{site.photo ? <img class="avatar" src={site.photo} alt="" /> : <span class="avatar ph">GM</span>}<span>Giorgi M<span class="muted">elikishvili</span></span></a>
       <nav>
@@ -35,10 +37,14 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
     <span><a href={site.linkedin}>LinkedIn</a> · <a href={site.upwork}>Upwork</a> · <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.cv}>CV (PDF)</a></span>
   </footer>
   <script is:inline>
+    // Inline scripts re-run after every client-side navigation (View Transitions), so each one is wrapped to stay re-runnable.
+    (() => {
     // Motion: each card fades up once as it enters the screen. Nothing loops.
     const io = 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches
       ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
-    document.querySelectorAll('.reveal').forEach((el) => io ? io.observe(el) : el.classList.add('in'));
+    // Also used after a locked case is unlocked, so its diagram animates when it scrolls into view.
+    window.gmReveal = (root) => root.querySelectorAll('.reveal').forEach((el) => io ? io.observe(el) : el.classList.add('in'));
+    window.gmReveal(document);
     // Numbers count up once, only when they are plain numbers.
     document.querySelectorAll('[data-count]').forEach((el) => {
       const m = el.textContent.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/); if (!m || !io) return;
@@ -46,6 +52,7 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
       const run = (t) => { t0 ??= t; const p = Math.min(1, (t - t0) / 900); el.textContent = m[1] + (to * (1 - Math.pow(1 - p, 3))).toFixed(dec) + m[3]; if (p < 1) requestAnimationFrame(run); };
       new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); requestAnimationFrame(run); } }).observe(el);
     });
+    })();
   </script>
 </body>
 </html>

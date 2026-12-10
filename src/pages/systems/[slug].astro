@@ -46,6 +46,7 @@ const base = import.meta.env.BASE_URL;
     {mode === 'open' && s.shots && <section class="block"><h2>Screens <span class="muted">· names blurred</span></h2><div class="shots">{s.shots.map((c) => <figure><Slot label={c} /><figcaption>{c}</figcaption></figure>)}</div></section>}
   </article>
   <script is:inline>
+    (() => {
     // Diagram: click a step to see its detail.
     function wire(root) {
       root.querySelectorAll('.node').forEach((n) => n.addEventListener('click', () => {
@@ -61,11 +62,12 @@ const base = import.meta.env.BASE_URL;
         const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
         const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(box.dataset.salt), iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
         const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.dataset.iv) }, key, b64(box.dataset.data)));
-        const out = document.getElementById('unlocked'); out.innerHTML = html; box.remove(); out.querySelectorAll('.reveal').forEach((e) => e.classList.add('in')); wire(out);
+        const out = document.getElementById('unlocked'); out.innerHTML = html; box.remove(); window.gmReveal ? window.gmReveal(out) : out.querySelectorAll('.reveal').forEach((e) => e.classList.add('in')); wire(out);
       };
       const k = new URLSearchParams(location.hash.slice(1)).get('key');
       if (k) tryOpen(k).catch(() => {});
       document.getElementById('pwform').addEventListener('submit', (e) => { e.preventDefault(); tryOpen(document.getElementById('pw').value).catch(() => document.getElementById('err').textContent = 'That password did not work.'); });
     }
+    })();
   </script>
 </Base>

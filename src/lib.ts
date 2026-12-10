@@ -5,6 +5,10 @@ import { problems } from './data/site';
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 export const problemTitle = (id: string) => problems.find((p) => p.id === id)?.title ?? id;
 
+// One SVG connector between two steps. The light runs along it once, in order, when the diagram enters view.
+const STEP = 0.45;
+const connector = (i: number) => `<li class="arrow" aria-hidden="true" style="--d:${((i - 1) * STEP + 0.1).toFixed(2)}s"><svg viewBox="0 0 48 16" focusable="false"><path class="c-track" d="M2 8H45"/><path class="c-head" d="M40 3.5 45 8l-5 4.5"/><path class="c-light" d="M2 8H45" pathLength="100"/></svg></li>`;
+
 const legend: Record<string, string> = { trigger: 'Trigger', step: 'Step', ai: 'AI', gate: 'Gate', output: 'Output' };
 
 // The case body as an HTML string, so locked cases can be encrypted whole.
@@ -12,7 +16,7 @@ export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'):
   const nodes = (s.nodes ?? []).map((n, i) => `
     <li><button class="node node-${n.type}" data-i="${i}" aria-expanded="${i === 0}">
       <span class="node-type">${legend[n.type]}</span><span class="node-label">${esc(n.label)}</span><span class="node-tool">${esc(n.tool)}</span>
-    </button></li>`).map((h, i) => (i ? `<li class="arrow" aria-hidden="true" style="--d:${(i - 1) * 0.22}s">→</li>` : '') + h).join('');
+    </button></li>`).map((h, i) => (i ? connector(i) : '') + h.replace('<li>', `<li style="--d:${(i * STEP).toFixed(2)}s">`)).join('');
   const details = (s.nodes ?? []).map((n, i) => `<div class="node-detail" data-i="${i}" ${i ? 'hidden' : ''}><strong>${esc(n.label)}</strong> · <span class="muted">${esc(n.tool)}</span><p>${esc(n.detail)}</p></div>`).join('');
   const pub = `
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${esc(s.problem)}</p></section>` : ''}
