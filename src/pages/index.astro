@@ -114,15 +114,22 @@ const sampleWeeks = [0.34, 0.41, 0.38, 0.47, 0.44, 0.55, 0.52, 0.61, 0.66, 0.63,
 
   <section class="sec wrap" id="work">
     <div class="sec-head"><h2>Work <span>with me.</span></h2></div>
-    <div class="grid4">{offers.map((o) => <div class="glass card offer reveal"><span class="time">{o.time}</span><h3>{o.name}</h3></div>)}</div>
+    <div class="grid4">{offers.map((o) => <div class="glass card offer reveal"><span class="time">{o.time}</span><h3>{o.name}</h3><p>{o.what}</p></div>)}</div>
   </section>
 
 
   <section class="wrap contact" id="contact">
     <div class="glass contact-card reveal">
-      <h2>Let's find your <span class="muted">right buyers.</span></h2>
-      
-      <div class="row" style="justify-content:center;margin-top:20px"><a class="btn" href={site.bookingUrl}>Book a call</a><a class="btn btn-ghost" href={`mailto:${site.email}`}>Email me</a></div>
+      <div class="cc-main">
+        <h2>Let's find your <span>right buyers.</span></h2>
+        <p class="sub">Tell me where pipeline leaks today. I'll tell you which layer I'd fix first.</p>
+        <div class="row"><a class="btn" href={site.bookingUrl}>Book a call</a><a class="btn btn-ghost" href={`mailto:${site.email}`}>Email me</a></div>
+      </div>
+      <ol class="cc-steps" aria-label="How a first call goes">
+        <li><b>You walk me through the pipeline</b><span>Tools, data, where leads stall</span></li>
+        <li><b>I map the layer to fix first</b><span>Signal, data, reach, CRM or AI</span></li>
+        <li><b>You get a written scope</b><span>The sprint that fits, with a handover plan</span></li>
+      </ol>
     </div>
   </section>
 

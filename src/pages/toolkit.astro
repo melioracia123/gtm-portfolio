@@ -51,7 +51,7 @@ const layers = toolLayers.map((l) => {
         };
         const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
         tiles.forEach((b) => {
-          b.addEventListener('click', () => pick(b));
+          b.addEventListener('click', () => { pick(b); if (matchMedia('(max-width: 760px)').matches) panel.querySelector('.tk-detail')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
           if (hover) b.addEventListener('mouseenter', () => pick(b));
         });
       });

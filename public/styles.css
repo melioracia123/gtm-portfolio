@@ -308,3 +308,23 @@ a.case:hover .rail li::before{background-color:var(--acc-glow)}
 .q-card figcaption b{font-size:13px;font-weight:600}.q-card figcaption span{font:500 12px 'JetBrains Mono',monospace;color:var(--mute)}
 @media (max-width:900px){.quotes{grid-template-columns:repeat(2,minmax(0,1fr))}.q-lead{grid-row:auto}}
 @media (max-width:560px){.quotes{grid-template-columns:minmax(0,1fr)}.q-lead{grid-column:auto;padding:24px}}
+/* offers + contact */
+.offer{display:flex;flex-direction:column;gap:10px}.offer h3{margin:0}.offer p{margin:0;font-size:14px;line-height:1.5;color:var(--mute)}
+.contact-card{text-align:left;padding:48px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:center}
+.contact h2{margin:0 0 14px;font-size:clamp(36px,4.6vw,60px);line-height:1.02;letter-spacing:-.03em}.contact h2 span{color:var(--mute)}
+.cc-main .sub{margin:0 0 24px}.cc-main .row{gap:10px}
+.cc-steps{list-style:none;margin:0;padding:0;counter-reset:cc;display:flex;flex-direction:column}
+.cc-steps li{counter-increment:cc;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.cc-steps li:first-child{border-top:0}
+.cc-steps li::before{content:counter(cc,decimal-leading-zero);grid-row:span 2;font:500 12px 'JetBrains Mono',monospace;color:var(--acc);padding-top:3px}
+.cc-steps b{font-weight:600;font-size:15px}.cc-steps span{font-size:13px;color:var(--mute)}
+@media (max-width:860px){.contact-card{grid-template-columns:minmax(0,1fr);padding:32px 24px;gap:24px}}
+/* flow: contact aligns to the page gutter; sibling reveals in a row arrive in a short stagger */
+.contact{padding:120px clamp(16px,3.5vw,64px) 0}
+:is(.grid4,.quotes,.proof,.small-cases,.tk-grid)>.reveal:nth-child(2){transition-delay:.06s}
+:is(.grid4,.quotes,.proof,.small-cases)>.reveal:nth-child(3){transition-delay:.12s}
+:is(.grid4,.quotes,.proof,.small-cases)>.reveal:nth-child(n+4){transition-delay:.18s}
+section.sec+section.sec{padding-top:120px}
+@media (max-width:700px){section.sec+section.sec{padding-top:80px}.contact{padding-top:80px}}
+@media (max-width:560px){.tk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px}.tk-tile{padding:10px;gap:8px}.tk-tile b{font-size:12px}.tk-logo{width:32px;height:32px;border-radius:8px}.tk-logo img{width:22px;height:22px}}
+@media (max-width:560px){.case .meta{flex-direction:column;gap:2px}}
