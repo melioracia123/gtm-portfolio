@@ -635,3 +635,36 @@ a.case:hover .cv-pane.a{translate:0 -5px}a.case:hover .cv-pane.b{translate:0 3px
 @media (prefers-reduced-motion:reduce){.mnav-pop,.mnav-pop.show,.mnav-caret{transition:opacity .15s}.mnav-sec.in,.mnav-sec.out{animation:none}.mnav-sec.out{visibility:hidden}}
 @media (min-width:721px){.nav-simple a:not(.btn):not(.icon-link){display:none}.nav{flex-wrap:nowrap}}
 @media (max-width:720px){.mnav{display:none}}
+
+/* ===== Pocket home ===== */
+/* Map the pocket cards onto the site palette: graphite page, slightly lifted solid cards, one blue accent. */
+.pk .ppf-root[data-theme]{--ppf-page:transparent;--ppf-card:#14151A;--ppf-inner:#1C1D23;--ppf-ink:#F2F3F5;--ppf-soft:#8C9099;--ppf-line:rgba(255,255,255,.08);--ppf-pill:#22232A;--ppf-pill-hover:#2B2C34}
+.pk .ppf-card{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 24px 48px -28px rgba(0,0,0,.7)}
+.pk .ppf-nav{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 30px -12px rgba(0,0,0,.8)}
+.pk .ppf-shell{max-width:1080px}
+.pk .ppf-bio{font-size:19px;line-height:1.3}
+.pk .ppf-client img{filter:grayscale(1) brightness(1.6);opacity:.85}
+.pk .ppf-clients .ppf-client:hover img{filter:none;opacity:1}
+.pk .ppf-client{font-size:16px;font-weight:600;letter-spacing:-.03em}
+.pk .ppf-cta{color:#0C0D10}
+.pk .ppf-cta-lg{background:var(--acc-fill,#3F5FE8);color:#fff}
+.pk .ppf-cta:hover{color:#fff}
+.pk .ppf-thumb{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+
+/* Intro and sign-off: serif display, words blur in. */
+.pk-intro{max-width:1080px;margin:0 auto;padding:clamp(40px,8vw,96px) 20px clamp(16px,3vw,28px)}
+.pk-intro .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;margin:0 0 14px}
+.pk-hook{margin:0;font:400 clamp(44px,7.4vw,104px)/.98 var(--display);letter-spacing:-.03em;text-wrap:balance;max-width:14ch}
+.pk-hook .it,.pk-sign .it{font-style:italic}
+.bf{display:inline-block;opacity:0;filter:blur(6px);translate:0 6px;animation:bf .5s ease-out forwards;animation-delay:calc(.04s + var(--d,0) * .09s)}
+.bf-view{animation:none}
+.bf-view.on{animation:bf .5s ease-out forwards;animation-delay:calc(.04s + var(--d,0) * .14s)}
+@keyframes bf{to{opacity:1;filter:blur(0);translate:0 0}}
+.pk-sign{max-width:1080px;margin:0 auto;padding:clamp(56px,10vw,120px) 20px 48px;border-top:1px solid var(--line)}
+.pk-sign-h{margin:0;font:400 clamp(40px,6.6vw,96px)/1 var(--display);letter-spacing:-.03em}
+.pk-sign-links{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0}
+.pk-sign-links a{font-size:14px;text-decoration:none;padding:8px 14px;border-radius:999px;background:#1C1D23;color:var(--ink);transition:background-color .2s}
+.pk-sign-links a:hover{background:#2B2C34}
+.pk-sign-links a:first-child{background:var(--acc-fill,#3F5FE8)}
+@media (prefers-reduced-motion:reduce){.bf,.bf-view.on{animation:none;opacity:1;filter:none;translate:none}}
+@media (max-width:480px){.pk .ppf-brand{font-size:0}.pk .ppf-brand::before{content:"GM";font-size:15px}}

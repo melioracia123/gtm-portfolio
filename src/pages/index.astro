@@ -1,194 +1,89 @@
 ---
+// Home: the "pocket" layout. A pill nav folds three cards (Info, Work, Contact); wide screens split into a sticky left column and the work on the right.
 import Base from '../layouts/Base.astro';
-import CaseCard from '../components/CaseCard.astro';
-import Slot from '../components/Slot.astro';
-import { site, problems, lenses, toolLayers, quotes, offers } from '../data/site';
+import PocketPortfolio from '../components/ui/pocket-portfolio';
+import { site, offers, toolLayers } from '../data/site';
+import { experience } from '../data/cv';
 import { logoFor } from '../data/logos';
 import { flagships, cards } from '../data';
-import { mark, isPending } from '../lib';
+import { isPending } from '../lib';
 const base = import.meta.env.BASE_URL;
-const allTools = toolLayers.flatMap((l) => l.tools.map((t) => t[0]));
-const marquee = ['Clay', 'HubSpot', 'Airtable', 'Make', 'n8n', 'Smartlead', 'Lemlist', 'Claude Code', 'Cloudflare Workers', 'Apollo', 'Instantly', 'Zapier', 'Expandi', 'Google Ads'];
-// The GTM pipeline: every system touches one or more stages.
-const stages = [
-  { id: 'signal', n: '01', name: 'Signal', what: 'Who is in-market now', problems: ['signals', 'inbound'] },
-  { id: 'data', n: '02', name: 'Data', what: 'Enrich, verify, dedupe', problems: ['lists', 'crm'] },
-  { id: 'send', n: '03', name: 'Reach', what: 'Infra, sequences, channels', problems: ['spam', 'generic'] },
-  { id: 'crm', n: '04', name: 'CRM', what: 'Route, track, report', problems: ['crm', 'numbers', 'speed', 'connect'] },
-  { id: 'ai', n: '05', name: 'AI layer', what: 'Agents that do and watch', problems: ['agents'] },
-];
-const logo = (t: string) => logoFor(t);
+// Each case gets a drawn cover that says what kind of system it is.
+const artFor = (p: readonly string[]) => p.includes('signals') ? 'signal' : p.includes('spam') ? 'inbox' : p.includes('agents') ? 'agent' : p.includes('crm') ? 'crm' : 'pipeline';
+// Covers follow the case's main problem; a case never repeats the cover right above it.
+const ARTS = ['signal', 'inbox', 'agent', 'crm', 'pipeline'];
+let prevArt = '';
+const pickArt = (p: readonly string[]) => { let a = artFor(p); if (a === prevArt) a = ARTS[(ARTS.indexOf(a) + 1) % ARTS.length]; prevArt = a; return a; };
+const projects = [...flagships, ...cards].map((s) => ({
+  title: s.title,
+  description: s.oneLine,
+  art: pickArt(s.problems) as any,
+  year: s.period,
+  role: s.client,
+  tags: s.tools.slice(0, 3),
+  href: s.tier === 'flagship' ? `${base}systems/${s.slug}/` : undefined,
+  badge: s.locked === true ? 'Locked' : s.locked === 'detail' ? 'Part locked' : undefined,
+}));
+const stack = ['Clay', 'HubSpot', 'Airtable', 'Make', 'n8n', 'Smartlead', 'Lemlist', 'Claude Code', 'Cloudflare Workers', 'Apollo', 'Instantly', 'Expandi'];
+const clients = stack.map((t) => ({ name: t, logo: logoFor(t) ? `${base}logos/${logoFor(t)}` : undefined }));
+const facts = site.proof.filter((p) => !isPending(p.value)).map((p) => ({ value: p.value, label: p.label }));
+const hook = `${site.hook[0]} ${site.hook[1]}`.split(' ');
+const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
 ---
-<Base active="">
-  <section class="wrap hero-grid">
-    <div class="glass hero-main reveal">
-      <div class="spot-grid" aria-hidden="true"></div>
-      <p class="eyebrow hero-eyebrow">{site.role} · Tbilisi</p>
-      <h1>{site.hook[0]}<br /><span class="shimmer">{site.hook[1]}</span></h1>
-      <p class="sub">{site.subShort}</p>
-      <div class="row">
-        <a class="btn btn-ix" href={"#systems"}><span class="ix-dot" aria-hidden="true"></span><span class="ix-a">See the systems</span><span class="ix-b" aria-hidden="true">See the systems →</span></a>
-        <a class="text-link" href={site.cv} download>Download CV (PDF)</a>
-      </div>
-      <p class="hero-proof">{site.proof.filter((p) => !isPending(p.value)).map((p) => `${p.value} ${p.label}`).join(' · ')}</p>
-    </div>
-    <div class="glass hero-photo reveal">
-      {site.photo ? <img src={site.photo} alt={site.name} class="photo" /> : <Slot label="Your photo · 4:5, natural light" ratio="4/5" />}
-      <div class="photo-cap"><b>{site.name}</b><span class="muted small">{site.role} · Tbilisi</span></div>
-    </div>
+<Base bare>
+  <section class="pk-intro" aria-label="Intro">
+    <p class="eyebrow bf" style="--d:0">{site.role} · Tbilisi</p>
+    <p class="pk-hook">{hook.map((w, i) => <><span class:list={['bf', { it: i >= site.hook[0].split(' ').length }]} style={`--d:${i + 1}`}>{w}</span>{' '}</>)}</p>
   </section>
 
-  <section class="wrap">
-    <div class="proof" aria-label="Proof">
-      {site.proof.map((p) => <div class:list={["glass kpi-card reveal", { "is-tbc": isPending(p.value) }]}><b data-count set:html={mark(p.value)} /><span>{p.label}</span><small set:html={mark(p.note)} /></div>)}
-    </div>
-    <div class="mq reveal" aria-label="Tools I work with" role="region">
-      <p class="mq-label mono">Stack I ship with</p>
-      <div class="mq-view">
-        <ul class="mq-track">{[0, 1].map((copy) => marquee.map((t) => <li class="mq-tile" aria-hidden={copy ? 'true' : undefined}>{logo(t) ? <img src={`${base}logos/${logo(t)}`} width="22" height="22" alt="" loading="lazy" /> : <span class="tkh-mono">{t[0]}</span>}<span>{t}</span></li>))}</ul>
-      </div>
-    </div>
-  </section>
+  <div class="pk">
+    <PocketPortfolio
+      client:load
+      name={site.name}
+      handle="in/giorgi-melikishvili"
+      email={site.email}
+      location="Tbilisi, GE"
+      timeZone="Asia/Tbilisi"
+      monogram="GM"
+      brand="Giorgi Melikishvili"
+      portrait={site.photo || undefined}
+      accent="#5B7CFF"
+      accentForeground="#ffffff"
+      theme="dark"
+      minHeight="0"
+      marqueeSeconds={40}
+      defaultOpen={['info']}
+      collapsedProjects={4}
+      languages={[{ code: 'EN', lang: 'en', bio: site.sub, labels: { viewCase: 'Open the case', hello: 'Email me', showAll: 'All systems' } }]}
+      projects={projects}
+      clients={clients}
+      facts={facts}
+      services={offers.map((o) => o.name)}
+      experience={experience.slice(0, 4).map((x) => ({ years: x.when, role: x.role, org: x.org }))}
+      availability="Open to new GTM builds"
+      cta={{ label: 'Book a call', href: site.bookingUrl }}
+      socials={[
+        { label: 'LinkedIn', href: site.linkedin, handle: 'in/giorgi-melikishvili' },
+        ...(site.upwork ? [{ label: 'Upwork', href: site.upwork, handle: 'Reviews' }] : []),
+        { label: 'CV', href: site.cv, handle: 'PDF' },
+        { label: 'All systems', href: `${base}systems/`, handle: `${projects.length} builds` },
+        { label: 'Toolkit', href: `${base}toolkit/`, handle: `${toolCount} tools` },
+      ]}
+    />
+  </div>
 
-  <section class="sec wrap" id="problems">
-    <div class="sec-head"><h2>Sound <span>familiar?</span></h2></div>
-    <div class="chips" id="problem-chips">
-      <button class="chip" aria-pressed="true" data-p="all">Show everything</button>
-      {problems.slice(0, 6).map((p) => <button class="chip" aria-pressed="false" data-p={p.id} data-fix={p.fix}>"{p.title}"</button>)}
-    </div>
-    <p class="fixline" id="fixline"></p>
-  </section>
+  <footer class="pk-sign">
+    <p class="pk-sign-h"><span class="bf bf-view" style="--d:0">Let's find your</span> <span class="bf bf-view it" style="--d:1">right buyers.</span></p>
+    <p class="bf bf-view pk-sign-links" style="--d:2"><a href={site.bookingUrl}>Book a call</a><a href={`mailto:${site.email}`}>Email</a><a href={site.linkedin}>LinkedIn</a><a href={`${base}about/`}>About</a><a href={`${base}cv/`}>CV</a></p>
+  </footer>
 
-  <section class="sec wrap" id="pipeline">
-    <div class="sec-head"><h2>One pipeline, <span>five layers.</span></h2><p>Pick a layer to see the systems that touch it</p></div>
-    <div class="glass pipeline reveal">
-      <ol class="stages">{stages.map((s, i) => <>
-        {i > 0 && <li class="stage-arrow" aria-hidden="true">→</li>}
-        <li><button class="stage" type="button" data-problems={s.problems.join(' ')}><span class="mono">{s.n}</span><b>{s.name}</b><small>{s.what}</small></button></li>
-      </>)}</ol>
-      <div class="stage-hits" id="stage-hits"><span class="muted">Select a layer</span></div>
-    </div>
-  </section>
-
-  <section class="sec wrap" id="systems">
-    <div class="sec-head"><h2>Systems <span>I've built.</span></h2>
-      <div class="chips" id="lens-chips" aria-label="Hiring for">
-        {lenses.map((l, i) => <button class="chip" aria-pressed={i === 0 ? 'true' : 'false'} data-l={l.id}>{l.label}</button>)}
-      </div>
-    </div>
-    <div class="bento" id="flagships">{flagships.map((s) => <CaseCard s={s} />)}</div>
-    <h3 class="sub-h">Also built</h3>
-    <div class="cases small-cases" id="cards">{cards.map((s) => <CaseCard s={s} />)}</div>
-    <p class="muted" id="empty" hidden>Nothing published for this filter yet. Ask me, it's likely in a locked case.</p>
-  </section>
-
-
-  <section class="sec wrap" id="toolkit">
-    <div class="sec-head"><h2>The <span>toolkit.</span></h2><p><a href={`${base}toolkit/`}>Full toolkit →</a></p></div>
-    <div class="glass tkh reveal">
-      {toolLayers.map((l) => (
-        <div class="tkh-row">
-          <h3>{l.layer}<span>{l.tools.length}</span></h3>
-          <ul class="tkh-tools">{l.tools.map(([t, lv]) => <li><button type="button" class:list={['tkh-tool', { core: lv === 3 }]} data-tool={t} aria-pressed="false">{logo(t) ? <img src={`${base}logos/${logo(t)}`} width="18" height="18" alt="" loading="lazy" /> : <span class="tkh-mono">{t[0]}</span>}{t}</button></li>)}</ul>
-        </div>))}
-      <div class="tkh-foot"><p class="uses" id="uses" aria-live="polite"><span class="muted">Pick a tool to see where it shipped</span></p><span class="tkh-key"><i aria-hidden="true"></i>Bright: owned in production</span></div>
-    </div>
-  </section>
-
-  <section class="sec wrap">
-    <div class="sec-head"><h2>What clients <span>say.</span></h2><p>Upwork reviews, word for word. Client names withheld. <a href={`${base}cv/`}>All jobs</a></p></div>
-    <div class="q-wall">
-      {quotes.slice(0, 1).map((q) => (
-        <figure class="glass q-card q-lead reveal">
-          <svg class="q-mark" width="28" height="22" viewBox="0 0 28 22" aria-hidden="true"><path d="M0 22V12.6C0 5.4 3.9 1.2 11 0l1.3 3.3C8.2 4.6 6.4 7.1 6.2 10.5H11V22H0Zm16 0V12.6C16 5.4 19.9 1.2 27 0l1.3 3.3c-4.1 1.3-5.9 3.8-6.1 7.2H27V22H16Z" fill="currentColor"/></svg>
-          <blockquote>{q.text}</blockquote>
-          <figcaption><b>{q.project}</b><span>{q.who} · {q.date}</span></figcaption>
-        </figure>))}
-      <div class="q-col reveal">
-        <div class="q-track">{quotes.slice(1).map((q) => (
-          <figure class="glass q-card">
-            <blockquote>{q.text}</blockquote>
-            <figcaption><b>{q.project}</b><span>{q.who} · {q.date}</span></figcaption>
-          </figure>))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec wrap" id="work">
-    <div class="sec-head"><h2>Work <span>with me.</span></h2></div>
-    <div class="grid4">{offers.map((o) => <div class="glass card offer reveal"><span class="time">{o.time}</span><h3>{o.name}</h3><p>{o.what}</p></div>)}</div>
-  </section>
-
-
-  <section class="wrap contact" id="contact">
-    <div class="glass contact-card reveal">
-      <canvas class="pulse" data-pulse aria-hidden="true"></canvas>
-      <div class="cc-main">
-        <h2>Let's find your <span>right buyers.</span></h2>
-        <p class="sub">Tell me where pipeline leaks today. I'll tell you which layer I'd fix first.</p>
-        <div class="row"><a class="btn btn-ix" href={site.bookingUrl}><span class="ix-dot" aria-hidden="true"></span><span class="ix-a">Book a call</span><span class="ix-b" aria-hidden="true">Book a call →</span></a><a class="btn btn-ghost" href={`mailto:${site.email}`}>Email me</a></div>
-      </div>
-      <ol class="cc-steps" aria-label="How a first call goes">
-        <li><b>You walk me through the pipeline</b><span>Tools, data, where leads stall</span></li>
-        <li><b>I map the layer to fix first</b><span>Signal, data, reach, CRM or AI</span></li>
-        <li><b>You get a written scope</b><span>The sprint that fits, with a handover plan</span></li>
-      </ol>
-    </div>
-  </section>
-
-  <script type="application/json" id="home-data" set:html={JSON.stringify([...flagships, ...cards].map((s) => ({ title: s.title, slug: s.slug, page: s.tier === 'flagship', tools: s.tools, problems: s.problems, locked: !!s.locked }))).replace(/</g, '\\u003c')}></script>
   <script>
-    // Hero spotlight grid (after 21st "Spotlight Grid"): a lit dot grid follows the pointer, eased; the loop stops once settled.
+    // Blur fade (after magicui BlurFade): the intro words fade in on load; the sign-off fades in when it scrolls into view.
     document.addEventListener('astro:page-load', () => {
-      const sec = document.querySelector<HTMLElement>('.hero-main'); const g = sec?.querySelector<HTMLElement>('.spot-grid');
-      if (!sec || !g || sec.dataset.spot) return; sec.dataset.spot = '1';
-      if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      let tx = 0, ty = 0, cx = 0, cy = 0, to = 0, co = 0, raf = 0, first = true;
-      const tick = () => {
-        cx += (tx - cx) * 0.15; cy += (ty - cy) * 0.15; co += (to - co) * 0.12;
-        g.style.setProperty('--sx', cx + 'px'); g.style.setProperty('--sy', cy + 'px'); g.style.setProperty('--so', co.toFixed(3));
-        raf = Math.abs(tx - cx) < 0.5 && Math.abs(ty - cy) < 0.5 && Math.abs(to - co) < 0.008 ? 0 : requestAnimationFrame(tick);
-      };
-      const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
-      sec.addEventListener('pointermove', (e) => { const r = g.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if (first) { cx = tx; cy = ty; first = false; } to = 1; go(); });
-      sec.addEventListener('pointerleave', () => { to = 0; go(); });
-    });
-    document.addEventListener('astro:page-load', () => {
-    const holder = document.getElementById('home-data'); if (!holder) return;
-    const index = JSON.parse(holder.textContent);
-    const link = (s) => s.page ? `<a href="systems/${s.slug}/index.html">${s.title}${s.locked ? ' <svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' : ''}</a>` : `<span>${s.title}</span>`;
-    let prob = 'all', lens = 'all';
-    const apply = () => {
-      let shown = 0;
-      document.querySelectorAll('.case').forEach((c) => {
-        const ok = (prob === 'all' || c.dataset.problems.split(' ').includes(prob)) && (lens === 'all' || c.dataset.lenses.split(' ').includes(lens));
-        c.hidden = !ok; if (ok) shown++;
-      });
-      document.getElementById('empty').hidden = shown > 0;
-    };
-    const group = (id, key, set) => document.querySelectorAll(`#${id} .chip`).forEach((b) => b.addEventListener('click', () => {
-      document.querySelectorAll(`#${id} .chip`).forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-      set(b.dataset[key], b); apply();
-    }));
-    group('problem-chips', 'p', (v, b) => { prob = v; document.getElementById('fixline').textContent = b.dataset.fix ? 'How I fix it: ' + b.dataset.fix : ''; if (v !== 'all') document.getElementById('systems').scrollIntoView({ behavior: 'smooth' }); });
-    group('lens-chips', 'l', (v) => { lens = v; });
-    const uses = document.getElementById('uses');
-    const tools = document.querySelectorAll('.tkh-tool');
-    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    tools.forEach((b) => ['click', ...(fine ? ['mouseenter'] : [])].forEach((ev) => b.addEventListener(ev, () => {
-      tools.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-      const hits = index.filter((s) => s.tools.includes(b.dataset.tool));
-      uses.innerHTML = hits.length ? '<strong>' + b.dataset.tool + '</strong> in: ' + hits.map(link).join(' · ') : '<strong>' + b.dataset.tool + '</strong> <span class="muted">· used in client work not written up here yet</span>';
-    })));
-    const hitsBox = document.getElementById('stage-hits');
-    const pick = (b) => {
-      document.querySelectorAll('.stage').forEach((x) => x.classList.toggle('active', x === b));
-      const ps = b.dataset.problems.split(' ');
-      const hits = index.filter((s) => s.problems.some((p) => ps.includes(p)));
-      hitsBox.innerHTML = '<span class="mono">' + hits.length + ' systems touch this layer</span><div class="hit-list">' + hits.map(link).join('') + '</div>';
-    };
-    document.querySelectorAll('.stage').forEach((b) => { b.addEventListener('click', () => pick(b)); b.addEventListener('mouseenter', () => pick(b)); });
+      const els = document.querySelectorAll<HTMLElement>('.bf-view:not(.on)');
+      if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('on')); return; }
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -50px 0px' });
+      els.forEach((e) => io.observe(e));
     });
   </script>
 </Base>
