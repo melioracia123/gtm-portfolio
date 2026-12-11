@@ -109,6 +109,8 @@ export interface PocketPortfolioProps {
   brandMark?: { d: string; viewBox: string; label?: string }
   /** Large name and a role line beside the portrait. */
   headline?: { name: string; role?: string }
+  /** Short live status beside the portrait, e.g. "Available for work". Shows with a green dot. */
+  status?: string
   /** Main call to action on the contact card, always visible. */
   cta?: { label: string; href: string }
   projects?: PocketProject[]
@@ -342,6 +344,8 @@ const PPF_CSS = `
 .ppf-name{margin:0;font-size:26px;line-height:1.02;font-weight:600;letter-spacing:-.04em;text-wrap:balance}
 .ppf-role{margin:6px 0 0;font-size:13px;color:var(--ppf-soft)}
 .ppf-clock-loc{color:var(--ppf-soft)}
+.ppf-live{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.ppf-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(47,208,111,.1);color:#7EE2A8;box-shadow:inset 0 0 0 1px rgba(47,208,111,.22)}
 .ppf-langs{display:flex;gap:7px}
 .ppf-lang{color:var(--ppf-soft);transition:color .2s}
 .ppf-lang:hover{color:var(--ppf-ink)}
@@ -863,6 +867,7 @@ export default function PocketPortfolio({
   brand,
   brandMark,
   headline,
+  status,
   projects = DEFAULT_PROJECTS,
   clients = DEFAULT_CLIENTS,
   socials = DEFAULT_SOCIALS,
@@ -1045,6 +1050,13 @@ export default function PocketPortfolio({
                 ) : (
                   <span />
                 )}
+                <div className="ppf-live">
+                {status ? (
+                  <span className="ppf-status">
+                    <span className="ppf-dot" aria-hidden="true" />
+                    {status}
+                  </span>
+                ) : null}
                 <button
                   type="button"
                   className="ppf-clock"
@@ -1055,6 +1067,7 @@ export default function PocketPortfolio({
                   <time suppressHydrationWarning>{now ? formatClock(now, timeZone, hour12) : "--:--"}</time>
                   <small>local time</small>
                 </button>
+                </div>
               </div>
             </div>
             <Fold open={open.includes("info")} id={uid + "-info"}>
