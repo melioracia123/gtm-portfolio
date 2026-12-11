@@ -347,7 +347,7 @@ const PPF_CSS = `
 .ppf-role{margin:6px 0 0;font-size:13px;color:var(--ppf-soft)}
 .ppf-clock-loc{color:var(--ppf-soft)}
 .ppf-live{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.ppf-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(47,208,111,.1);color:#7EE2A8;box-shadow:inset 0 0 0 1px rgba(47,208,111,.22)}
+.ppf-status{position:absolute;left:6px;bottom:6px;z-index:2;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;line-height:1;padding:5px 9px 5px 7px;border-radius:999px;background:rgba(10,10,14,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#B8F0CF;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);white-space:nowrap}
 .ppf-langs{display:flex;gap:7px}
 .ppf-lang{color:var(--ppf-soft);transition:color .2s}
 .ppf-lang:hover{color:var(--ppf-ink)}
@@ -1093,6 +1093,12 @@ export default function PocketPortfolio({
                 ) : (
                   <DrawnPortrait uid={uid} look={look} />
                 )}
+                {status ? (
+                  <span className="ppf-status">
+                    <span className="ppf-dot" aria-hidden="true" />
+                    {status}
+                  </span>
+                ) : null}
               </div>
               <div className="ppf-meta">
                 {headline ? (
@@ -1112,12 +1118,6 @@ export default function PocketPortfolio({
                   <span />
                 )}
                 <div className="ppf-live">
-                {status ? (
-                  <span className="ppf-status">
-                    <span className="ppf-dot" aria-hidden="true" />
-                    {status}
-                  </span>
-                ) : null}
                 {voice ? <VoicePill src={voice.src} label={voice.label ?? "Hear my intro"} /> : null}
                 <button
                   type="button"
