@@ -16,8 +16,8 @@ export const site = {
   photo: '/media/giorgi-portrait.webp', // home page portrait (square)
   photoCv: '/media/giorgi-cv.webp',     // CV page portrait (square)
   photoWork: '',    // e.g. '/media/at-work.jpg' (4:3, desk / whiteboard / call)
-  voiceIntro: '',   // e.g. '/media/intro.mp3' (ElevenLabs clone, 25-45 s)
-  voiceTranscript: "Hi, I'm Giorgi. I build the systems behind outbound and RevOps: who to talk to, when, and with what context. Have a look around, and if something here looks like your problem, book a call.",
+  voiceIntro: '/media/intro-home.mp3',   // e.g. '/media/intro.mp3' (ElevenLabs clone, 25-45 s)
+  voiceTranscript: "Hi, I'm Giorgi. I'm a GTM engineer based in Tbilisi. I build the systems behind a sales pipeline: finding the right companies, enriching them, sending outreach that lands in the inbox, and making sure no lead sits unassigned. I've done this for recruitment firms, agencies and SaaS teams. If your pipeline feels stuck, scroll down, tell me where, and I'll show you how I'd fix it.",
   spotify: '',      // a Spotify embed URL, e.g. 'https://open.spotify.com/embed/playlist/<id>'
   now: [
     { k: 'Now', v: 'Building AI oversight agents for outbound ops.' },

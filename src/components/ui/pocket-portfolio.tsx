@@ -111,6 +111,8 @@ export interface PocketPortfolioProps {
   headline?: { name: string; role?: string }
   /** Short live status beside the portrait, e.g. "Available for work". Shows with a green dot. */
   status?: string
+  /** A short voice intro shown as a play pill under the status. Never autoplays. */
+  voice?: { src: string; label?: string }
   /** Main call to action on the contact card, always visible. */
   cta?: { label: string; href: string }
   projects?: PocketProject[]
@@ -350,6 +352,20 @@ const PPF_CSS = `
 .ppf-lang{color:var(--ppf-soft);transition:color .2s}
 .ppf-lang:hover{color:var(--ppf-ink)}
 .ppf-lang[aria-pressed="true"]{color:var(--ppf-ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.ppf-voice{display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:13px;color:inherit;padding:5px 12px 5px 5px;border:0;border-radius:999px;background:var(--ppf-inner);cursor:pointer;transition:background-color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.ppf-voice:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ppf-accent) 45%,transparent)}
+.ppf-voice:focus-visible{outline:2px solid var(--ppf-accent);outline-offset:2px}
+.ppf-voice-btn{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ppf-accent);color:var(--ppf-accent-ink);flex:none;transition:transform .15s}
+.ppf-voice:active .ppf-voice-btn{transform:scale(.92)}
+.ppf-voice-bars{display:flex;align-items:center;gap:2px;height:14px}
+.ppf-voice-bars i{display:block;width:2px;border-radius:2px;background:currentColor;opacity:.35;transform-origin:center;transition:opacity .2s}
+.ppf-voice-bars i.is-past{opacity:1;background:var(--ppf-accent)}
+.ppf-voice.is-on .ppf-voice-bars i{animation:ppf-vb .9s ease-in-out infinite alternate}
+@keyframes ppf-vb{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+.ppf-voice-text{white-space:nowrap}
+.ppf-voice-time{font-variant-numeric:tabular-nums;opacity:.6;font-size:12px;min-width:3ch}
+@media (max-width:480px){.ppf-voice{gap:7px}.ppf-voice-bars i:nth-child(n+8){display:none}}
+@media (prefers-reduced-motion:reduce){.ppf-voice.is-on .ppf-voice-bars i{animation:none}}
 .ppf-clock{font-variant-numeric:tabular-nums;text-align:left;display:flex;align-items:baseline;gap:8px;font-size:13px;padding:6px 10px;border-radius:999px;background:var(--ppf-inner);transition:background-color .2s}
 .ppf-clock:hover{background:var(--ppf-pill-hover)}
 .ppf-clock small{font-size:11px;color:var(--ppf-soft)}
@@ -848,6 +864,50 @@ function Fold({ open, id, children }: { open: boolean; id?: string; children: Re
   )
 }
 
+const fmtSec = (t: number) => (isFinite(t) && t > 0 ? Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") : "0:00")
+
+function VoicePill({ src, label }: { src: string; label: string }) {
+  const audio = React.useRef(null as HTMLAudioElement | null)
+  const [playing, setPlaying] = React.useState(false)
+  const [time, setTime] = React.useState(0)
+  const [dur, setDur] = React.useState(0)
+  const toggle = () => {
+    const a = audio.current
+    if (!a) return
+    if (a.paused) a.play().catch(() => setPlaying(false))
+    else a.pause()
+  }
+  const p = dur ? Math.min(1, time / dur) : 0
+  return (
+    <button type="button" className={"ppf-voice" + (playing ? " is-on" : "")} onClick={toggle} aria-pressed={playing} aria-label={(playing ? "Pause " : "Play ") + label.toLowerCase()}>
+      <span className="ppf-voice-btn" aria-hidden="true">
+        {playing ? (
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+        ) : (
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+        )}
+      </span>
+      <span className="ppf-voice-bars" aria-hidden="true">
+        {[0.45, 0.8, 0.55, 1, 0.65, 0.9, 0.5, 0.75, 0.4, 0.85, 0.6, 0.95, 0.5, 0.7].map((h, i, arr) => (
+          <i key={i} style={{ height: h * 100 + "%", animationDelay: i * 70 + "ms" }} className={i / arr.length < p ? "is-past" : undefined} />
+        ))}
+      </span>
+      <span className="ppf-voice-text">{label}</span>
+      {dur || time ? <span className="ppf-voice-time">{playing || time ? fmtSec(time) : fmtSec(dur)}</span> : null}
+      <audio
+        ref={audio}
+        src={src}
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => { setPlaying(false); setTime(0) }}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
+      />
+    </button>
+  )
+}
+
 export default function PocketPortfolio({
   name = "Owain Pryce",
   handle = "@owainpryce",
@@ -868,6 +928,7 @@ export default function PocketPortfolio({
   brandMark,
   headline,
   status,
+  voice,
   projects = DEFAULT_PROJECTS,
   clients = DEFAULT_CLIENTS,
   socials = DEFAULT_SOCIALS,
@@ -1057,6 +1118,7 @@ export default function PocketPortfolio({
                     {status}
                   </span>
                 ) : null}
+                {voice ? <VoicePill src={voice.src} label={voice.label ?? "Hear my intro"} /> : null}
                 <button
                   type="button"
                   className="ppf-clock"
