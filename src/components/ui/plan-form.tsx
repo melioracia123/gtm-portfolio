@@ -1,0 +1,200 @@
+// "Plan my fix": a short questionnaire (after the chatcn Questionnaire, rebuilt in the site's plain CSS, classes .pf-*)
+// that ends in an open description and an email. On submit, /api/plan (a Cloudflare Pages Function) asks Claude for a
+// first plan: approach, tool stack and a rough budget. The lead is forwarded to Giorgi either way.
+import { type FormEvent, useEffect, useRef, useState } from "react";
+
+type Problem = { id: string; title: string };
+type Plan = {
+  headline: string;
+  diagnosis: string;
+  steps: { title: string; detail: string }[];
+  stack: { tool: string; role: string; status: "keep" | "add" | "optional" }[];
+  budget: { build: string; tools_monthly: string; note: string };
+  timeline: string;
+  first_week: string;
+};
+
+const STACK = ["HubSpot", "Salesforce", "Pipedrive", "Clay", "Apollo", "Sales Navigator", "Lemlist", "Smartlead", "Instantly", "Make", "n8n", "Zapier", "Airtable", "Mostly spreadsheets"];
+const TEAMS = ["Just me", "2–10", "11–50", "50+"];
+const BUDGETS = ["Under $1K", "$1K–3K", "$3K–7K", "$7K–15K", "$15K+", "Not sure yet"];
+const TIMELINES = ["As soon as possible", "This month", "This quarter", "Just exploring"];
+
+type Answers = { problems: string[]; stack: string[]; team: string; budget: string; timeline: string };
+const STEPS = ["problems", "stack", "team", "budget", "details"] as const;
+
+export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[]; bookingUrl: string; email: string }) {
+  const [step, setStep] = useState(0);
+  const [a, setA] = useState<Answers>({ problems: [], stack: [], team: "", budget: "", timeline: "" });
+  const [form, setForm] = useState({ description: "", email: "", name: "", company: "", website: "" });
+  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [error, setError] = useState("");
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const head = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    head.current?.focus({ preventScroll: true });
+  }, [step, state]);
+
+  const toggle = (key: "problems" | "stack", v: string) =>
+    setA((s) => ({ ...s, [key]: s[key].includes(v) ? s[key].filter((x) => x !== v) : [...s[key], v] }));
+  const pick = (key: "team" | "budget" | "timeline", v: string) => setA((s) => ({ ...s, [key]: s[key] === v ? "" : v }));
+
+  const canNext = step === 0 ? a.problems.length > 0 : true;
+  const last = step === STEPS.length - 1;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!last) { if (canNext) setStep(step + 1); return; }
+    setError("");
+    if (form.description.trim().length < 20) return setError("Tell me a little more about the problem (a sentence or two).");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) return setError("Please enter a valid email so I can reply.");
+    setState("sending");
+    try {
+      const r = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...a, ...form }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.ok) throw new Error(data.error || "Something went wrong.");
+      setPlan(data.plan ?? null);
+      setState("done");
+    } catch (err) {
+      setError(err instanceof Error && err.message !== "Failed to fetch" ? err.message : "Could not send. Please try again, or email me directly.");
+      setState("error");
+    }
+  }
+
+  const reset = () => { setStep(0); setState("idle"); setPlan(null); setError(""); };
+
+  if (state === "done") {
+    return (
+      <div className="pf-card pf-result" aria-live="polite">
+        <p className="pf-kicker">{plan ? "A first take" : "Got it"}</p>
+        <h3 className="pf-h" tabIndex={-1} ref={head}>{plan ? plan.headline : "Thanks. Your details are with me."}</h3>
+        {plan ? (
+          <>
+            <p className="pf-diag">{plan.diagnosis}</p>
+            <div className="pf-grid">
+              <section>
+                <h4>How I'd approach it</h4>
+                <ol className="pf-steps">
+                  {plan.steps.map((s, i) => <li key={i}><b>{s.title}</b><span>{s.detail}</span></li>)}
+                </ol>
+              </section>
+              <section>
+                <h4>Tool stack</h4>
+                <ul className="pf-stack">
+                  {plan.stack.map((t, i) => (
+                    <li key={i}><b>{t.tool}</b><span>{t.role}</span><em className={`pf-st pf-st-${t.status}`}>{t.status === "keep" ? "you have it" : t.status}</em></li>
+                  ))}
+                </ul>
+                <h4>Rough budget</h4>
+                <dl className="pf-budget">
+                  <div><dt>Build</dt><dd>{plan.budget.build}</dd></div>
+                  <div><dt>Tools / month</dt><dd>{plan.budget.tools_monthly}</dd></div>
+                  <div><dt>First version</dt><dd>{plan.timeline}</dd></div>
+                </dl>
+                <p className="pf-note">{plan.budget.note}</p>
+              </section>
+            </div>
+            <p className="pf-week"><b>Week one:</b> {plan.first_week}</p>
+            <p className="pf-fine">Written by AI from your answers. It's a starting point, not a quote. I'll reply to {form.email.trim()} personally.</p>
+          </>
+        ) : (
+          <p className="pf-diag">I'll read it and reply to {form.email.trim()} within a working day with how I'd approach it.</p>
+        )}
+        <div className="pf-actions">
+          <a className="btn" href={bookingUrl}>Book a call</a>
+          <button type="button" className="btn btn-ghost" onClick={reset}>Start over</button>
+        </div>
+      </div>
+    );
+  }
+
+  const name = STEPS[step];
+  return (
+    <form className="pf-card" onSubmit={submit} noValidate>
+      <div className="pf-top">
+        <span className="pf-count">{step + 1} / {STEPS.length}</span>
+        <div className="pf-bar" role="progressbar" aria-label="Progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
+          <i style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        </div>
+      </div>
+
+      {name === "problems" && (
+        <fieldset className="pf-step">
+          <legend><h3 className="pf-h" tabIndex={-1} ref={head}>What's getting in the way?</h3><span className="pf-sub">Pick any that fit.</span></legend>
+          <div className="pf-opts">
+            {[...problems.map((p) => p.title), "Something else"].map((t) => (
+              <button type="button" key={t} className="pf-opt" aria-pressed={a.problems.includes(t)} onClick={() => toggle("problems", t)}>{t}</button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {name === "stack" && (
+        <fieldset className="pf-step">
+          <legend><h3 className="pf-h" tabIndex={-1} ref={head}>What do you use today?</h3><span className="pf-sub">Skip if you're not sure.</span></legend>
+          <div className="pf-opts">
+            {STACK.map((t) => (
+              <button type="button" key={t} className="pf-opt" aria-pressed={a.stack.includes(t)} onClick={() => toggle("stack", t)}>{t}</button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {name === "team" && (
+        <fieldset className="pf-step">
+          <legend><h3 className="pf-h" tabIndex={-1} ref={head}>How big is the sales team?</h3></legend>
+          <div className="pf-opts">
+            {TEAMS.map((t) => <button type="button" key={t} className="pf-opt" aria-pressed={a.team === t} onClick={() => pick("team", t)}>{t}</button>)}
+          </div>
+          <p className="pf-label">When do you want it working?</p>
+          <div className="pf-opts">
+            {TIMELINES.map((t) => <button type="button" key={t} className="pf-opt" aria-pressed={a.timeline === t} onClick={() => pick("timeline", t)}>{t}</button>)}
+          </div>
+        </fieldset>
+      )}
+
+      {name === "budget" && (
+        <fieldset className="pf-step">
+          <legend><h3 className="pf-h" tabIndex={-1} ref={head}>Roughly what budget do you have?</h3><span className="pf-sub">For the build. The plan will fit inside it.</span></legend>
+          <div className="pf-opts">
+            {BUDGETS.map((t) => <button type="button" key={t} className="pf-opt" aria-pressed={a.budget === t} onClick={() => pick("budget", t)}>{t}</button>)}
+          </div>
+        </fieldset>
+      )}
+
+      {name === "details" && (
+        <div className="pf-step">
+          <h3 className="pf-h" tabIndex={-1} ref={head}>Describe it in your words</h3>
+          <label className="pf-field">
+            <span>What's happening, and what would good look like?</span>
+            <textarea rows={5} maxLength={2000} value={form.description} placeholder="We get 200 demo requests a month but half sit in HubSpot for days…" onChange={(e) => setForm({ ...form, description: e.target.value })} required />
+          </label>
+          <div className="pf-row">
+            <label className="pf-field"><span>Email</span><input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
+            <label className="pf-field"><span>Name <small>optional</small></span><input autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+            <label className="pf-field"><span>Company <small>optional</small></span><input autoComplete="organization" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
+          </div>
+          <label className="pf-hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label>
+        </div>
+      )}
+
+      {error && <p className="pf-err" role="alert">{error}</p>}
+
+      <div className="pf-actions">
+        {step > 0 && <button type="button" className="btn btn-ghost" onClick={() => { setError(""); setStep(step - 1); }} disabled={state === "sending"}>Back</button>}
+        <button type="submit" className="btn" disabled={!canNext || state === "sending"}>
+          {state === "sending" ? "Writing your plan…" : last ? "Get my plan" : "Next"}
+        </button>
+        {last && <span className="pf-fine">Your answers go to me. A short plan comes back here. <a href={`mailto:${email}`}>Rather email?</a></span>}
+      </div>
+    </form>
+  );
+}
+
+export default PlanForm;

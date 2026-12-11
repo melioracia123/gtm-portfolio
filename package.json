@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@astrojs/react": "^7.1.10",
     "@gsap/react": "^2.1.2",
     "astro": "^7.4.14",
