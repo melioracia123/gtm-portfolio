@@ -58,14 +58,36 @@ export function sparkline(points: number[]): string {
   return `<svg class="spark ${up ? 'up' : 'down'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area" d="${d} L${W} ${H} L0 ${H}Z"/><path class="spark-line" pathLength="1" d="${d}"/></svg>`;
 }
 
+type Kpi = NonNullable<System['kpis']>[number];
+// A KPI as KpiTile props: "1.8%" -> value 1.8, suffix "%". A [X] / [CONFIRM] value stays empty, so no
+// unconfirmed figure is ever shown; the tile says "Being confirmed" with the source instead.
+export function kpiProps(k: Kpi) {
+  const source = k.source.replace(/\[CONFIRM\]/g, '').trim().replace(/^[,·\s]+/, '') || undefined;
+  const base = { label: k.label, source, trend: k.trend, trendLabels: k.trendLabels, delta: k.delta, deltaLabel: k.deltaLabel, lowerIsBetter: k.lowerIsBetter };
+  const unit = k.value.replace(/[−-]?\[X\]/, '').trim();
+  if (isPending(k.value)) return { ...base, suffix: unit && !/^[−-]$/.test(unit) ? unit : undefined };
+  const m = k.value.match(/^([^\d−-]*)([−-]?[\d,]*\.?\d+)(.*)$/);
+  if (!m) return { ...base, value: undefined };
+  const num = m[2].replace('−', '-').replace(/,/g, '');
+  return { ...base, value: Number(num), prefix: m[1], suffix: m[3], decimals: num.split('.')[1]?.length ?? 0 };
+}
+// The same tile as static HTML, for locked cases (their HTML is encrypted, so no island can hydrate there).
+export function kpiTileHtml(k: Kpi) {
+  const p = kpiProps(k), empty = p.value === undefined;
+  const v = empty ? '—' : esc(k.value);
+  const cap = empty ? `<span class="tbc">Being confirmed</span>${p.source ? `<span>${esc(p.source)}</span>` : ''}` : esc(p.source ?? '');
+  const spark = k.trend && k.trend.length > 1 && !empty ? sparkline(k.trend) : empty ? '<div class="kt-spark"><svg class="kt-svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="kt-flat" d="M3 20 H97" vector-effect="non-scaling-stroke"/></svg></div>' : '';
+  return `<article class="glass kt${empty ? ' is-empty' : ''}"><p class="kt-label">${esc(k.label)}</p><div class="kt-head"><span class="kt-value">${v}</span></div><p class="kt-caption">${cap}</p>${spark}</article>`;
+}
+
 // The case body as an HTML string, so locked cases can be encrypted whole.
 export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'): string {
   const pub = `
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${mark(s.problem)}</p></section>` : ''}
   ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· pick a step</span></h2>${workflow(s)}</section>` : ''}`;
-  const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map((k) => `<div class="glass kpi-card${isPending(k.value) ? ' is-tbc' : ''}${k.trend && !isPending(k.value) ? ' has-trend' : ''}"><span class="label">${esc(k.label)}</span><div class="kpi-main"><b data-count>${mark(k.value)}</b>${k.trend && !isPending(k.value) ? sparkline(k.trend) : ''}</div><small>${mark(k.source)}</small></div>`).join('');
+  const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map(kpiTileHtml).join('');
   const priv = `
-  ${part !== 'all' && kpis ? `<section class="block"><h2>Numbers</h2><div class="kpi-strip">${kpis}</div></section>` : ''}
+  ${part !== 'all' && kpis ? `<section class="block"><h2>Numbers</h2><div class="kt-strip">${kpis}</div></section>` : ''}
   ${s.decisions ? `<section class="block"><h2>Decisions that mattered</h2><div class="grid2">${s.decisions.map((d) => `<div class="glass card"><span class="label">Decision</span><h3>${esc(d.title)}</h3><p>${esc(d.why)}</p></div>`).join('')}</div></section>` : ''}
   ${s.result ? `<section class="block"><h2>Result</h2><div class="glass card"><ul class="list">${s.result.map((r) => `<li>${mark(r)}</li>`).join('')}</ul></div></section>` : ''}
   ${s.broke ? `<section class="block"><h2>What broke, and what I changed</h2><div class="glass card broke"><p>${mark(s.broke)}</p></div></section>` : ''}
