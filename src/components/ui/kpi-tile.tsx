@@ -160,7 +160,7 @@ export function KpiTile({
           </p>
           {showSpark && (
             <div className="kt-spark">
-              <svg aria-hidden="true" className="kt-svg" onPointerDown={pick} onPointerMove={pick} preserveAspectRatio="none" viewBox={`0 0 ${W} ${H}`}>
+              <svg aria-hidden="true" className="kt-svg" width="100%" height="40" onPointerDown={pick} onPointerMove={pick} preserveAspectRatio="none" viewBox={`0 0 ${W} ${H}`}>
                 <defs>
                   <linearGradient id={`${id}-fill`} x1="0" x2="0" y1="0" y2="1">
                     <stop offset="0" stopColor="currentColor" stopOpacity={0.22} />

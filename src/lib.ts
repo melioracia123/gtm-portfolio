@@ -76,7 +76,7 @@ export function kpiTileHtml(k: Kpi) {
   const p = kpiProps(k), empty = p.value === undefined;
   const v = empty ? '—' : esc(k.value);
   const cap = empty ? `<span class="tbc">Being confirmed</span>${p.source ? `<span>${esc(p.source)}</span>` : ''}` : esc(p.source ?? '');
-  const spark = k.trend && k.trend.length > 1 && !empty ? sparkline(k.trend) : empty ? '<div class="kt-spark"><svg class="kt-svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="kt-flat" d="M3 20 H97" vector-effect="non-scaling-stroke"/></svg></div>' : '';
+  const spark = k.trend && k.trend.length > 1 && !empty ? sparkline(k.trend) : empty ? '<div class="kt-spark"><svg class="kt-svg" width="100%" height="40" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="kt-flat" d="M3 20 H97" vector-effect="non-scaling-stroke"/></svg></div>' : '';
   return `<article class="glass kt${empty ? ' is-empty' : ''}"><p class="kt-label">${esc(k.label)}</p><div class="kt-head"><span class="kt-value">${v}</span></div><p class="kt-caption">${cap}</p>${spark}</article>`;
 }
 
