@@ -18,7 +18,7 @@ const legend: Record<string, string> = { trigger: 'Trigger', step: 'Step', ai: '
 const BASE = import.meta.env.BASE_URL;
 // "Clay · Apollo" -> small logo chips; names without a logo stay as text.
 const toolChips = (tool: string) => tool.split(/\s*·\s*/).map((t) => {
-  const f = logoFor(t);
+  const f = logoFor(t) ?? logoFor(t.replace(/ AI$/, ''));
   return `<span class="wf-tool">${f ? `<img src="${BASE}logos/${f}" width="14" height="14" alt="" loading="lazy">` : ''}${esc(t)}</span>`;
 }).join('');
 
@@ -40,31 +40,52 @@ function pane(s: System, n: Node, i: number, total: number) {
       ${n.loopTo ? `<p class="wf2-loopnote">${loopText(n.loopTo)}</p>` : ''}
     </div>`;
 }
+// One icon per step kind (lucide-style strokes); a manual step gets an eye.
+const ICON: Record<string, string> = {
+  trigger: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+  gate: '<path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z"/>',
+  ai: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>',
+  step: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  output: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  manual: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+};
+const icon = (n: Node) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n.tool === 'Manual' ? 'manual' : n.type]}</svg>`;
+// Tool logos as small tiles inside a card; names without a logo become a text tile.
+const logoTiles = (tool: string) => tool.split(/\s*·\s*/).map((t) => {
+  const f = logoFor(t) ?? logoFor(t.replace(/ AI$/, ''));
+  return f ? `<span class="fc-logo" title="${esc(t)}"><img src="${BASE}logos/${f}" width="14" height="14" alt="${esc(t)}" loading="lazy"></span>` : `<span class="fc-logo fc-logo-t">${esc(t)}</span>`;
+}).join('');
+
+// The system as a flowchart on a dotted canvas: a kind pill above each card, logo tiles in the card,
+// measured connectors (the page script draws them), a kept/dropped fork after a gate and dashed loops back up.
+// A sticky panel beside it explains the picked step. Plain HTML, so locked cases can be encrypted whole.
 function workflow(s: System) {
   const list = s.nodes ?? [];
-  let lastPhase = '';
-  const rows = list.map((n, i) => {
-    const head = n.phase && n.phase !== lastPhase ? n.phase : '';
-    if (n.phase) lastPhase = n.phase;
-    return `
-    <li class="wf2-li${head ? ' wf2-first' : ''}" data-i="${i}"${n.loopTo ? ` data-loop="${n.loopTo.steps.join(',')}" data-loop-label="${esc(n.loopTo.label)}"` : ''}>
-      <span class="wf2-phase">${esc(head)}</span>
-      <span class="wf2-spine" aria-hidden="true"><i></i></span>
-      <div class="wf2-body">
-        <button type="button" class="wf2-row wf-${n.type}" data-i="${i}" aria-pressed="${i === 0}" aria-expanded="${i === 0}" aria-controls="wf-${s.slug}-${i}">
-          <span class="wf2-num">${pad2(i + 1)}</span>
-          <b class="wf2-label">${esc(n.label)}</b>
-          <span class="wf2-type">${legend[n.type]}</span>
+  let row = 0;
+  const items = list.map((n, i) => {
+    row++;
+    const node = `
+      <li class="fc-node" data-i="${i}" style="grid-row:${row}"${n.loopTo ? ` data-loop="${n.loopTo.steps.join(',')}" data-loop-label="${esc(n.loopTo.label)}"` : ''}>
+        <span class="fc-kind"><span class="fc-pill fc-k-${n.type}">${legend[n.type]}</span>${n.phase ? `<span class="fc-phase">${esc(n.phase)}</span>` : ''}</span>
+        <button type="button" class="fc-card fc-t-${n.type}" data-i="${i}" aria-pressed="${i === 0}" aria-expanded="${i === 0}" aria-controls="wf-${s.slug}-${i}">
+          <span class="fc-ic">${icon(n)}</span>
+          <span class="fc-txt"><b>${esc(n.label)}</b><span class="fc-logos">${logoTiles(n.tool)}</span></span>
+          <span class="fc-num">${pad2(i + 1)}</span>
         </button>
-        ${n.drops ? `<div class="wf2-drop"><span class="wf2-drop-h">Dropped</span><span>${n.drops.map(esc).join(' · ')}</span></div>` : ''}
-        ${n.loopTo ? `<p class="wf2-loopnote wf2-m">${loopText(n.loopTo)}</p>` : ''}
+        ${n.loopTo ? `<p class="fc-loopnote">${loopText(n.loopTo)}</p>` : ''}
         <div class="wf2-slot"></div>
-      </div>
-    </li>`;
+      </li>`;
+    // A gate's dropped rows sit beside the next step, joined by a "dropped" branch.
+    const drop = n.drops ? `
+      <li class="fc-drop" data-from="${i}" style="grid-row:${row + 1}" aria-label="Dropped at step ${i + 1}">
+        <span class="fc-kind"><span class="fc-pill fc-k-drop">Dropped</span></span>
+        <div class="fc-dropcard">${n.drops.map((d) => `<span>${esc(d)}</span>`).join('')}</div>
+      </li>` : '';
+    return node + drop;
   }).join('');
   const panes = list.map((n, i) => pane(s, n, i, list.length)).join('');
-  return `<div class="wf2 reveal" data-wf>
-    <div class="wf2-rail"><svg class="wf2-loops" aria-hidden="true" focusable="false"></svg><span class="wf2-runner" aria-hidden="true"></span><ol class="wf2-steps">${rows}</ol></div>
+  return `<div class="wf2 fc-wrap reveal" data-wf>
+    <div class="fc-canvas"><svg class="fc-wires" aria-hidden="true" focusable="false"></svg><div class="fc-labels" aria-hidden="true"></div><span class="fc-dot" aria-hidden="true"></span><ol class="fc-grid">${items}</ol></div>
     <aside class="wf2-panel glass" aria-live="polite">${panes}
       <div class="wf-nav"><button type="button" class="wf-go" data-d="-1" aria-label="Previous step">←</button><button type="button" class="wf-go" data-d="1" aria-label="Next step">→</button></div>
     </aside></div>`;

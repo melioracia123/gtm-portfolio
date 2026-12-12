@@ -3,6 +3,8 @@
 // drop the real logo in public/logos/ (same name without __placeholder) and update this map.
 export const logos: Record<string, string> = {
   "Clay": "clay.png",
+  "Apify": "apify.svg",
+  "Dripify": "dripify.svg",
   "Apollo": "apollo.svg",
   "Prospeo": "prospeo.png",
   "Sales Navigator": "sales-navigator.svg",

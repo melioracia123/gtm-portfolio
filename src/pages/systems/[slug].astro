@@ -75,47 +75,73 @@ const base = import.meta.env.BASE_URL;
     if (!document.querySelector('[data-wf], [data-sg], #lockbox')) return;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Workflow rail: dashed feedback loops drawn from where the rows sit; a dot runs the path once on first view;
-    // on phones the detail panel moves under the picked step and a second tap closes it.
+    // Flowchart: connectors measured from where the cards sit, a kept/dropped fork after a gate, dashed loops in the
+    // left gutter. A dot rides the path once on first view; on phones the panel opens under the picked card.
     const narrow = matchMedia('(max-width: 860px)');
-    function loops(wf) {
-      const rail = wf.querySelector('.wf2-rail'), svg = wf.querySelector('.wf2-loops');
-      const rows = [...wf.querySelectorAll('.wf2-row')];
-      if (narrow.matches || !rows.length) { svg.innerHTML = ''; return; }
-      const r = rail.getBoundingClientRect();
-      svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
-      const right = Math.max(...rows.map((b) => b.getBoundingClientRect().right)) - r.left;
-      const mid = (i) => { const b = rows[i].getBoundingClientRect(); return b.top + b.height / 2 - r.top; };
-      let out = '', lane = 0;
-      wf.querySelectorAll('.wf2-li[data-loop]').forEach((li) => {
-        const from = +li.dataset.i, to = li.dataset.loop.split(',').map((n) => +n - 1);
-        const x = right + 18 + lane * 18, y0 = mid(from), off = lane ? 5 : -5;
-        out += `<path class="wf2-loop" d="M${right} ${y0}H${x}V${mid(Math.min(...to)) + off}"/>`;
-        to.forEach((t) => { const y = mid(t) + off; out += `<path class="wf2-loop" d="M${x} ${y}H${right + 6}"/><path class="wf2-head" d="M${right + 12} ${y - 4}L${right + 5} ${y}L${right + 12} ${y + 4}"/>`; });
-        // Label beside the loop's start, broken before the arrow so it fits the gutter: "clients + DNC" / "→ suppression".
-        const parts = li.dataset.loopLabel.replace(/&/g, '&amp;').replace(/</g, '&lt;').split(li.dataset.loopLabel.length > 16 ? /\s(?=→)/ : /\n/);
-        out += `<text class="wf2-loop-t" x="${x + 10}" y="${y0 + 4 - (parts.length - 1) * 7}">${parts.map((t, k) => `<tspan x="${x + 10}" dy="${k ? 14 : 0}">${t}</tspan>`).join('')}</text>`;
-        lane++;
+    const escTxt = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function draw(wf) {
+      const cv = wf.querySelector('.fc-canvas'), svg = wf.querySelector('.fc-wires'), labels = wf.querySelector('.fc-labels');
+      const cards = [...wf.querySelectorAll('.fc-card')];
+      if (narrow.matches || !cards.length) { svg.innerHTML = ''; labels.innerHTML = ''; return; }
+      const c = cv.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${c.width} ${c.height}`);
+      const box = (el) => { const b = el.getBoundingClientRect(); return { l: b.left - c.left, r: b.right - c.left, t: b.top - c.top, b: b.bottom - c.top, cx: b.left - c.left + b.width / 2, cy: b.top - c.top + b.height / 2 }; };
+      const on = +(wf.querySelector('.fc-card[aria-pressed="true"]')?.dataset.i ?? 0);
+      const curve = (x1, y1, x2, y2) => { const k = Math.min(Math.max(Math.abs(y2 - y1) * 0.55, 18), 70); return `M${x1} ${y1}C${x1} ${y1 + k} ${x2} ${y2 - k} ${x2} ${y2}`; };
+      let out = '', tags = '';
+      const edges = [];
+      for (let i = 1; i < cards.length; i++) {
+        const a = box(cards[i - 1]), b = box(cards[i]);
+        const d = curve(a.cx, a.b, b.cx, b.t);
+        const hot = i === on || i - 1 === on;
+        edges[i] = d;
+        out += `<path class="fc-wire${hot ? ' hot' : ''}" d="${d}"/>`;
+        if (wf.querySelector(`.fc-drop[data-from="${i - 1}"]`)) tags += `<span class="fc-tag${hot ? ' hot' : ''}" style="left:${a.cx}px;top:${(a.b + b.t) / 2}px">kept</span>`;
+      }
+      wf.querySelectorAll('.fc-drop').forEach((dr) => {
+        const a = box(cards[+dr.dataset.from]), b = box(dr.querySelector('.fc-pill'));
+        const d = curve(a.cx, a.b, b.l + 14, b.t), hot = +dr.dataset.from === on;
+        out += `<path class="fc-wire fc-dropwire${hot ? ' hot' : ''}" d="${d}"/>`;
+        tags += `<span class="fc-tag fc-tag-drop" style="left:${(a.cx + b.l + 14) / 2}px;top:${(a.b + b.t) / 2}px">dropped</span>`;
       });
-      svg.innerHTML = out;
+      // Ports on each card's bottom edge.
+      cards.slice(0, -1).forEach((el, i) => { const a = box(el); out += `<circle class="fc-port${i === on || i + 1 === on ? ' hot' : ''}" cx="${a.cx}" cy="${a.b}" r="3.5"/>`; });
+      // Loops: the longest span takes the inner lane, so lanes cross as little as possible.
+      const loops = [...wf.querySelectorAll('.fc-node[data-loop]')].map((li) => ({ from: +li.dataset.i, to: li.dataset.loop.split(',').map((n) => +n - 1), label: li.dataset.loopLabel }))
+        .sort((p, q) => (q.from - Math.min(...q.to)) - (p.from - Math.min(...p.to)));
+      const left = Math.min(...cards.map((el) => box(el).l));
+      loops.forEach((lp, lane) => {
+        const x = left - 26 - lane * 26, a = box(cards[lp.from]), hot = lp.from === on || lp.to.includes(on), off = lane ? 6 : -6;
+        const top = Math.min(...lp.to.map((t) => box(cards[t]).cy + off));
+        out += `<path class="fc-loop${hot ? ' hot' : ''}" d="M${left} ${a.cy}H${x + 8}Q${x} ${a.cy} ${x} ${a.cy - 8}V${top + 8}Q${x} ${top} ${x + 8} ${top}H${left - 4}"/>`;
+        lp.to.forEach((t) => {
+          const y = box(cards[t]).cy + off;
+          if (y !== top) out += `<path class="fc-loop${hot ? ' hot' : ''}" d="M${x} ${y}H${left - 4}"/>`;
+          out += `<path class="fc-head${hot ? ' hot' : ''}" d="M${left - 10} ${y - 4}L${left - 3} ${y}L${left - 10} ${y + 4}"/>`;
+        });
+        const parts = escTxt(lp.label).split(/\s(?=→)/);
+        tags += `<span class="fc-looptag${hot ? ' hot' : ''}" style="right:${c.width - x + 10}px;top:${a.cy}px">${parts.join('<br>')}</span>`;
+      });
+      svg.innerHTML = out; labels.innerHTML = tags;
+      wf._edges = edges;
     }
     function wire(root) {
       root.querySelectorAll('[data-wf]').forEach((wf) => {
-        const rows = [...wf.querySelectorAll('.wf2-row')], panel = wf.querySelector('.wf2-panel'), runner = wf.querySelector('.wf2-runner');
+        const rows = [...wf.querySelectorAll('.fc-card')], panel = wf.querySelector('.wf2-panel'), dot = wf.querySelector('.fc-dot');
         let cur = 0, open = true, run = 0;
         const place = () => {
-          const slot = narrow.matches && open ? rows[cur].closest('.wf2-li').querySelector('.wf2-slot') : null;
+          const slot = narrow.matches && open ? rows[cur].closest('.fc-node').querySelector('.wf2-slot') : null;
           if (slot) { if (panel.parentElement !== slot) slot.append(panel); panel.hidden = false; }
           else if (narrow.matches) panel.hidden = true;
           else { if (panel.parentElement !== wf) wf.append(panel); panel.hidden = false; }
         };
         const pick = (i, opts = {}) => {
           i = (i + rows.length) % rows.length;
-          if (!opts.auto) { run++; runner.classList.remove('go'); }
+          if (!opts.auto) { run++; dot.classList.remove('go'); }
           open = narrow.matches && i === cur && opts.toggle ? !open : true; cur = i;
           rows.forEach((n, k) => { n.setAttribute('aria-pressed', String(k === i)); n.setAttribute('aria-expanded', String(k === i && open)); });
           wf.querySelectorAll('.wf2-pane').forEach((p) => (p.hidden = +p.dataset.i !== i));
-          place();
+          place(); draw(wf);
           if (opts.focus) rows[i].focus({ preventScroll: true });
         };
         rows.forEach((n) => {
@@ -126,19 +152,24 @@ const base = import.meta.env.BASE_URL;
           });
         });
         wf.querySelectorAll('.wf-go').forEach((b) => b.addEventListener('click', () => pick(cur + +b.dataset.d)));
-        // One pass of the dot down the spine, the panel following each step, then back to step 1. Never loops.
+        // One pass: the dot rides each connector into the next card, the panel follows, then it rests on step 1.
         const tour = () => {
-          if (calm || narrow.matches) return;
-          const id = ++run, rail = wf.querySelector('.wf2-rail').getBoundingClientRect();
-          const ys = rows.map((b) => { const q = b.getBoundingClientRect(); return q.top + q.height / 2 - rail.top; });
-          runner.style.top = ys[0] + 'px'; runner.classList.add('go');
-          ys.forEach((y, k) => setTimeout(() => { if (run !== id) return; runner.style.top = y + 'px'; pick(k, { auto: true }); }, 250 + k * 520));
-          setTimeout(() => { if (run !== id) return; runner.classList.remove('go'); pick(0, { auto: true }); }, 250 + rows.length * 520 + 300);
+          if (calm || narrow.matches || !CSS.supports('offset-path', 'path("M0 0")')) return;
+          const id = ++run, STEP = 620;
+          rows.forEach((_, k) => setTimeout(() => {
+            if (run !== id) return;
+            pick(k, { auto: true });
+            const d = wf._edges?.[k + 1];
+            if (!d) return;
+            dot.style.offsetPath = `path("${d}")`;
+            dot.classList.remove('go'); void dot.offsetWidth; dot.classList.add('go');
+          }, 200 + k * STEP));
+          setTimeout(() => { if (run !== id) return; dot.classList.remove('go'); pick(0, { auto: true }); }, 200 + rows.length * STEP);
         };
-        new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); tour(); } }, { threshold: 0.35 }).observe(wf);
-        new ResizeObserver(() => loops(wf)).observe(wf.querySelector('.wf2-rail'));
-        narrow.addEventListener('change', () => { place(); loops(wf); });
-        place(); loops(wf);
+        new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); tour(); } }, { threshold: 0.3 }).observe(wf);
+        new ResizeObserver(() => draw(wf)).observe(wf.querySelector('.fc-canvas'));
+        narrow.addEventListener('change', () => { place(); draw(wf); });
+        place(); draw(wf);
       });
       // Signal chips: one picked, its two lines shown.
       root.querySelectorAll('[data-sg]').forEach((sg) => {
