@@ -18,5 +18,4 @@ export const upwork = [
   { title: 'Clay, Airtable and Make expert to enrich data', score: '5.0', when: '2025' },
   { title: 'Clay + Expandi / Smartlead Automation Expert (B2B Outbound Engine Builder)', score: '5.0', when: '2025' },
   { title: 'GTM Engineer for a creative campaign', score: '5.0', when: '2025' },
-  { title: '100 recruitment leads', score: '5.0', when: '2022' },
 ];

@@ -6,6 +6,11 @@ import { site, quotes } from '../data/site';
 import { experience, education, upwork, upworkStats as us } from '../data/cv';
 import { flagships, cards } from '../data';
 const base = import.meta.env.BASE_URL;
+import fs from 'node:fs';
+// Drop the school logo into public/logos/education/school.(svg|png|webp) and it shows on the Education card.
+const schoolLogo = ['svg', 'png', 'webp'].map((e) => `logos/education/school.${e}`).find((f) => fs.existsSync(`public/${f}`));
+const projects = [...flagships, ...cards];
+const SHOW = 4;
 ---
 <Base title="CV · Giorgi Melikishvili" active="CV">
   <section class="wrap hero"><h1 style="font-size:clamp(44px,7vw,88px)">The <span>record.</span></h1></section>
@@ -19,7 +24,7 @@ const base = import.meta.env.BASE_URL;
         <div class="row" style="margin-top:10px"><a class="chip" href={site.linkedin}>LinkedIn</a><a class="chip" href={`mailto:${site.email}`}>Email</a></div>
       </div>
       <div class="glass card up-card">
-        <div class="up-head"><img src={`${base}logos/upwork.svg`} alt="Upwork" width="44" height="18" /></div>
+        <div class="up-head"><img src={`${base}logos/upwork.svg`} alt="Upwork" width="72" height="30" /></div>
         <dl class="up-stats">
           <div><dt>{us.earned}</dt><dd>earned</dd></div>
           <div><dt>{us.jobs}</dt><dd>jobs done<br /><span>{us.fixed} fixed · {us.hourly} hourly</span></dd></div>
@@ -28,10 +33,10 @@ const base = import.meta.env.BASE_URL;
         </dl>
         <small class="muted">From the Upwork profile, {us.asOf}</small>
       </div>
-      <div class="glass card"><span class="mono">Education</span><p><b>{education.school}</b><br />{education.what} · {education.when}</p></div>
+      <div class="glass card edu-card"><span class="mono">Education</span>{schoolLogo && <img class="edu-logo" src={base + schoolLogo} alt="" />}<p><b>{education.school}</b><br />{education.what}<br /><span class="muted small">{education.when}</span></p></div>
     </aside>
     <div class="cv-main">
-      <div class="glass card"><span class="mono">Summary</span><p class="lead">I build the systems behind outbound and RevOps: signals, data, sending infrastructure, CRM and the AI agents that keep them honest.</p></div>
+      <div class="glass card"><span class="mono">Summary</span><p class="lead">I build the systems behind outbound and RevOps: signals, data, sending infrastructure, CRM and the AI agents that keep them honest. Five years in B2B growth, from performance marketing and ABM to GTM engineering, for SaaS, IT services, recruitment and agencies. I work hands-on in Clay, HubSpot, Airtable, Make, n8n and Claude Code, and I hand over systems a team can run without me.</p></div>
       <div class="glass card"><h2 class="label">Experience</h2>
         {experience.map((e) => (
           <div class="job">
@@ -40,13 +45,19 @@ const base = import.meta.env.BASE_URL;
           </div>))}
       </div>
       <div class="glass card"><span class="mono">Projects</span>
-        <div class="proj-list">{[...flagships, ...cards].map((s) => (
-          <div class="proj"><div>{s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}</a> : s.title}{s.locked && <Fragment set:html={' '+`<svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`} />}<div class="muted small">{s.client} · {s.period}</div></div><div class="tags">{s.tools.slice(0, 3).map((t) => <Tool t={t} size={12} />)}</div></div>))}</div>
+        <div class="proj-list" id="proj-list" data-collapsed>{projects.map((s, i) => (
+          <div class:list={['proj', { 'proj-more': i >= SHOW }]}><div>{s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}</a> : s.title}{s.locked && <Fragment set:html={' '+`<svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`} />}<div class="muted small">{s.client} · {s.period}</div></div><div class="tags">{s.tools.slice(0, 3).map((t) => <Tool t={t} size={12} />)}</div></div>))}</div>
+        {projects.length > SHOW && <button type="button" class="proj-toggle" aria-controls="proj-list" aria-expanded="false" data-more={`Show all ${projects.length} projects`}>Show all {projects.length} projects</button>}
       </div>
       <div class="glass card"><span class="mono">Upwork jobs</span>
         <div class="proj-list">{upwork.map((u) => <div class="proj"><div>{u.title}<div class="muted small">{u.when}</div></div><b>★ {u.score}</b></div>)}</div>
       </div>
+      <h2 class="cv-reviews-h">What clients said on Upwork</h2>
       <div class="grid2">{quotes.map((q) => <blockquote class="glass card quote">“{q.text}”<footer>{q.project}</footer></blockquote>)}</div>
     </div>
   </section>
+  <script>
+    const b = document.querySelector('.proj-toggle'); const l = document.getElementById('proj-list');
+    b?.addEventListener('click', () => { const open = l.toggleAttribute('data-collapsed') === false; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Show fewer' : b.dataset.more; if (!open) l.scrollIntoView({ block: 'nearest' }); });
+  </script>
 </Base>

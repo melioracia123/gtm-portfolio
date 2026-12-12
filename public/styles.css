@@ -885,3 +885,12 @@ body{font-family:var(--body)}
 @keyframes ld-worm{0%{clip-path:inset(0 100% 0 0 round 999px);animation-timing-function:cubic-bezier(.23,1,.32,1)}45%{clip-path:inset(0 30% 0 0 round 999px);animation-timing-function:cubic-bezier(.77,0,.175,1)}100%{clip-path:inset(0 0 0 100% round 999px)}}
 @keyframes ld-pulse{0%,100%{opacity:1}50%{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.ld-hop-y{animation:none}.ld-hop-x,.ld-worm{animation:ld-pulse 1.6s ease-in-out infinite}.ld-worm{clip-path:none}.pf-wait-line{animation:none}}
+
+/* CV: bigger Upwork mark, collapsible projects, education + reviews separation */
+.up-head img{height:28px}
+.proj-list[data-collapsed] .proj-more{display:none}
+.proj-toggle{margin-top:12px;width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:500 14px/1 var(--body);cursor:pointer;transition:background-color .2s}
+.proj-toggle:hover{background:rgba(255,255,255,.07)}
+.edu-card{background:linear-gradient(180deg,rgba(168,85,247,.08),rgba(255,255,255,.02))}
+.edu-card .edu-logo{display:block;height:44px;width:auto;margin:12px 0 4px}
+.cv-reviews-h{margin:22px 0 2px;font:500 clamp(20px,2.2vw,26px)/1.1 var(--head);letter-spacing:-.03em}
