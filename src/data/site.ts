@@ -28,8 +28,8 @@ export const site = {
   rules: ['Signals before volume.', 'Every number gets a source and a date.', 'Automate the boring step, never the judgment.', 'Leave docs and a Loom behind.'],
   // Proof strip: only numbers you can defend on a call. All [CONFIRM].
   proof: [
-    { value: '4+', label: 'years building B2B GTM systems', note: 'since 2022' },
-    { value: '10+', label: 'companies across recruitment, software, agencies and SaaS', note: 'per CV' },
+    { value: '6+', label: 'years building B2B GTM systems', note: '' },
+    { value: '15+', label: 'B2B companies across SaaS, IT services, recruitment and agencies', note: '' },
     { value: '[X]%', label: 'bounce rate held across high-volume sending', note: '[CONFIRM] source + date' },
     { value: '[X] hrs', label: 'manual work removed per week', note: '[CONFIRM] source + date' },
   ],
