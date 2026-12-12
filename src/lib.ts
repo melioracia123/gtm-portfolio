@@ -115,7 +115,7 @@ type Kpi = NonNullable<System['kpis']>[number];
 // unconfirmed figure is ever shown; the tile says "Being confirmed" with the source instead.
 export function kpiProps(k: Kpi) {
   const source = k.source.replace(/\[CONFIRM\]/g, '').trim().replace(/^[,·\s]+/, '') || undefined;
-  const base = { label: k.label, source, trend: k.trend, trendLabels: k.trendLabels, delta: k.delta, deltaLabel: k.deltaLabel, lowerIsBetter: k.lowerIsBetter };
+  const base = { label: k.label, source, trend: k.trend, trendLabels: k.trendLabels, delta: k.delta, deltaLabel: k.deltaLabel, lowerIsBetter: k.lowerIsBetter, viz: k.viz };
   const unit = k.value.replace(/[−-]?\[X\]/, '').trim();
   if (isPending(k.value)) return { ...base, suffix: unit && !/^[−-]$/.test(unit) ? unit : undefined };
   const m = k.value.match(/^([^\d−-]*)([−-]?[\d,]*\.?\d+)(.*)$/);

@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { flagships } from '../../data';
 import { caseBody, encrypt, problemTitle, kpiProps } from '../../lib';
 import { KpiTile } from '../../components/ui/kpi-tile';
+import { ChartCard } from '../../components/ui/chart-card';
 import { site } from '../../data/site';
 import Tool from '../../components/Tool.astro';
 import Slot from '../../components/Slot.astro';
@@ -34,12 +35,27 @@ const base = import.meta.env.BASE_URL;
         </div>
       </div>
       {mode === 'open' && (s.kpis || s.metric) && <div class="kt-strip">{(s.kpis ?? [s.metric!]).map((k) => <KpiTile client:visible {...kpiProps(k)} />)}</div>}
-      {mode === 'open' && s.benchmark && (
-        <aside class="bench" aria-label="Market benchmark, not my results">
-          <span class="bench-h">Market benchmark · not my results</span>
-          <p>{s.benchmark.lead} {s.benchmark.items.map((b, i) => <>{i > 0 && (i === s.benchmark!.items.length - 1 ? ' and ' : ', ')}<b>{b.value}</b> (<a href={b.url} target="_blank" rel="noopener">{b.source}</a>, {b.note})</>)}. {s.benchmark.close}</p>
-        </aside>
+      {mode === 'open' && s.conversion?.some((c) => c.ranges.some((r) => r.points.length > 1)) && (
+        <div class="cc-strip">{s.conversion.filter((c) => c.ranges.some((r) => r.points.length > 1)).map((c) => <ChartCard client:visible {...c} ranges={c.ranges.filter((r) => r.points.length > 1)} />)}</div>
       )}
+      {mode === 'open' && s.benchmark && (() => {
+        const b = s.benchmark!, top = Math.max(...b.items.map((x) => parseFloat(x.value)));
+        return (
+          <aside class="bench reveal" aria-label="Market benchmark">
+            <span class="bench-h">Market benchmark · {b.lead.replace(/^Typical\s+/i, '').replace(/:$/, '')}</span>
+            <ul class="bench-bars">
+              {b.items.map((x) => (
+                <li>
+                  <span class="bench-src"><a href={x.url} target="_blank" rel="noopener">{x.source}</a><small>{x.note}</small></span>
+                  <span class="bench-track"><i style={`--w:${(parseFloat(x.value) / top) * 100}%`}></i></span>
+                  <b>{x.value}</b>
+                </li>
+              ))}
+            </ul>
+            <p>{b.close}</p>
+          </aside>
+        );
+      })()}
     </div>
     {publicBody && <div set:html={publicBody} />}
     {locked ? (

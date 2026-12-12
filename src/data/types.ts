@@ -13,13 +13,16 @@ export interface System {
   status: 'Live' | 'Prototype' | 'Strategy' | 'Completed';
   period?: string;       // optional: leave out to show no date anywhere
   metric?: { value: string; label: string; source: string };
-  kpis?: { value: string; label: string; source: string; trend?: number[]; trendLabels?: string[]; delta?: number; deltaLabel?: string; lowerIsBetter?: boolean }[]; // trend: real readings, oldest first (e.g. weekly), drawn as a small line. Leave it out when there is no series. // shown as big panels on the case page
+  kpis?: { value: string; label: string; source: string; trend?: number[]; trendLabels?: string[]; delta?: number; deltaLabel?: string; lowerIsBetter?: boolean; viz?: import('../components/ui/kpi-tile').Viz }[]; // trend: real readings, oldest first (e.g. weekly), drawn as a small line. Leave it out when there is no series. // shown as big panels on the case page
   shots?: string[];        // screenshot captions; files go in public/shots/<slug>-1.png etc.
   // true = whole case encrypted; 'detail' = problem + diagram public, the rest (KPIs, decisions, results, screens) encrypted
   locked?: boolean | 'detail';
   problem?: string;
   // Workflow steps. phase/what/rule/example/why/drops/loopTo are optional; without them the panel shows `detail`.
   nodes?: { type: NodeType; label: string; tool: string; detail?: string; phase?: string; what?: string; rule?: string; example?: string; why?: string; drops?: string[]; loopTo?: { steps: number[]; label: string } }[];
+  // Conversion charts (reply rate, positive replies, meetings): real readings only, oldest first. An entry without
+  // points is not drawn, so the metric can wait in the data until its numbers are in.
+  conversion?: { label: string; sub?: string; source?: string; suffix?: string; prefix?: string; decimals?: number; status?: string; ranges: { name: string; points: number[]; labels: string[] }[] }[];
   benchmark?: { lead: string; items: { value: string; source: string; url: string; note: string }[]; close: string }; // market figures, never the case's own results
   signals?: { intro: string; items: { name: string; tells: string; tools: string }[] };
   quote?: { text: string; who: string };

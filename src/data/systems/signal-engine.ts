@@ -11,13 +11,20 @@ export default {
   status: 'Completed',
   // True facts about the system, not results. Real results (reply rates, meetings) go here later, with source and date.
   kpis: [
-    { value: '5', label: 'companies on the same engine', source: '3 recruitment agencies, 2 software firms' },
-    { value: '10', label: 'signal types used', source: 'signal library below' },
-    { value: '~90', label: 'days before a signal is stale', source: 'freshness rule' },
-    { value: '1', label: 'reply stops every channel', source: 'sequence rule' },
+    { value: '5', label: 'companies on the same engine', source: '3 recruitment agencies, 2 software firms', viz: { kind: 'split', parts: [{ label: 'recruitment', value: 3 }, { label: 'software', value: 2 }] } },
+    { value: '10', label: 'signal types used', source: 'signal library below', viz: { kind: 'pips', labels: ['Hiring', 'Funding', 'Leadership change', 'Competitor', 'Company news', 'Google reviews', 'Intent data', 'Website visitors', 'LinkedIn engagement', 'Event attendance'] } },
+    { value: '~90', label: 'days before a signal is stale', source: 'freshness rule', viz: { kind: 'scale', max: 120, mark: 90, start: 'day 0', end: 'stale' } },
+    { value: '1', label: 'reply stops every channel', source: 'sequence rule', viz: { kind: 'lanes', lanes: ['Email', 'LinkedIn', 'Video'], stop: 'reply' } },
   ],
   metric: { value: '10', label: 'signal types', source: 'signal library' },
   // Market figures, not Giorgi's results: shown in a quieter box under the KPI row.
+  // Conversion charts: fill points with real weekly or monthly readings and they appear above the benchmark.
+  // Empty points are not drawn.
+  conversion: [
+    { label: 'Reply rate', sub: 'all replies', source: 'Instantly · Smartlead', suffix: '%', decimals: 1, ranges: [{ name: '12W', points: [], labels: [] }] },
+    { label: 'Positive reply rate', sub: 'interested replies', source: 'Instantly · Smartlead', suffix: '%', decimals: 1, ranges: [{ name: '12W', points: [], labels: [] }] },
+    { label: 'Meetings booked', sub: 'per month', source: 'CRM', decimals: 0, ranges: [{ name: '6M', points: [], labels: [] }] },
+  ],
   benchmark: {
     lead: 'Typical cold email reply rates:',
     items: [

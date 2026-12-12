@@ -7,6 +7,7 @@ import CaseMorphCard from '../components/ui/case-morph-card';
 import GlassFolder from '../components/ui/glass-folder-cards';
 import { sparkline, kpiProps } from '../lib';
 import { KpiTile } from '../components/ui/kpi-tile';
+import { ChartCard } from '../components/ui/chart-card';
 const base = import.meta.env.BASE_URL;
 // The card title is one line, so each case gets a short name here; the full title is on the case page.
 const short: Record<string, string> = { 'signal-engine': 'Signals', 'outreach-ops-ai-oversight': 'Outreach ops', 'hubspot-revenue-engine': 'HubSpot engine' };
@@ -59,6 +60,16 @@ const caseFiles = flagships.map((s, i) => ({
         { value: '320', label: 'No series yet', source: 'Plain tile, no line' },
         { value: '[X]%', label: 'Not confirmed yet', source: '[CONFIRM] Instantly, month' },
       ].map((k) => <KpiTile client:visible {...kpiProps(k)} />)}
+    </div>
+
+    <h2>4 · Chart card</h2>
+    <p class="muted">Sample numbers, made up for this preview only. On a case page a chart card appears only when a conversion metric has real readings.</p>
+    <div class="cc-strip">
+      <ChartCard client:visible label="Reply rate" sub="sample campaign" source="Sample data" suffix="%" decimals={1} status="Campaign running"
+        ranges={[{ name: '4W', points: [4.1, 4.6, 5.2, 5.8], labels: ['Week 9', 'Week 10', 'Week 11', 'Week 12'] },
+                 { name: '12W', points: [2.1, 2.4, 2.3, 2.9, 3.1, 3.0, 3.6, 3.9, 4.1, 4.6, 5.2, 5.8], labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8', 'Week 9', 'Week 10', 'Week 11', 'Week 12'] }]} />
+      <ChartCard client:visible label="Meetings booked" sub="sample campaign" source="Sample data" decimals={0} status="Campaign running"
+        ranges={[{ name: '6M', points: [3, 5, 4, 8, 11, 14], labels: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'] }]} />
     </div>
   </section>
   <style>

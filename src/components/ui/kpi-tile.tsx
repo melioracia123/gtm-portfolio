@@ -4,6 +4,7 @@
 // can't cross into an island, so prefix / suffix / decimals build the formatter instead.
 import { ArrowUpRight } from 'lucide-react';
 import { animate, motion, useInView, useMotionValue, useTransform } from 'motion/react';
+import type React from 'react';
 import { type ChangeEvent, type PointerEvent, type SyntheticEvent, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 
 const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -38,10 +39,59 @@ export type KpiTileProps = {
   source?: string;
   /** Shown while the value is missing. */
   pendingNote?: string;
+  /** A small picture of a fact that has no time series (a split, a count, a rule). Drawn in place of the line. */
+  viz?: Viz;
   live?: boolean;
   loading?: boolean;
   className?: string;
 };
+
+/** Pictures of facts, not of results: they only redraw what the value and caption already say. */
+export type Viz =
+  | { kind: 'split'; parts: { label: string; value: number }[] }
+  | { kind: 'pips'; labels: string[] }
+  | { kind: 'scale'; max: number; mark: number; start: string; end: string }
+  | { kind: 'lanes'; lanes: string[]; stop: string };
+
+const cssVar = (o: Record<string, string | number>) => o as React.CSSProperties;
+
+function VizView({ viz }: { viz: Viz }) {
+  if (viz.kind === 'split') {
+    return (
+      <div className="kv kv-split" role="img" aria-label={viz.parts.map((p) => `${p.value} ${p.label}`).join(', ')}>
+        {viz.parts.map((p, i) => (
+          <span className="kv-seg" key={p.label} style={cssVar({ flexGrow: p.value, '--i': i })}>
+            <i /><span><b>{p.value}</b> {p.label}</span>
+          </span>
+        ))}
+      </div>
+    );
+  }
+  if (viz.kind === 'pips') {
+    return (
+      <div className="kv kv-pips" role="img" aria-label={viz.labels.join(', ')}>
+        {viz.labels.map((l, i) => <i key={l} title={l} style={cssVar({ '--i': i })} />)}
+      </div>
+    );
+  }
+  if (viz.kind === 'scale') {
+    const at = `${(viz.mark / viz.max) * 100}%`;
+    return (
+      <div className="kv kv-scale" role="img" aria-label={`${viz.start} to ${viz.end} at day ${viz.mark}`} style={cssVar({ '--at': at })}>
+        <div className="kv-track"><i className="kv-fresh" /><i className="kv-mark" /></div>
+        <div className="kv-ends"><span>{viz.start}</span><span className="kv-endlabel">{viz.end}</span></div>
+      </div>
+    );
+  }
+  return (
+    <div className="kv kv-lanes" role="img" aria-label={`${viz.lanes.join(', ')}: all stop at ${viz.stop}`}>
+      {viz.lanes.map((l, i) => (
+        <div className="kv-lane" key={l} style={cssVar({ '--i': i })}><span>{l}</span><i /></div>
+      ))}
+      <span className="kv-stop"><span>{viz.stop}</span></span>
+    </div>
+  );
+}
 
 export function deltaTone(delta: number, lowerIsBetter = false) {
   const direction = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
@@ -74,7 +124,7 @@ const spot = (p: Point) => ({ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 1
 
 export function KpiTile({
   label, value, prefix = '', suffix = '', decimals, format, delta, deltaLabel, lowerIsBetter = false,
-  trend = [], trendLabels, source, pendingNote = 'Being confirmed', live = false, loading = false, className,
+  trend = [], trendLabels, source, pendingNote = 'Being confirmed', viz, live = false, loading = false, className,
 }: KpiTileProps) {
   const reduced = useSyncExternalStore(watchMotion, reducesMotion, () => false);
   const id = useId();
@@ -132,11 +182,11 @@ export function KpiTile({
   const line = points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' ');
   const area = end ? `${line} L${end.x} ${H} L${PAD} ${H} Z` : '';
   const read = point ?? end;
-  const showSpark = points.length > 1 || isEmpty;
+  const showSpark = !viz && (points.length > 1 || isEmpty);
   const draw = seen || reduced;
 
   return (
-    <article ref={root} aria-busy={loading || undefined} aria-labelledby={`${id}-label`} className={cn('glass kt', isEmpty && 'is-empty', className)} data-tone={hasDelta ? tone : undefined} onPointerLeave={letGo}>
+    <article ref={root} aria-busy={loading || undefined} aria-labelledby={`${id}-label`} className={cn('glass kt', isEmpty && 'is-empty', className)} data-seen={seen || reduced || undefined} data-tone={hasDelta ? tone : undefined} onPointerLeave={letGo}>
       <p className="kt-label" id={`${id}-label`}>{label}</p>
       {loading ? (
         ['kt-sk-v', 'kt-sk-c', 'kt-sk-s'].map((c) => <span className={cn('kt-sk', c)} key={c} />)
@@ -158,6 +208,7 @@ export function KpiTile({
               ? <><span className="tbc">{pendingNote}</span>{source && <span>{source}</span>}</>
               : [deltaLabel, source].filter(Boolean).join(' · ')}
           </p>
+          {viz && !isEmpty && <VizView viz={viz} />}
           {showSpark && (
             <div className="kt-spark">
               <svg aria-hidden="true" className="kt-svg" width="100%" height="40" onPointerDown={pick} onPointerMove={pick} preserveAspectRatio="none" viewBox={`0 0 ${W} ${H}`}>
