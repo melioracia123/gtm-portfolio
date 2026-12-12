@@ -759,9 +759,10 @@ body{font-family:var(--body)}
 .pk-cos-grid img{max-height:34px;max-width:136px;width:auto;object-fit:contain;filter:brightness(0) invert(.95);opacity:.62;transition:filter .35s,opacity .35s}
 .pk-cos-grid li:hover img{filter:none;opacity:1}
 .pk-co-word.is-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.pk-co-next{grid-column:span 4}
-@media (max-width:1000px){.pk-co-next{grid-column:span 2}}
-@media (max-width:720px){.pk-co-next{grid-column:auto}}
+/* "Your team next" is one cell; empty filler cells close the last row (3 at 6 columns, 1 at 4, none at 3). */
+.pk-cos-grid .pk-co-fill:hover{background:#14151A}
+@media (max-width:1000px){.pk-cos-grid .pk-co-fill-2,.pk-cos-grid .pk-co-fill-3{display:none}}
+@media (max-width:720px){.pk-cos-grid .pk-co-fill{display:none}}
 .pk-cos-grid small{position:absolute;top:12px;right:14px;font-size:11px;color:var(--mute)}
 .pk-co-next a{font-size:14px;color:var(--acc);text-decoration:none}
 .pk-co-next a span{display:inline-block;transition:transform .3s}

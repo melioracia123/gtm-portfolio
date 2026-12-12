@@ -117,6 +117,7 @@ const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
         </li>
       ))}
       <li class="pk-co-next"><a href="#plan">Your team next <span aria-hidden="true">→</span></a></li>
+      {[1, 2, 3].map((n) => <li class={`pk-co-fill pk-co-fill-${n}`} aria-hidden="true"></li>)}
     </ul>
   </section>
 
