@@ -25,6 +25,25 @@ export default {
     { label: 'Positive reply rate', sub: 'interested replies', source: 'Instantly · Smartlead', suffix: '%', decimals: 1, ranges: [{ name: '12W', points: [], labels: [] }] },
     { label: 'Meetings booked', sub: 'per month', source: 'CRM', decimals: 0, ranges: [{ name: '6M', points: [], labels: [] }] },
   ],
+  compare: {
+    base: [
+      { phase: 'Find', label: 'Bought list', tag: 'no timing', what: 'A static export from a contact database: companies that match an industry and a size.', wrong: 'Nothing on it says why now. The same list goes to every agency, and most companies on it have no reason to talk this month.' },
+      { phase: 'Qualify', label: 'Industry and size filter', tag: 'nothing expires', what: 'Filter by industry, headcount and country.', wrong: 'Agencies, government bodies and existing clients slip through, and an old list never goes stale on its own.' },
+      { phase: 'Qualify', label: 'Guess the title', tag: 'wrong person, bounces', what: 'Pick a generic title like "HR Manager" and take whatever email the database has.', wrong: 'Often not the person who feels the gap, and unverified emails bounce, which hurts the sending domain.' },
+      { phase: 'Qualify', label: 'One template', tag: 'not about them', what: 'One message for everyone, with first name and company merged in.', wrong: 'Nothing in it is about them, so it reads like every other email in their inbox.' },
+      { phase: 'Check', label: 'No review', tag: 'mistakes repeat', what: 'The campaign goes out as built.', wrong: 'The same mistake goes out on every send, and nobody turns it into a rule.' },
+      { phase: 'Reach', label: 'Email blast', tag: 'channels collide', what: 'A fixed email sequence; LinkedIn, if used at all, runs on its own.', wrong: 'Someone who already replied on LinkedIn still gets the next email.' },
+      { phase: 'Track', label: 'Spreadsheet export', tag: 'no suppression', what: 'Replies are copied into a sheet or the CRM by hand.', wrong: 'Clients and do-not-contact lists never feed back, so the same people get prospected again.' },
+    ],
+    baseMail: {
+      subject: 'Quick question, {first_name}',
+      body: 'Hi {first_name},\n\nHope you\'re well! I\'m reaching out because we help companies like {company} find top talent fast. We work with leading businesses across many industries and would love to support your hiring needs.\n\nDo you have 15 minutes this week for a quick call?',
+    },
+    mail: {
+      subject: '[[Your three backend roles|signal|1]]',
+      body: 'Hi [[Maya|person|3]],\n\n[[Saw Kestrel Labs is hiring three backend engineers|signal|1]] [[since the Series A last month|signal|1]]. [[As the one who posted the roles|person|3]], you\'re probably covering the gap yourself right now.\n\n[[Teams that grow straight after a raise usually need senior people first, not volume.|ai|4]] We place senior backend engineers with scale-ups.\n\nWorth sending you two profiles?',
+    },
+  },
   benchmark: {
     lead: 'Typical cold email reply rates:',
     items: [
@@ -49,8 +68,6 @@ export default {
       { name: 'Event attendance', tells: 'They registered for or attended a relevant event', tools: 'Event lists, LinkedIn' },
     ],
   },
-  shots: ['Signal table', 'Filter funnel', 'Multichannel sequence'],
-  shotsNote: 'Illustration · sample data',
   problem: 'Recruiters and sales teams spent hours finding companies that might need people, then sent the same message to everyone. By the time they reached out, the moment had often passed.',
   nodes: [
     { type: 'trigger', phase: 'Find', label: 'Signals in', tool: 'Clay · Apify',

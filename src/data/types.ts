@@ -23,6 +23,13 @@ export interface System {
   // Conversion charts (reply rate, positive replies, meetings): real readings only, oldest first. An entry without
   // points is not drawn, so the metric can wait in the data until its numbers are in.
   conversion?: { label: string; sub?: string; source?: string; suffix?: string; prefix?: string; decimals?: number; status?: string; ranges: { name: string; points: number[]; labels: string[] }[] }[];
+  // The system side by side with typical outbound: one typical step per row of nodes, and the email each one sends.
+  // In engine.body, [[text|kind|step]] marks a part that came from the system (kind: signal, person or ai; step: 1-based).
+  compare?: {
+    base: { label: string; phase: string; tag: string; what: string; wrong: string }[];
+    baseMail: { subject: string; body: string };
+    mail: { subject: string; body: string };
+  };
   benchmark?: { lead: string; items: { value: string; source: string; url: string; note: string }[]; close: string }; // market figures, never the case's own results
   signals?: { intro: string; items: { name: string; tells: string; tools: string }[] };
   quote?: { text: string; who: string };

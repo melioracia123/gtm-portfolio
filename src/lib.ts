@@ -29,15 +29,27 @@ const toolChips = (tool: string) => tool.split(/\s*·\s*/).map((t) => {
 type Node = NonNullable<System['nodes']>[number];
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const loopText = (l: NonNullable<Node['loopTo']>) => `↺ feeds back to step${l.steps.length > 1 ? 's' : ''} ${l.steps.join(' and ')} · ${esc(l.label)}`;
+const sec = (h: string, body?: string) => body ? `<div class="wf2-sec"><h4>${h}</h4><p>${mark(body)}</p></div>` : '';
+// The detail of one step, shown in the pop-up card. A compared case links each step to its typical counterpart.
 function pane(s: System, n: Node, i: number, total: number) {
-  const sec = (h: string, body?: string) => body ? `<div class="wf2-sec"><h4>${h}</h4><p>${mark(body)}</p></div>` : '';
   const rich = n.what || n.rule || n.example || n.why;
-  return `<div class="wf2-pane" id="wf-${s.slug}-${i}" data-i="${i}"${i ? ' hidden' : ''}>
+  const base = s.compare?.base[i];
+  return `<div class="wf2-pane" data-set="e" data-i="${i}" hidden>
       <span class="wf2-kind wf-${n.type}"><i aria-hidden="true"></i>${legend[n.type]}${n.phase ? ` · ${esc(n.phase)}` : ''}<em>${pad2(i + 1)} of ${pad2(total)}</em></span>
       <h3>${esc(n.label)}</h3>
       <div class="wf-tools">${toolChips(n.tool)}</div>
       ${rich ? sec('What happens', n.what) + sec('Rule', n.rule) + (n.example ? `<div class="wf2-sec"><h4>Example <span class="wf2-sample">sample</span></h4><p class="wf2-ex">${esc(n.example)}</p></div>` : '') + sec('Why', n.why) : `<p>${mark(n.detail ?? '')}</p>`}
       ${n.loopTo ? `<p class="wf2-loopnote">${loopText(n.loopTo)}</p>` : ''}
+      ${base ? `<button type="button" class="fc-swap" data-go="b:${i}"><span>Typical outbound does</span> ${esc(base.label)} →</button>` : ''}
+    </div>`;
+}
+type Base = NonNullable<System['compare']>['base'][number];
+function basePane(b: Base, i: number, total: number, engine?: Node) {
+  return `<div class="wf2-pane is-base" data-set="b" data-i="${i}" hidden>
+      <span class="wf2-kind"><i aria-hidden="true"></i>Typical outbound · ${esc(b.phase)}<em>${pad2(i + 1)} of ${pad2(total)}</em></span>
+      <h3>${esc(b.label)}</h3>
+      ${sec('What happens', b.what)}${sec('What goes wrong', b.wrong)}
+      ${engine ? `<button type="button" class="fc-swap" data-go="e:${i}"><span>The signal engine does</span> ${esc(engine.label)} →</button>` : ''}
     </div>`;
 }
 // One icon per step kind (lucide-style strokes); a manual step gets an eye.
@@ -56,24 +68,37 @@ const logoTiles = (tool: string) => tool.split(/\s*·\s*/).map((t) => {
   return f ? `<span class="fc-logo" title="${esc(t)}"><img src="${BASE}logos/${f}" width="14" height="14" alt="${esc(t)}" loading="lazy"></span>` : `<span class="fc-logo fc-logo-t">${esc(t)}</span>`;
 }).join('');
 
+// An email as HTML. In the engine's email, [[text|kind|step]] becomes a highlight that says where the words came
+// from and opens that step; in the typical one, {merge_fields} are greyed, since they are all it personalises.
+const HL: Record<string, string> = { signal: 'From the signal', person: 'From finding the person', ai: 'AI first line, reviewed' };
+function mailHtml(m: { subject: string; body: string }, nodes: Node[], typical: boolean) {
+  const fmt = (t: string) => {
+    let h = esc(t);
+    h = typical ? h.replace(/\{[a-z_]+\}/g, (x) => `<span class="hl hl-merge">${x}</span>`)
+      : h.replace(/\[\[(.+?)\|(\w+)\|(\d+)\]\]/g, (_, txt, k, n) => `<span class="hl hl-${k}" role="button" tabindex="0" data-go="e:${+n - 1}" data-src="${HL[k] ?? ''} · step ${pad2(+n)}" title="${HL[k] ?? ''} · step ${pad2(+n)}: ${esc(nodes[+n - 1]?.label ?? '')}">${txt}</span>`);
+    return h;
+  };
+  return `<p class="fc-subj"><span>Subject</span> ${fmt(m.subject)}</p>${m.body.split(/\n\n/).map((p) => `<p>${fmt(p)}</p>`).join('')}`;
+}
+
 // The system as a flowchart on a dotted canvas: a kind pill above each card, logo tiles in the card,
 // measured connectors (the page script draws them), a kept/dropped fork after a gate and dashed loops back up.
-// A sticky panel beside it explains the picked step. Plain HTML, so locked cases can be encrypted whole.
+// With a comparison, typical outbound runs beside it row by row and both end in the email they send.
+// Picking a step opens its detail in a pop-up card. Plain HTML, so locked cases can be encrypted whole.
 function workflow(s: System) {
-  const list = s.nodes ?? [];
-  let row = 0;
+  const list = s.nodes ?? [], cmp = s.compare, off = cmp ? 1 : 0;
+  let row = off;
   const items = list.map((n, i) => {
     row++;
     const node = `
       <li class="fc-node" data-i="${i}" style="grid-row:${row}"${n.loopTo ? ` data-loop="${n.loopTo.steps.join(',')}" data-loop-label="${esc(n.loopTo.label)}"` : ''}>
         <span class="fc-kind"><span class="fc-pill fc-k-${n.type}">${legend[n.type]}</span>${n.phase ? `<span class="fc-phase">${esc(n.phase)}</span>` : ''}</span>
-        <button type="button" class="fc-card fc-t-${n.type}" data-i="${i}" aria-pressed="${i === 0}" aria-expanded="${i === 0}" aria-controls="wf-${s.slug}-${i}">
+        <button type="button" class="fc-card fc-t-${n.type}" data-set="e" data-i="${i}" aria-pressed="false" aria-haspopup="dialog">
           <span class="fc-ic">${icon(n)}</span>
           <span class="fc-txt"><b>${esc(n.label)}</b><span class="fc-logos">${logoTiles(n.tool)}</span></span>
           <span class="fc-num">${pad2(i + 1)}</span>
         </button>
         ${n.loopTo ? `<p class="fc-loopnote">${loopText(n.loopTo)}</p>` : ''}
-        <div class="wf2-slot"></div>
       </li>`;
     // A gate's dropped rows sit beside the next step, joined by a "dropped" branch.
     const drop = n.drops ? `
@@ -83,12 +108,30 @@ function workflow(s: System) {
       </li>` : '';
     return node + drop;
   }).join('');
-  const panes = list.map((n, i) => pane(s, n, i, list.length)).join('');
-  return `<div class="wf2 fc-wrap reveal" data-wf>
-    <div class="fc-canvas"><svg class="fc-wires" aria-hidden="true" focusable="false"></svg><div class="fc-labels" aria-hidden="true"></div><span class="fc-dot" aria-hidden="true"></span><ol class="fc-grid">${items}</ol></div>
-    <aside class="wf2-panel glass" aria-live="polite">${panes}
+  const base = cmp ? `
+      <li class="fc-colh fc-colh-b" style="grid-row:1"><b>Typical outbound</b><span>what most teams run</span></li>
+      <li class="fc-colh fc-colh-e" style="grid-row:1"><b>Signal engine</b><span>what I built</span></li>` + cmp.base.map((b, i) => `
+      <li class="fc-base" data-i="${i}" style="grid-row:${i + 2}">
+        <span class="fc-kind"><span class="fc-pill fc-k-base">Typical</span><span class="fc-phase">${esc(b.phase)}</span></span>
+        <button type="button" class="fc-card fc-t-base" data-set="b" data-i="${i}" aria-pressed="false" aria-haspopup="dialog">
+          <span class="fc-txt"><b>${esc(b.label)}</b><span class="fc-issue">${esc(b.tag)}</span></span>
+          <span class="fc-num">${pad2(i + 1)}</span>
+        </button>
+      </li>`).join('') : '';
+  const inbox = cmp ? `
+    <div class="fc-inbox">
+      <article class="fc-mail is-base" aria-label="The email typical outbound sends"><span class="fc-mail-h">What lands in the inbox <span class="wf2-sample">sample</span></span>${mailHtml(cmp.baseMail, list, true)}<p class="fc-mail-note"><span class="hl hl-merge">{merge}</span> is the only personal part</p></article>
+      <article class="fc-mail is-engine" aria-label="The email the signal engine sends"><span class="fc-mail-h">What lands in the inbox <span class="wf2-sample">sample</span></span>${mailHtml(cmp.mail, list, false)}
+        <p class="fc-mail-note"><span class="hl hl-signal">signal</span><span class="hl hl-person">person</span><span class="hl hl-ai">AI line</span> each highlight came from a step · open it to see which</p></article>
+    </div>` : '';
+  const panes = list.map((n, i) => pane(s, n, i, list.length)).join('') + (cmp ? cmp.base.map((b, i) => basePane(b, i, cmp.base.length, list[i])).join('') : '');
+  const tabs = cmp ? `<div class="fc-tabs" role="group" aria-label="Show"><button type="button" data-view="b" aria-pressed="false">Typical outbound</button><button type="button" data-view="e" aria-pressed="true">Signal engine</button></div>` : '';
+  return `<div class="fc-wrap reveal${cmp ? ' fc-compare' : ''}" data-wf data-view="e">${tabs}
+    <div class="fc-canvas"><svg class="fc-wires" aria-hidden="true" focusable="false"></svg><div class="fc-labels" aria-hidden="true"></div><span class="fc-dot" aria-hidden="true"></span><ol class="fc-grid">${base}${items}</ol>${inbox}</div>
+    <dialog class="fc-modal" aria-label="Step detail"><div class="fc-sheet glass">
+      <button type="button" class="fc-x" aria-label="Close">×</button>${panes}
       <div class="wf-nav"><button type="button" class="wf-go" data-d="-1" aria-label="Previous step">←</button><button type="button" class="wf-go" data-d="1" aria-label="Next step">→</button></div>
-    </aside></div>`;
+    </div></dialog></div>`;
 }
 
 // "Signals I've used": tappable chips, the picked one explained underneath.
@@ -137,7 +180,7 @@ export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'):
   const pub = `
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${mark(s.problem)}</p></section>` : ''}
   ${signals(s)}
-  ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· pick a step</span></h2>${workflow(s)}</section>` : ''}`;
+  ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· ${s.compare ? 'typical outbound vs the signal engine, open any step' : 'open any step'}</span></h2>${workflow(s)}</section>` : ''}`;
   const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map(kpiTileHtml).join('');
   const priv = `
   ${part !== 'all' && kpis ? `<section class="block"><h2>Numbers</h2><div class="kt-strip">${kpis}</div></section>` : ''}

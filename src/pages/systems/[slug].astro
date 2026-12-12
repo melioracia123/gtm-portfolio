@@ -92,42 +92,54 @@ const base = import.meta.env.BASE_URL;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Flowchart: connectors measured from where the cards sit, a kept/dropped fork after a gate, dashed loops in the
-    // left gutter. A dot rides the path once on first view; on phones the panel opens under the picked card.
-    const narrow = matchMedia('(max-width: 860px)');
+    // gutter. With a comparison, typical outbound runs beside it and both columns end in their email. A dot rides the
+    // engine's path once on first view. Opening a step shows its detail in a pop-up card.
+    const narrow = matchMedia('(max-width: 860px)'), tabbed = matchMedia('(max-width: 1099px)');
     const escTxt = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const shown = (el) => !!el && el.getClientRects().length > 0;
     function draw(wf) {
       const cv = wf.querySelector('.fc-canvas'), svg = wf.querySelector('.fc-wires'), labels = wf.querySelector('.fc-labels');
-      const cards = [...wf.querySelectorAll('.fc-card')];
-      if (narrow.matches || !cards.length) { svg.innerHTML = ''; labels.innerHTML = ''; return; }
+      const cards = [...wf.querySelectorAll('.fc-node .fc-card')].filter(shown), bases = [...wf.querySelectorAll('.fc-base .fc-card')].filter(shown);
+      if (narrow.matches || (!cards.length && !bases.length)) { svg.innerHTML = ''; labels.innerHTML = ''; return; }
       const c = cv.getBoundingClientRect();
       svg.setAttribute('viewBox', `0 0 ${c.width} ${c.height}`);
       const box = (el) => { const b = el.getBoundingClientRect(); return { l: b.left - c.left, r: b.right - c.left, t: b.top - c.top, b: b.bottom - c.top, cx: b.left - c.left + b.width / 2, cy: b.top - c.top + b.height / 2 }; };
-      const on = +(wf.querySelector('.fc-card[aria-pressed="true"]')?.dataset.i ?? 0);
+      const on = wf.dataset.on ?? '';
+      const isOn = (set, i) => on === `${set}:${i}`;
       const curve = (x1, y1, x2, y2) => { const k = Math.min(Math.max(Math.abs(y2 - y1) * 0.55, 18), 70); return `M${x1} ${y1}C${x1} ${y1 + k} ${x2} ${y2 - k} ${x2} ${y2}`; };
       let out = '', tags = '';
       const edges = [];
       for (let i = 1; i < cards.length; i++) {
         const a = box(cards[i - 1]), b = box(cards[i]);
-        const d = curve(a.cx, a.b, b.cx, b.t);
-        const hot = i === on || i - 1 === on;
+        const d = curve(a.cx, a.b, b.cx, b.t), hot = isOn('e', i) || isOn('e', i - 1);
         edges[i] = d;
         out += `<path class="fc-wire${hot ? ' hot' : ''}" d="${d}"/>`;
         if (wf.querySelector(`.fc-drop[data-from="${i - 1}"]`)) tags += `<span class="fc-tag${hot ? ' hot' : ''}" style="left:${a.cx}px;top:${(a.b + b.t) / 2}px">kept</span>`;
       }
+      for (let i = 1; i < bases.length; i++) {
+        const a = box(bases[i - 1]), b = box(bases[i]);
+        out += `<path class="fc-wire fc-basewire${isOn('b', i) || isOn('b', i - 1) ? ' hot' : ''}" d="M${a.cx} ${a.b}V${b.t}"/>`;
+      }
+      // Each column ends in the email it sends.
+      if (!tabbed.matches) [[cards, '.fc-mail.is-engine'], [bases, '.fc-mail.is-base']].forEach(([col, sel]) => {
+        const m = wf.querySelector(sel); if (!col.length || !shown(m)) return;
+        const a = box(col[col.length - 1]), b = box(m);
+        out += `<path class="fc-wire fc-mailwire${sel.includes('base') ? ' fc-basewire' : ''}" d="M${a.cx} ${a.b}V${b.t}"/>`;
+      });
       wf.querySelectorAll('.fc-drop').forEach((dr) => {
+        if (!cards.length || !shown(dr)) return;
         const a = box(cards[+dr.dataset.from]), b = box(dr.querySelector('.fc-pill'));
-        const d = curve(a.cx, a.b, b.l + 14, b.t), hot = +dr.dataset.from === on;
+        const d = curve(a.cx, a.b, b.l + 14, b.t), hot = isOn('e', +dr.dataset.from);
         out += `<path class="fc-wire fc-dropwire${hot ? ' hot' : ''}" d="${d}"/>`;
         tags += `<span class="fc-tag fc-tag-drop" style="left:${(a.cx + b.l + 14) / 2}px;top:${(a.b + b.t) / 2}px">dropped</span>`;
       });
-      // Ports on each card's bottom edge.
-      cards.slice(0, -1).forEach((el, i) => { const a = box(el); out += `<circle class="fc-port${i === on || i + 1 === on ? ' hot' : ''}" cx="${a.cx}" cy="${a.b}" r="3.5"/>`; });
+      cards.slice(0, -1).forEach((el, i) => { const a = box(el); out += `<circle class="fc-port${isOn('e', i) || isOn('e', i + 1) ? ' hot' : ''}" cx="${a.cx}" cy="${a.b}" r="3.5"/>`; });
       // Loops: the longest span takes the inner lane, so lanes cross as little as possible.
-      const loops = [...wf.querySelectorAll('.fc-node[data-loop]')].map((li) => ({ from: +li.dataset.i, to: li.dataset.loop.split(',').map((n) => +n - 1), label: li.dataset.loopLabel }))
-        .sort((p, q) => (q.from - Math.min(...q.to)) - (p.from - Math.min(...p.to)));
-      const left = Math.min(...cards.map((el) => box(el).l));
+      const loops = cards.length ? [...wf.querySelectorAll('.fc-node[data-loop]')].map((li) => ({ from: +li.dataset.i, to: li.dataset.loop.split(',').map((n) => +n - 1), label: li.dataset.loopLabel }))
+        .sort((p, q) => (q.from - Math.min(...q.to)) - (p.from - Math.min(...p.to))) : [];
+      const left = cards.length ? Math.min(...cards.map((el) => box(el).l)) : 0;
       loops.forEach((lp, lane) => {
-        const x = left - 26 - lane * 26, a = box(cards[lp.from]), hot = lp.from === on || lp.to.includes(on), off = lane ? 6 : -6;
+        const x = left - 26 - lane * 26, a = box(cards[lp.from]), hot = isOn('e', lp.from) || lp.to.some((t) => isOn('e', t)), off = lane ? 6 : -6;
         const top = Math.min(...lp.to.map((t) => box(cards[t]).cy + off));
         out += `<path class="fc-loop${hot ? ' hot' : ''}" d="M${left} ${a.cy}H${x + 8}Q${x} ${a.cy} ${x} ${a.cy - 8}V${top + 8}Q${x} ${top} ${x + 8} ${top}H${left - 4}"/>`;
         lp.to.forEach((t) => {
@@ -143,49 +155,66 @@ const base = import.meta.env.BASE_URL;
     }
     function wire(root) {
       root.querySelectorAll('[data-wf]').forEach((wf) => {
-        const rows = [...wf.querySelectorAll('.fc-card')], panel = wf.querySelector('.wf2-panel'), dot = wf.querySelector('.fc-dot');
-        let cur = 0, open = true, run = 0;
-        const place = () => {
-          const slot = narrow.matches && open ? rows[cur].closest('.fc-node').querySelector('.wf2-slot') : null;
-          if (slot) { if (panel.parentElement !== slot) slot.append(panel); panel.hidden = false; }
-          else if (narrow.matches) panel.hidden = true;
-          else { if (panel.parentElement !== wf) wf.append(panel); panel.hidden = false; }
+        const dlg = wf.querySelector('.fc-modal'), dot = wf.querySelector('.fc-dot');
+        const set = (k) => [...wf.querySelectorAll(`.fc-card[data-set="${k}"]`)];
+        let cur = { k: 'e', i: 0 }, run = 0;
+        // Light one card (and its connectors) without opening anything.
+        const light = (k, i) => {
+          wf.dataset.on = k === null ? '' : `${k}:${i}`;
+          wf.querySelectorAll('.fc-card').forEach((n) => n.setAttribute('aria-pressed', String(n.dataset.set === k && +n.dataset.i === i)));
+          draw(wf);
         };
-        const pick = (i, opts = {}) => {
-          i = (i + rows.length) % rows.length;
-          if (!opts.auto) { run++; dot.classList.remove('go'); }
-          open = narrow.matches && i === cur && opts.toggle ? !open : true; cur = i;
-          rows.forEach((n, k) => { n.setAttribute('aria-pressed', String(k === i)); n.setAttribute('aria-expanded', String(k === i && open)); });
-          wf.querySelectorAll('.wf2-pane').forEach((p) => (p.hidden = +p.dataset.i !== i));
-          place(); draw(wf);
-          if (opts.focus) rows[i].focus({ preventScroll: true });
+        const open = (k, i) => {
+          const list = set(k); if (!list.length) return;
+          i = (i + list.length) % list.length; cur = { k, i }; run++; dot.classList.remove('go');
+          wf.querySelectorAll('.wf2-pane').forEach((p) => (p.hidden = !(p.dataset.set === k && +p.dataset.i === i)));
+          light(k, i);
+          if (!dlg.open) dlg.showModal();
+          dlg.querySelector('.fc-sheet').scrollTop = 0;
         };
-        rows.forEach((n) => {
-          n.addEventListener('click', () => pick(+n.dataset.i, { toggle: true }));
+        const go = (v) => { const [k, i] = v.split(':'); if (tabbed.matches && wf.classList.contains('fc-compare')) view(k); open(k, +i); };
+        wf.querySelectorAll('.fc-card').forEach((n) => {
+          n.addEventListener('click', () => open(n.dataset.set, +n.dataset.i));
           n.addEventListener('keydown', (e) => {
-            const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-            if (d) { e.preventDefault(); pick(cur + d, { focus: true }); }
+            const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return;
+            const list = set(n.dataset.set); e.preventDefault(); list[(+n.dataset.i + d + list.length) % list.length].focus();
           });
         });
-        wf.querySelectorAll('.wf-go').forEach((b) => b.addEventListener('click', () => pick(cur + +b.dataset.d)));
-        // One pass: the dot rides each connector into the next card, the panel follows, then it rests on step 1.
+        wf.querySelectorAll('[data-go]').forEach((b) => {
+          b.addEventListener('click', () => go(b.dataset.go));
+          if (b.getAttribute('role') === 'button') b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(b.dataset.go); } });
+        });
+        dlg.querySelectorAll('.wf-go').forEach((b) => b.addEventListener('click', () => open(cur.k, cur.i + +b.dataset.d)));
+        dlg.querySelector('.fc-x').addEventListener('click', () => dlg.close());
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+        dlg.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); open(cur.k, cur.i + d); } });
+        dlg.addEventListener('close', () => set(cur.k)[cur.i]?.focus({ preventScroll: true }));
+        // Below 1100px the two columns become tabs.
+        const view = (k) => {
+          wf.dataset.view = k;
+          wf.querySelectorAll('.fc-tabs [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === k)));
+          requestAnimationFrame(() => draw(wf));
+        };
+        wf.querySelectorAll('.fc-tabs [data-view]').forEach((b) => b.addEventListener('click', () => view(b.dataset.view)));
+        // One pass: the dot rides each engine connector, lighting each card in turn, then everything rests.
         const tour = () => {
-          if (calm || narrow.matches || !CSS.supports('offset-path', 'path("M0 0")')) return;
+          const cards = set('e');
+          if (calm || narrow.matches || !CSS.supports('offset-path', 'path("M0 0")') || !shown(cards[0])) return;
           const id = ++run, STEP = 620;
-          rows.forEach((_, k) => setTimeout(() => {
+          cards.forEach((_, k) => setTimeout(() => {
             if (run !== id) return;
-            pick(k, { auto: true });
+            light('e', k);
             const d = wf._edges?.[k + 1];
             if (!d) return;
             dot.style.offsetPath = `path("${d}")`;
             dot.classList.remove('go'); void dot.offsetWidth; dot.classList.add('go');
           }, 200 + k * STEP));
-          setTimeout(() => { if (run !== id) return; dot.classList.remove('go'); pick(0, { auto: true }); }, 200 + rows.length * STEP);
+          setTimeout(() => { if (run !== id) return; dot.classList.remove('go'); light(null); }, 200 + cards.length * STEP);
         };
         new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); tour(); } }, { threshold: 0.3 }).observe(wf);
         new ResizeObserver(() => draw(wf)).observe(wf.querySelector('.fc-canvas'));
-        narrow.addEventListener('change', () => { place(); draw(wf); });
-        place(); draw(wf);
+        narrow.addEventListener('change', () => draw(wf)); tabbed.addEventListener('change', () => draw(wf));
+        draw(wf);
       });
       // Signal chips: one picked, its two lines shown.
       root.querySelectorAll('[data-sg]').forEach((sg) => {
