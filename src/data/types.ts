@@ -11,14 +11,19 @@ export interface System {
   problems: ProblemId[];
   tools: string[];
   status: 'Live' | 'Prototype' | 'Strategy' | 'Completed';
-  period: string;
+  period?: string;       // optional: leave out to show no date anywhere
   metric?: { value: string; label: string; source: string };
   kpis?: { value: string; label: string; source: string; trend?: number[]; trendLabels?: string[]; delta?: number; deltaLabel?: string; lowerIsBetter?: boolean }[]; // trend: real readings, oldest first (e.g. weekly), drawn as a small line. Leave it out when there is no series. // shown as big panels on the case page
   shots?: string[];        // screenshot captions; files go in public/shots/<slug>-1.png etc.
   // true = whole case encrypted; 'detail' = problem + diagram public, the rest (KPIs, decisions, results, screens) encrypted
   locked?: boolean | 'detail';
   problem?: string;
-  nodes?: { type: NodeType; label: string; tool: string; detail: string }[];
+  // Workflow steps. phase/what/rule/example/why/drops/loopTo are optional; without them the panel shows `detail`.
+  nodes?: { type: NodeType; label: string; tool: string; detail?: string; phase?: string; what?: string; rule?: string; example?: string; why?: string; drops?: string[]; loopTo?: { steps: number[]; label: string } }[];
+  benchmark?: { lead: string; items: { value: string; source: string; url: string; note: string }[]; close: string }; // market figures, never the case's own results
+  signals?: { intro: string; items: { name: string; tells: string; tools: string }[] };
+  quote?: { text: string; who: string };
+  shotsNote?: string;      // caption for every screen, e.g. "Illustration · sample data"
   decisions?: { title: string; why: string }[];
   result?: string[];
   broke?: string;

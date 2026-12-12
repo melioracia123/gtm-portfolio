@@ -9,7 +9,7 @@ import { sparkline, kpiProps } from '../lib';
 import { KpiTile } from '../components/ui/kpi-tile';
 const base = import.meta.env.BASE_URL;
 // The card title is one line, so each case gets a short name here; the full title is on the case page.
-const short: Record<string, string> = { 'hiring-signal-engine': 'Hiring signals', 'outreach-ops-ai-oversight': 'Outreach ops', 'hubspot-revenue-engine': 'HubSpot engine' };
+const short: Record<string, string> = { 'signal-engine': 'Signals', 'outreach-ops-ai-oversight': 'Outreach ops', 'hubspot-revenue-engine': 'HubSpot engine' };
 const withDiagram = flagships.filter((s) => s.locked !== true);
 const cards = withDiagram.map((s) => ({
   title: short[s.slug] ?? s.title,
@@ -19,7 +19,7 @@ const cards = withDiagram.map((s) => ({
   // Facts only: locked cases keep their numbers behind the key, and unconfirmed KPIs stay off.
   stats: [
     { value: s.status, label: 'Status' },
-    { value: s.period, label: 'Year' },
+    ...(s.period ? [{ value: s.period, label: 'Year' }] : []),
     { value: String(s.tools.length), label: 'Tools' },
     { value: String(s.nodes?.length ?? 0), label: 'Steps', restOnly: true },
   ],

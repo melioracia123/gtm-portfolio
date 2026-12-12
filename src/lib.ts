@@ -22,29 +22,60 @@ const toolChips = (tool: string) => tool.split(/\s*·\s*/).map((t) => {
   return `<span class="wf-tool">${f ? `<img src="${BASE}logos/${f}" width="14" height="14" alt="" loading="lazy">` : ''}${esc(t)}</span>`;
 }).join('');
 
-// The system as a workflow canvas: step cards on a dot grid, joined by wires the page script draws,
-// and an inspector beside it that shows the picked step. Plain HTML, so locked cases can be encrypted whole.
-function workflow(s: System) {
-  const list = s.nodes ?? [];
-  const nodes = list.map((n, i) => `
-    <li class="wf-li" style="--i:${i}"><button type="button" class="wf-node wf-${n.type}" data-i="${i}" aria-pressed="${i === 0}" aria-controls="wf-${s.slug}-${i}">
-      <span class="wf-type"><i aria-hidden="true"></i>${legend[n.type]}<em>${String(i + 1).padStart(2, '0')}</em></span>
-      <b class="wf-label">${esc(n.label)}</b>
-      <span class="wf-tools">${toolChips(n.tool)}</span>
-    </button></li>`).join('');
-  const panes = list.map((n, i) => `
-    <div class="wf-pane" id="wf-${s.slug}-${i}" data-i="${i}"${i ? ' hidden' : ''}>
-      <span class="wf-type wf-${n.type}"><i aria-hidden="true"></i>${legend[n.type]}<em>Step ${i + 1} of ${list.length}</em></span>
+// The system as a compact vertical rail with a sticky detail panel (one shared layout for every case).
+// Rows sit on a spine, grouped by phase; a gate can drop rows into a side box; dashed loops feed back up.
+// The page script draws the loops, runs the dot once and, on phones, moves the panel under the picked step.
+// Plain HTML, so locked cases can be encrypted whole. Steps without phase/what/rule fall back to `detail`.
+type Node = NonNullable<System['nodes']>[number];
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const loopText = (l: NonNullable<Node['loopTo']>) => `↺ feeds back to step${l.steps.length > 1 ? 's' : ''} ${l.steps.join(' and ')} · ${esc(l.label)}`;
+function pane(s: System, n: Node, i: number, total: number) {
+  const sec = (h: string, body?: string) => body ? `<div class="wf2-sec"><h4>${h}</h4><p>${mark(body)}</p></div>` : '';
+  const rich = n.what || n.rule || n.example || n.why;
+  return `<div class="wf2-pane" id="wf-${s.slug}-${i}" data-i="${i}"${i ? ' hidden' : ''}>
+      <span class="wf2-kind wf-${n.type}"><i aria-hidden="true"></i>${legend[n.type]}${n.phase ? ` · ${esc(n.phase)}` : ''}<em>${pad2(i + 1)} of ${pad2(total)}</em></span>
       <h3>${esc(n.label)}</h3>
       <div class="wf-tools">${toolChips(n.tool)}</div>
-      <p>${mark(n.detail)}</p>
-    </div>`).join('');
-  return `<div class="wf glass reveal" data-wf>
-    <div class="wf-canvas"><svg class="wf-wires" aria-hidden="true" focusable="false"></svg><ol class="wf-nodes">${nodes}</ol></div>
-    <aside class="wf-inspector" aria-live="polite">${panes}
+      ${rich ? sec('What happens', n.what) + sec('Rule', n.rule) + (n.example ? `<div class="wf2-sec"><h4>Example <span class="wf2-sample">sample</span></h4><p class="wf2-ex">${esc(n.example)}</p></div>` : '') + sec('Why', n.why) : `<p>${mark(n.detail ?? '')}</p>`}
+      ${n.loopTo ? `<p class="wf2-loopnote">${loopText(n.loopTo)}</p>` : ''}
+    </div>`;
+}
+function workflow(s: System) {
+  const list = s.nodes ?? [];
+  let lastPhase = '';
+  const rows = list.map((n, i) => {
+    const head = n.phase && n.phase !== lastPhase ? n.phase : '';
+    if (n.phase) lastPhase = n.phase;
+    return `
+    <li class="wf2-li${head ? ' wf2-first' : ''}" data-i="${i}"${n.loopTo ? ` data-loop="${n.loopTo.steps.join(',')}" data-loop-label="${esc(n.loopTo.label)}"` : ''}>
+      <span class="wf2-phase">${esc(head)}</span>
+      <span class="wf2-spine" aria-hidden="true"><i></i></span>
+      <div class="wf2-body">
+        <button type="button" class="wf2-row wf-${n.type}" data-i="${i}" aria-pressed="${i === 0}" aria-expanded="${i === 0}" aria-controls="wf-${s.slug}-${i}">
+          <span class="wf2-num">${pad2(i + 1)}</span>
+          <b class="wf2-label">${esc(n.label)}</b>
+          <span class="wf2-type">${legend[n.type]}</span>
+        </button>
+        ${n.drops ? `<div class="wf2-drop"><span class="wf2-drop-h">Dropped</span><span>${n.drops.map(esc).join(' · ')}</span></div>` : ''}
+        ${n.loopTo ? `<p class="wf2-loopnote wf2-m">${loopText(n.loopTo)}</p>` : ''}
+        <div class="wf2-slot"></div>
+      </div>
+    </li>`;
+  }).join('');
+  const panes = list.map((n, i) => pane(s, n, i, list.length)).join('');
+  return `<div class="wf2 reveal" data-wf>
+    <div class="wf2-rail"><svg class="wf2-loops" aria-hidden="true" focusable="false"></svg><span class="wf2-runner" aria-hidden="true"></span><ol class="wf2-steps">${rows}</ol></div>
+    <aside class="wf2-panel glass" aria-live="polite">${panes}
       <div class="wf-nav"><button type="button" class="wf-go" data-d="-1" aria-label="Previous step">←</button><button type="button" class="wf-go" data-d="1" aria-label="Next step">→</button></div>
-      <p class="legend">${Object.entries(legend).map(([k, v]) => `<span class="lg lg-${k}">${v}</span>`).join('')}</p>
     </aside></div>`;
+}
+
+// "Signals I've used": tappable chips, the picked one explained underneath.
+function signals(s: System) {
+  const sg = s.signals; if (!sg) return '';
+  return `<section class="block"><h2>Signals I've used across clients</h2><p class="muted sg-intro">${esc(sg.intro)}</p>
+    <div class="glass sg" data-sg><div class="chips sg-chips" role="group" aria-label="Signal types">${sg.items.map((it, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${i === 0}">${esc(it.name)}</button>`).join('')}</div>
+    ${sg.items.map((it, i) => `<div class="sg-pane" data-i="${i}"${i ? ' hidden' : ''}><p><span class="sg-k">What it tells you</span>${esc(it.tells)}</p><p><span class="sg-k">Tools</span>${esc(it.tools)}</p></div>`).join('')}</div></section>`;
 }
 
 // A small line chart for a KPI, drawn only from real readings (oldest first). Smooth curve, area fades out below it.
@@ -84,14 +115,16 @@ export function kpiTileHtml(k: Kpi) {
 export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'): string {
   const pub = `
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${mark(s.problem)}</p></section>` : ''}
+  ${signals(s)}
   ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· pick a step</span></h2>${workflow(s)}</section>` : ''}`;
   const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map(kpiTileHtml).join('');
   const priv = `
   ${part !== 'all' && kpis ? `<section class="block"><h2>Numbers</h2><div class="kt-strip">${kpis}</div></section>` : ''}
   ${s.decisions ? `<section class="block"><h2>Decisions that mattered</h2><div class="grid2">${s.decisions.map((d) => `<div class="glass card"><span class="label">Decision</span><h3>${esc(d.title)}</h3><p>${esc(d.why)}</p></div>`).join('')}</div></section>` : ''}
-  ${s.result ? `<section class="block"><h2>Result</h2><div class="glass card"><ul class="list">${s.result.map((r) => `<li>${mark(r)}</li>`).join('')}</ul></div></section>` : ''}
+  ${s.result?.length ? `<section class="block"><h2>Result</h2><div class="glass card"><ul class="list">${s.result.map((r) => `<li>${mark(r)}</li>`).join('')}</ul></div></section>` : ''}
   ${s.broke ? `<section class="block"><h2>What broke, and what I changed</h2><div class="glass card broke"><p>${mark(s.broke)}</p></div></section>` : ''}
-  ${part !== 'all' && s.shots ? `<section class="block"><h2>Screens</h2><div class="shots">${s.shots.map((c) => `<figure><div class="slot" style="aspect-ratio:16/9">${esc(c)}</div><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div></section>` : ''}`;
+  ${s.quote ? `<section class="block"><figure class="glass case-quote"><blockquote>“${esc(s.quote.text)}”</blockquote><figcaption>${esc(s.quote.who)}</figcaption></figure></section>` : ''}
+  ${part !== 'all' && s.shots ? `<section class="block"><h2>Screens</h2><div class="shots">${s.shots.map((c) => `<figure><div class="slot" style="aspect-ratio:16/9">${esc(c)}</div><figcaption>${esc(s.shotsNote ?? c)}</figcaption></figure>`).join('')}</div></section>` : ''}`;
   return part === 'public' ? pub : part === 'private' ? priv : pub + priv;
 }
 

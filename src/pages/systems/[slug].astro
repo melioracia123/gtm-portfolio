@@ -24,16 +24,22 @@ const base = import.meta.env.BASE_URL;
         <div>
           <h1>{s.title}</h1>
           <p class="lead">{s.oneLine}</p>
-          <p class="case-meta">{s.client} · {s.period} · {s.status}</p>
+          <p class="case-meta">{[s.client, s.period, s.status].filter(Boolean).join(' · ')}</p>
           <div class="tags">{s.tools.map((t) => <Tool t={t} />)}</div>
           <div class="chips" style="margin-top:14px">{s.problems.map((p) => <a class="chip" href={`${base}#problems`} style="text-decoration:none">"{problemTitle(p)}"</a>)}</div>
         </div>
         <div class="glass media-card">
-          {s.loom ? <iframe src={s.loom} title="Loom walkthrough" allowfullscreen loading="lazy" style="aspect-ratio:16/9;width:100%;border:0;border-radius:14px"></iframe> : <Slot label="Loom walkthrough · 2 to 3 min" kind="video" />}
+          {s.loom ? <iframe src={s.loom} title="Video walkthrough" allowfullscreen loading="lazy" style="aspect-ratio:16/9;width:100%;border:0;border-radius:14px"></iframe> : <Slot label="Video walkthrough · 2 to 3 min" kind="video" />}
           <div class="media-foot"><span class="mono">Walkthrough by me</span></div>
         </div>
       </div>
       {mode === 'open' && (s.kpis || s.metric) && <div class="kt-strip">{(s.kpis ?? [s.metric!]).map((k) => <KpiTile client:visible {...kpiProps(k)} />)}</div>}
+      {mode === 'open' && s.benchmark && (
+        <aside class="bench" aria-label="Market benchmark, not my results">
+          <span class="bench-h">Market benchmark · not my results</span>
+          <p>{s.benchmark.lead} {s.benchmark.items.map((b, i) => <>{i > 0 && (i === s.benchmark!.items.length - 1 ? ' and ' : ', ')}<b>{b.value}</b> (<a href={b.url} target="_blank" rel="noopener">{b.source}</a>, {b.note})</>)}. {s.benchmark.close}</p>
+        </aside>
+      )}
     </div>
     {publicBody && <div set:html={publicBody} />}
     {locked ? (
@@ -62,50 +68,85 @@ const base = import.meta.env.BASE_URL;
       </section>
     ) : null}
     <div id="unlocked"></div>
-    {mode === 'open' && s.shots && <section class="block"><h2>Screens <span class="muted">· names blurred</span></h2><div class="shots">{s.shots.map((c) => <figure><Slot label={c} /><figcaption>{c}</figcaption></figure>)}</div></section>}
+    {mode === 'open' && s.shots && <section class="block"><h2>Screens <span class="muted">· {s.shotsNote ? 'illustrations' : 'names blurred'}</span></h2><div class="shots">{s.shots.map((c) => <figure><Slot label={c} /><figcaption>{s.shotsNote ?? c}</figcaption></figure>)}</div></section>}
   </article>
   <script>
     document.addEventListener('astro:page-load', () => {
-    if (!document.querySelector('[data-wf], #lockbox')) return;
+    if (!document.querySelector('[data-wf], [data-sg], #lockbox')) return;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Workflow canvas: wires between step cards, drawn from where the cards actually sit, so they follow any layout.
-    function draw(wf) {
-      const canvas = wf.querySelector('.wf-canvas'), svg = wf.querySelector('.wf-wires');
-      const nodes = [...wf.querySelectorAll('.wf-node')];
-      const c = canvas.getBoundingClientRect();
-      svg.setAttribute('viewBox', `0 0 ${c.width} ${c.height}`);
-      const on = +(wf.querySelector('.wf-node[aria-pressed="true"]')?.dataset.i ?? 0);
-      let out = '';
-      for (let i = 1; i < nodes.length; i++) {
-        const a = nodes[i - 1].getBoundingClientRect(), b = nodes[i].getBoundingClientRect();
-        const x1 = a.left + a.width / 2 - c.left, y1 = a.bottom - c.top, x2 = b.left + b.width / 2 - c.left, y2 = b.top - c.top;
-        const dy = Math.max(18, (y2 - y1) * 0.6);
-        const d = `M${x1} ${y1}C${x1} ${y1 + dy} ${x2} ${y2 - dy} ${x2} ${y2}`;
-        const hot = i === on || i === on + 1;
-        out += `<path class="wf-wire${hot ? ' hot' : ''}" d="${d}"/>${hot ? `<path class="wf-run" d="${d}"/>` : ''}<circle class="wf-port${hot ? ' hot' : ''}" cx="${x1}" cy="${y1}" r="3.5"/>`;
-      }
+    // Workflow rail: dashed feedback loops drawn from where the rows sit; a dot runs the path once on first view;
+    // on phones the detail panel moves under the picked step and a second tap closes it.
+    const narrow = matchMedia('(max-width: 860px)');
+    function loops(wf) {
+      const rail = wf.querySelector('.wf2-rail'), svg = wf.querySelector('.wf2-loops');
+      const rows = [...wf.querySelectorAll('.wf2-row')];
+      if (narrow.matches || !rows.length) { svg.innerHTML = ''; return; }
+      const r = rail.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+      const right = Math.max(...rows.map((b) => b.getBoundingClientRect().right)) - r.left;
+      const mid = (i) => { const b = rows[i].getBoundingClientRect(); return b.top + b.height / 2 - r.top; };
+      let out = '', lane = 0;
+      wf.querySelectorAll('.wf2-li[data-loop]').forEach((li) => {
+        const from = +li.dataset.i, to = li.dataset.loop.split(',').map((n) => +n - 1);
+        const x = right + 18 + lane * 18, y0 = mid(from), off = lane ? 5 : -5;
+        out += `<path class="wf2-loop" d="M${right} ${y0}H${x}V${mid(Math.min(...to)) + off}"/>`;
+        to.forEach((t) => { const y = mid(t) + off; out += `<path class="wf2-loop" d="M${x} ${y}H${right + 6}"/><path class="wf2-head" d="M${right + 12} ${y - 4}L${right + 5} ${y}L${right + 12} ${y + 4}"/>`; });
+        // Label beside the loop's start, broken before the arrow so it fits the gutter: "clients + DNC" / "→ suppression".
+        const parts = li.dataset.loopLabel.replace(/&/g, '&amp;').replace(/</g, '&lt;').split(li.dataset.loopLabel.length > 16 ? /\s(?=→)/ : /\n/);
+        out += `<text class="wf2-loop-t" x="${x + 10}" y="${y0 + 4 - (parts.length - 1) * 7}">${parts.map((t, k) => `<tspan x="${x + 10}" dy="${k ? 14 : 0}">${t}</tspan>`).join('')}</text>`;
+        lane++;
+      });
       svg.innerHTML = out;
     }
     function wire(root) {
       root.querySelectorAll('[data-wf]').forEach((wf) => {
-        const nodes = [...wf.querySelectorAll('.wf-node')];
-        const pick = (i, focus) => {
-          i = (i + nodes.length) % nodes.length;
-          nodes.forEach((n) => n.setAttribute('aria-pressed', n.dataset.i == i ? 'true' : 'false'));
-          wf.querySelectorAll('.wf-pane').forEach((p) => (p.hidden = p.dataset.i != i));
-          draw(wf);
-          if (focus) nodes[i].focus({ preventScroll: true });
-          // On phones the inspector sits under the steps, so bring it into view.
-          if (matchMedia('(max-width: 860px)').matches) wf.querySelector('.wf-inspector').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+        const rows = [...wf.querySelectorAll('.wf2-row')], panel = wf.querySelector('.wf2-panel'), runner = wf.querySelector('.wf2-runner');
+        let cur = 0, open = true, run = 0;
+        const place = () => {
+          const slot = narrow.matches && open ? rows[cur].closest('.wf2-li').querySelector('.wf2-slot') : null;
+          if (slot) { if (panel.parentElement !== slot) slot.append(panel); panel.hidden = false; }
+          else if (narrow.matches) panel.hidden = true;
+          else { if (panel.parentElement !== wf) wf.append(panel); panel.hidden = false; }
         };
-        nodes.forEach((n) => n.addEventListener('click', () => pick(+n.dataset.i)));
-        wf.querySelectorAll('.wf-go').forEach((b) => b.addEventListener('click', () => {
-          const cur = +(wf.querySelector('.wf-node[aria-pressed="true"]')?.dataset.i ?? 0);
-          pick(cur + +b.dataset.d);
+        const pick = (i, opts = {}) => {
+          i = (i + rows.length) % rows.length;
+          if (!opts.auto) { run++; runner.classList.remove('go'); }
+          open = narrow.matches && i === cur && opts.toggle ? !open : true; cur = i;
+          rows.forEach((n, k) => { n.setAttribute('aria-pressed', String(k === i)); n.setAttribute('aria-expanded', String(k === i && open)); });
+          wf.querySelectorAll('.wf2-pane').forEach((p) => (p.hidden = +p.dataset.i !== i));
+          place();
+          if (opts.focus) rows[i].focus({ preventScroll: true });
+        };
+        rows.forEach((n) => {
+          n.addEventListener('click', () => pick(+n.dataset.i, { toggle: true }));
+          n.addEventListener('keydown', (e) => {
+            const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+            if (d) { e.preventDefault(); pick(cur + d, { focus: true }); }
+          });
+        });
+        wf.querySelectorAll('.wf-go').forEach((b) => b.addEventListener('click', () => pick(cur + +b.dataset.d)));
+        // One pass of the dot down the spine, the panel following each step, then back to step 1. Never loops.
+        const tour = () => {
+          if (calm || narrow.matches) return;
+          const id = ++run, rail = wf.querySelector('.wf2-rail').getBoundingClientRect();
+          const ys = rows.map((b) => { const q = b.getBoundingClientRect(); return q.top + q.height / 2 - rail.top; });
+          runner.style.top = ys[0] + 'px'; runner.classList.add('go');
+          ys.forEach((y, k) => setTimeout(() => { if (run !== id) return; runner.style.top = y + 'px'; pick(k, { auto: true }); }, 250 + k * 520));
+          setTimeout(() => { if (run !== id) return; runner.classList.remove('go'); pick(0, { auto: true }); }, 250 + rows.length * 520 + 300);
+        };
+        new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); tour(); } }, { threshold: 0.35 }).observe(wf);
+        new ResizeObserver(() => loops(wf)).observe(wf.querySelector('.wf2-rail'));
+        narrow.addEventListener('change', () => { place(); loops(wf); });
+        place(); loops(wf);
+      });
+      // Signal chips: one picked, its two lines shown.
+      root.querySelectorAll('[data-sg]').forEach((sg) => {
+        const chips = [...sg.querySelectorAll('.chip')];
+        chips.forEach((c) => c.addEventListener('click', () => {
+          chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+          sg.querySelectorAll('.sg-pane').forEach((p) => (p.hidden = p.dataset.i !== c.dataset.i));
         }));
-        new ResizeObserver(() => draw(wf)).observe(wf.querySelector('.wf-canvas'));
-        draw(wf);
       });
     }
     wire(document);

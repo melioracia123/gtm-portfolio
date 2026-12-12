@@ -32,7 +32,7 @@ const projects = [...flagships, ...cards].map((s) => ({
   steps: s.locked === true ? undefined : s.nodes?.map((n) => n.label),
   details: [
     { label: 'Client', value: s.client },
-    { label: 'When', value: s.period },
+    ...(s.period ? [{ label: 'When', value: s.period }] : []),
     { label: 'Status', value: s.status },
     ...(problemTitle(s.problems[0]) ? [{ label: 'Fixes', value: `"${problemTitle(s.problems[0])}"` }] : []),
     ...(!s.locked && s.result?.find((r) => !isPending(r)) ? [{ label: 'Result', value: s.result.find((r) => !isPending(r))! }] : []),

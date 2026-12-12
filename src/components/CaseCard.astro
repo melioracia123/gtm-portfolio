@@ -22,7 +22,7 @@ const lockIcon = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" st
   )}
   <div class="meta">
     <span>{s.client}</span>
-    <span class="meta-r">{s.locked ? <span class="lock"><Fragment set:html={lockIcon} /> {s.locked === 'detail' ? 'Part locked' : 'Locked'}</span> : <>{s.period} · {s.status}</>}</span>
+    <span class="meta-r">{s.locked ? <span class="lock"><Fragment set:html={lockIcon} /> {s.locked === 'detail' ? 'Part locked' : 'Locked'}</span> : <>{[s.period, s.status].filter(Boolean).join(' · ')}</>}</span>
   </div>
   <h3>{s.title}</h3>
   {isPage && <p class="one">{s.oneLine}</p>}
