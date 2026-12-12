@@ -11,7 +11,7 @@ export const experience = [
 ];
 export const education = { school: 'Agricultural University of Georgia', when: '2017 – 2021', what: 'Electrical and Computer Engineering (system automation), minor in Marketing' };
 // Totals from the Upwork profile (read through the Upwork connector, Dec 2026). hours: fill in from the profile page; it stays hidden while empty.
-export const upworkStats = { earned: '$10K+', jobs: 30, fixed: 18, hourly: 12, reviews: 9, hours: '', asOf: 'Dec 2026' };
+export const upworkStats = { earned: '$10K+', jobs: 30, fixed: 18, hourly: 12, reviews: 9, hours: '306', asOf: 'Dec 2026' };
 export const upwork = [
   { title: 'AI Specialist for Personalized Business Development Automations', score: '5.0', when: '2025' },
   { title: 'Clay Jobs With LinkedIn and Email Sequencing', score: '5.0', when: '2025' },

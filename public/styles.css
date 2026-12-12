@@ -894,3 +894,8 @@ body{font-family:var(--body)}
 .edu-card{background:linear-gradient(180deg,rgba(168,85,247,.08),rgba(255,255,255,.02))}
 .edu-card .edu-logo{display:block;height:44px;width:auto;margin:12px 0 4px}
 .cv-reviews-h{margin:22px 0 2px;font:500 clamp(20px,2.2vw,26px)/1.1 var(--head);letter-spacing:-.03em}
+.edu-row{display:flex;gap:18px;align-items:center;padding-top:14px;border-top:1px solid var(--line)}
+.edu-row h3{margin:0 0 4px;font:600 17px/1.25 var(--head);letter-spacing:-.02em}
+.edu-row p{margin:0 0 4px;color:var(--mute)}
+.edu-card .edu-logo{height:80px;width:auto;margin:0;flex:none}
+.cv-reviews-h{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}

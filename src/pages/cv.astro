@@ -28,12 +28,11 @@ const SHOW = 4;
         <dl class="up-stats">
           <div><dt>{us.earned}</dt><dd>earned</dd></div>
           <div><dt>{us.jobs}</dt><dd>jobs done<br /><span>{us.fixed} fixed · {us.hourly} hourly</span></dd></div>
-          {us.hours && <div><dt>{us.hours}</dt><dd>hours</dd></div>}
           <div><dt>{us.reviews}</dt><dd>client reviews</dd></div>
+          {us.hours && <div><dt>{us.hours}</dt><dd>hours worked</dd></div>}
         </dl>
         <small class="muted">From the Upwork profile, {us.asOf}</small>
       </div>
-      <div class="glass card edu-card"><span class="mono">Education</span>{schoolLogo && <img class="edu-logo" src={base + schoolLogo} alt="" />}<p><b>{education.school}</b><br />{education.what}<br /><span class="muted small">{education.when}</span></p></div>
     </aside>
     <div class="cv-main">
       <div class="glass card"><span class="mono">Summary</span><p class="lead">I build the systems behind outbound and RevOps: signals, data, sending infrastructure, CRM and the AI agents that keep them honest. Five years in B2B growth, from performance marketing and ABM to GTM engineering, for SaaS, IT services, recruitment and agencies. I work hands-on in Clay, HubSpot, Airtable, Make, n8n and Claude Code, and I hand over systems a team can run without me.</p></div>
@@ -43,6 +42,9 @@ const SHOW = 4;
             <div><b>{e.when}</b><div class="muted small">{e.what}</div></div>
             <div><h3>{e.role} · {e.org}{e.confirm && <span class="tbc">Being confirmed</span>}</h3><ul class="list">{e.points.map((p) => <li>{p}</li>)}</ul></div>
           </div>))}
+      </div>
+      <div class="glass card edu-card"><h2 class="label">Education</h2>
+        <div class="edu-row">{schoolLogo && <img class="edu-logo" src={base + schoolLogo} alt="" width="56" height="59" />}<div><h3>{education.school}</h3><p>{education.what}</p><span class="muted small">{education.when}</span></div></div>
       </div>
       <div class="glass card"><span class="mono">Projects</span>
         <div class="proj-list" id="proj-list" data-collapsed>{projects.map((s, i) => (
