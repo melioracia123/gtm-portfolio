@@ -756,8 +756,11 @@ body{font-family:var(--body)}
 .pk-cos-grid li:hover{background:#1A1B21}
 .pk-co-word{font:600 17px/1.1 var(--head);letter-spacing:-.03em;color:rgba(242,243,245,.62);transition:color .3s}
 .pk-cos-grid li:hover .pk-co-word{color:#F2F3F5}
-.pk-cos-grid img{max-height:30px;max-width:120px;width:auto;object-fit:contain;filter:grayscale(1) brightness(1.7);opacity:.7;transition:filter .3s,opacity .3s}
-.pk-cos-grid li:hover img{filter:none;opacity:1}
+.pk-cos-grid img{max-height:30px;max-width:120px;width:auto;object-fit:contain;filter:brightness(0) invert(.95);opacity:.62;transition:opacity .3s}
+.pk-cos-grid li:hover img{opacity:1}
+.pk-co-next{grid-column:span 4}
+@media (max-width:1000px){.pk-co-next{grid-column:span 2}}
+@media (max-width:720px){.pk-co-next{grid-column:auto}}
 .pk-cos-grid small{position:absolute;top:12px;right:14px;font-size:11px;color:var(--mute)}
 .pk-co-next a{font-size:14px;color:var(--acc);text-decoration:none}
 .pk-co-next a span{display:inline-block;transition:transform .3s}

@@ -44,7 +44,7 @@ const facts = site.proof.filter((p) => !isPending(p.value)).map((p) => ({ value:
 // Companies from the CV. Drop a logo into public/logos/companies/<slug>.svg (or .png / .webp) and it replaces the wordmark.
 const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const logoFile = (n: string) => ['svg', 'png', 'webp'].map((e) => `logos/companies/${slug(n)}.${e}`).find((f) => fs.existsSync(`public/${f}`));
-const companies = ['Synder', 'ISF Digital', 'Signify', 'Velvetech', 'Hypergen', 'Innovecs', 'Social Boost', 'Gegidze', 'DistantJobs', 'TrueLeads']
+const companies = ['Synder', 'ISF Digital', 'Signify', 'Velvetech', 'Hypergen', 'Innovecs', 'Social Boost', 'Gegidze', 'DistantJob', 'TrueLeads', 'Codification', 'Diversify World', 'Intelligent Resourcing']
   .map((name) => ({ name, logo: logoFile(name) ? base + logoFile(name) : undefined }));
 companies.splice(4, 0, { name: 'Upwork', logo: `${base}logos/upwork.svg`, note: upwork.every((u) => u.score === '5.0') ? '5.0 ★' : undefined } as any);
 const hook = `${site.hook[0]} ${site.hook[1]}`.split(' ');
