@@ -22,6 +22,22 @@ const TEAMS = ["Just me", "2–10", "11–50", "50+"];
 const BUDGETS = ["Under $1K", "$1K–3K", "$3K–7K", "$7K–15K", "$15K+", "Not sure yet"];
 const TIMELINES = ["As soon as possible", "This month", "This quarter", "Just exploring"];
 
+// The last plan is kept in this browser only (localStorage, no cookie), so a refresh or a later visit shows it again.
+// "Start over" deletes it. Old entries expire after 90 days.
+const SAVE_KEY = "pf-plan-v1";
+const SAVE_DAYS = 90;
+type Saved = { plan: Plan | null; emailed: boolean; email: string; at: number };
+const loadSaved = (): Saved | null => {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null") as Saved | null;
+    if (!s || Date.now() - s.at > SAVE_DAYS * 86_400_000) { localStorage.removeItem(SAVE_KEY); return null; }
+    return s;
+  } catch { return null; }
+};
+const store = (s: Saved | null) => {
+  try { s ? localStorage.setItem(SAVE_KEY, JSON.stringify(s)) : localStorage.removeItem(SAVE_KEY); } catch { /* private mode or storage full: nothing to keep */ }
+};
+
 type Answers = { problems: string[]; stack: string[]; team: string; budget: string; timeline: string };
 const STEPS = ["problems", "stack", "team", "budget", "details"] as const;
 
@@ -34,6 +50,17 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
   const [plan, setPlan] = useState<Plan | null>(null);
   const [emailed, setEmailed] = useState(false);
   const [tick, setTick] = useState(0);
+  const [savedEmail, setSavedEmail] = useState("");
+  const first = useRef(true);
+  const restored = useRef(false);
+
+  // Read after mount, so the server-rendered form and the first client render match.
+  useEffect(() => {
+    const s = loadSaved();
+    if (!s) return;
+    restored.current = true; // a restored plan shouldn't grab focus on page load
+    setPlan(s.plan); setEmailed(s.emailed); setSavedEmail(s.email); setState("done");
+  }, []);
   const head = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -42,10 +69,9 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
     const t = setInterval(() => setTick((n) => Math.min(n + 1, WAIT.length - 1)), 4500);
     return () => clearInterval(t);
   }, [state]);
-  const first = useRef(true);
-
   useEffect(() => {
     if (first.current) { first.current = false; return; }
+    if (restored.current) { restored.current = false; return; }
     head.current?.focus({ preventScroll: true });
   }, [step, state]);
 
@@ -73,6 +99,7 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
       if (!r.ok || !data.ok) throw new Error(data.error || "Something went wrong.");
       setPlan(data.brief ?? null);
       setEmailed(Boolean(data.emailed));
+      store({ plan: data.brief ?? null, emailed: Boolean(data.emailed), email: form.email.trim(), at: Date.now() });
       setState("done");
     } catch (err) {
       setError(err instanceof Error && err.message !== "Failed to fetch" ? err.message : "Could not send. Please try again, or email me directly.");
@@ -80,8 +107,8 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
     }
   }
 
-  const reset = () => { setStep(0); setState("idle"); setPlan(null); setEmailed(false); setError(""); };
-  const to = form.email.trim();
+  const reset = () => { store(null); setSavedEmail(""); setStep(0); setState("idle"); setPlan(null); setEmailed(false); setError(""); };
+  const to = form.email.trim() || savedEmail;
 
   if (state === "sending") {
     return (
