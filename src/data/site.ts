@@ -1,7 +1,7 @@
 // Edit this file to change site-wide copy.
 export const site = {
   name: 'Giorgi Melikishvili',
-  role: 'GTM Engineer',
+  role: 'Senior GTM Engineer & Growth Hacker',
   location: 'Tbilisi, Georgia',
   hook: ['The right buyers,', 'at the right moment.'],
   subShort: 'Signal, data, outreach and CRM systems. Built, automated, handed over.',
