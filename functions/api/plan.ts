@@ -139,6 +139,23 @@ type Plan = {
   report: Record<string, any>;
 };
 
+const MAX_REPORTS_PER_EMAIL = 2;
+const MAX_TRIES_PER_IP_DAY = 5;
+
+function normaliseEmail(email: string) {
+  let [user, domain = ''] = email.toLowerCase().split('@');
+  user = user.split('+')[0];
+  if (domain === 'gmail.com' || domain === 'googlemail.com') { user = user.replace(/\./g, ''); domain = 'gmail.com'; }
+  return `${user}@${domain}`;
+}
+
+// Only a salted hash of the visitor's IP is stored, never the IP itself.
+async function hashIp(ip: string | null, salt: string) {
+  if (!ip) return '';
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${ip}`));
+  return [...new Uint8Array(digest)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 async function verifyTurnstile(secret: string, token: string, ip: string | null) {
   const body = new FormData();
   body.append('secret', secret);
@@ -314,11 +331,19 @@ export const onRequestPost = async ({ request, env, waitUntil }: Ctx) => {
     if (!ok) return json({ ok: false, error: 'Could not verify you are human. Refresh and try again.' }, 403);
   }
 
-  // Light abuse guard: at most 3 plans per email address a day.
+  // Abuse guard: each email address gets at most 2 reports, ever, and one network at most 5 tries a day.
+  // The email is normalised first, so "Jane+1@gmail.com" and "j.ane@gmail.com" count as the same person.
+  const emailKey = normaliseEmail(lead.email);
+  const ipHash = await hashIp(request.headers.get('cf-connecting-ip'), env.CF_ACCOUNT_ID ?? '');
   if (env.DB) {
-    const since = new Date(Date.now() - 86_400_000).toISOString();
-    const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE email = ? AND at > ?').bind(lead.email, since).first<{ n: number }>().catch(() => null);
-    if (row && row.n >= 3) return json({ ok: false, error: 'You already have a few plans from today. Reply to one of the emails and I will pick it up from there.' }, 429);
+    const reports = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE email_key = ? AND plan IS NOT NULL').bind(emailKey).first<{ n: number }>().catch(() => null);
+    if (reports && reports.n >= MAX_REPORTS_PER_EMAIL)
+      return json({ ok: false, error: `This email has already had ${MAX_REPORTS_PER_EMAIL} plans. Reply to one of them, or book a call, and I'll take it from there.` }, 429);
+    if (ipHash) {
+      const since = new Date(Date.now() - 86_400_000).toISOString();
+      const tries = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE ip_hash = ? AND at > ?').bind(ipHash, since).first<{ n: number }>().catch(() => null);
+      if (tries && tries.n >= MAX_TRIES_PER_IP_DAY) return json({ ok: false, error: 'Too many plans from this network today. Please try again tomorrow, or email me directly.' }, 429);
+    }
   }
 
   let plan: Plan | null = null;
@@ -346,9 +371,9 @@ export const onRequestPost = async ({ request, env, waitUntil }: Ctx) => {
     (async () => {
       if (env.DB) {
         await env.DB.prepare(
-          'INSERT INTO leads (at, email, name, company, problems, stack, team, budget, timeline, description, page, plan, plan_error, emailed) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+          'INSERT INTO leads (at, email, email_key, ip_hash, name, company, problems, stack, team, budget, timeline, description, page, plan, plan_error, emailed) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
         )
-          .bind(lead.at, lead.email, lead.name, lead.company, lead.problems.join('; '), lead.stack.join(', '), lead.team, lead.budget, lead.timeline, lead.description, lead.page, plan ? JSON.stringify(plan) : null, planError || null, emailed ? 1 : 0)
+          .bind(lead.at, lead.email, emailKey, ipHash, lead.name, lead.company, lead.problems.join('; '), lead.stack.join(', '), lead.team, lead.budget, lead.timeline, lead.description, lead.page, plan ? JSON.stringify(plan) : null, planError || null, emailed ? 1 : 0)
           .run()
           .catch((e) => console.error('db failed', e));
       }
