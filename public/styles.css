@@ -750,7 +750,7 @@ body{font-family:var(--body)}
 .pk-cos{margin:clamp(56px,8vw,96px) auto 0}
 .pk-cos-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin:0 0 20px}
 .pk-cos-head h2{margin:0;font:500 clamp(26px,3vw,36px)/1.05 var(--head);letter-spacing:-.035em}
-.pk-cos-head p{margin:0;color:var(--mute);font-size:14px}
+.pk-cos-head p{margin:0;color:var(--mute);font-size:14px;max-width:46ch;text-wrap:pretty}
 .pk-cos-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:22px;overflow:hidden;background:#14151A;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);gap:1px;background-image:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06))}
 .pk-cos-grid li{position:relative;display:grid;place-items:center;min-height:116px;padding:20px 14px;background:#14151A;text-align:center;transition:background-color .3s}
 .pk-cos-grid li:hover{background:#1A1B21}
