@@ -864,3 +864,20 @@ body{font-family:var(--body)}
 @media (max-width:760px){.pf-grid{grid-template-columns:1fr}.pf-budget{grid-template-columns:1fr 1fr}.pf-budget div:last-child{grid-column:1/-1}.pf-stack li{grid-template-columns:1fr auto}.pf-stack span{grid-column:1/-1;grid-row:2}}
 @media (max-width:879px){.pk-plan{padding:0 12px}}
 @media (prefers-reduced-motion:reduce){.pf-bar i{transition:none}}
+/* Plan form: waiting state and the "full report" note */
+.pf-wait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:300px;text-align:center}
+.pf-wait-line{margin:0;font:600 18px var(--head);color:var(--ink);animation:pf-in .35s var(--ease)}
+@keyframes pf-in{from{opacity:0;translate:0 4px;filter:blur(3px)}}
+.pf-mail{display:flex;flex-direction:column;gap:4px;margin:24px 0 10px;padding:14px 16px;border-radius:var(--r-sm);background:var(--acc-soft);box-shadow:inset 0 0 0 1px rgb(var(--acc-rgb) / .28)}
+.pf-mail b{color:var(--ink);font-size:15px}.pf-mail span{color:var(--ink);opacity:.8;font-size:14px;line-height:1.5}
+/* Loaders (after xevrion's loader set) */
+.ld-dots{position:relative;height:10px;width:38px;color:var(--acc)}
+.ld-hop-x{position:absolute;top:0;left:0;animation:ld-hop-x 1.5s infinite}
+.ld-hop-y{display:block;width:10px;height:10px;border-radius:50%;background:currentColor;animation:ld-hop-y 1.5s infinite}
+@keyframes ld-hop-x{0%{translate:0 0;animation-timing-function:cubic-bezier(.77,0,.175,1)}20%,33.3%{translate:14px 0;animation-timing-function:cubic-bezier(.77,0,.175,1)}53.3%,66.7%{translate:28px 0;animation-timing-function:cubic-bezier(.77,0,.175,1)}86.7%,100%{translate:0 0}}
+@keyframes ld-hop-y{0%,66.7%{translate:0 0;animation-timing-function:cubic-bezier(.23,1,.32,1)}76.7%{translate:0 -9px;animation-timing-function:cubic-bezier(.55,0,1,.45)}86.7%,100%{translate:0 0}}
+.ld-track{display:block;width:120px;height:4px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.1)}
+.ld-worm{display:block;width:100%;height:100%;background:var(--acc);animation:ld-worm 1.4s infinite}
+@keyframes ld-worm{0%{clip-path:inset(0 100% 0 0 round 999px);animation-timing-function:cubic-bezier(.23,1,.32,1)}45%{clip-path:inset(0 30% 0 0 round 999px);animation-timing-function:cubic-bezier(.77,0,.175,1)}100%{clip-path:inset(0 0 0 100% round 999px)}}
+@keyframes ld-pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.ld-hop-y{animation:none}.ld-hop-x,.ld-worm{animation:ld-pulse 1.6s ease-in-out infinite}.ld-worm{clip-path:none}.pf-wait-line{animation:none}}

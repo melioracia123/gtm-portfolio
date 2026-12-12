@@ -1,7 +1,8 @@
 // "Plan my fix": a short questionnaire (after the chatcn Questionnaire, rebuilt in the site's plain CSS, classes .pf-*)
-// that ends in an open description and an email. On submit, /api/plan (a Cloudflare Pages Function) asks Claude for a
-// first plan: approach, tool stack and a rough budget. The lead is forwarded to Giorgi either way.
+// that ends in an open description and an email. On submit, /api/plan (a Cloudflare Pages Function) asks OpenAI for a
+// plan: a short brief shown here, and a full report (phases, tools, costs, usage) emailed to the visitor.
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { IndeterminateBar, PulseDots } from "./loader";
 
 type Problem = { id: string; title: string };
 type Plan = {
@@ -11,8 +12,10 @@ type Plan = {
   stack: { tool: string; role: string; status: "keep" | "add" | "optional" }[];
   budget: { build: string; tools_monthly: string; note: string };
   timeline: string;
-  first_week: string;
 };
+
+// What the wait looks like: one line at a time, roughly in step with what the model is doing.
+const WAIT = ["Reading your answers", "Matching it to systems I've built", "Choosing the tools", "Pricing the tools and the build", "Writing your plan"];
 
 const STACK = ["HubSpot", "Salesforce", "Pipedrive", "Clay", "Apollo", "Sales Navigator", "Lemlist", "Smartlead", "Instantly", "Make", "n8n", "Zapier", "Airtable", "Mostly spreadsheets"];
 const TEAMS = ["Just me", "2–10", "11–50", "50+"];
@@ -29,7 +32,16 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const [plan, setPlan] = useState<Plan | null>(null);
+  const [emailed, setEmailed] = useState(false);
+  const [tick, setTick] = useState(0);
   const head = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (state !== "sending") return;
+    setTick(0);
+    const t = setInterval(() => setTick((n) => Math.min(n + 1, WAIT.length - 1)), 4500);
+    return () => clearInterval(t);
+  }, [state]);
   const first = useRef(true);
 
   useEffect(() => {
@@ -59,7 +71,8 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok || !data.ok) throw new Error(data.error || "Something went wrong.");
-      setPlan(data.plan ?? null);
+      setPlan(data.brief ?? null);
+      setEmailed(Boolean(data.emailed));
       setState("done");
     } catch (err) {
       setError(err instanceof Error && err.message !== "Failed to fetch" ? err.message : "Could not send. Please try again, or email me directly.");
@@ -67,7 +80,19 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
     }
   }
 
-  const reset = () => { setStep(0); setState("idle"); setPlan(null); setError(""); };
+  const reset = () => { setStep(0); setState("idle"); setPlan(null); setEmailed(false); setError(""); };
+  const to = form.email.trim();
+
+  if (state === "sending") {
+    return (
+      <div className="pf-card pf-wait">
+        <PulseDots label="Writing your plan" />
+        <p className="pf-wait-line" aria-live="polite" key={tick}>{WAIT[tick]}…</p>
+        <IndeterminateBar />
+        <p className="pf-fine">Usually 20–40 seconds. The full report goes to {to}.</p>
+      </div>
+    );
+  }
 
   if (state === "done") {
     return (
@@ -100,11 +125,16 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
                 <p className="pf-note">{plan.budget.note}</p>
               </section>
             </div>
-            <p className="pf-week"><b>Week one:</b> {plan.first_week}</p>
-            <p className="pf-fine">Written by AI from your answers. It's a starting point, not a quote. I'll reply to {form.email.trim()} personally.</p>
+            <div className="pf-mail">
+              <b>{emailed ? "The full report is in your inbox" : "The full report is on its way"}</b>
+              <span>{emailed
+                ? `Sent to ${to}: the build phase by phase, every tool with its plan, monthly cost and expected usage, the total cost picture, risks and week one.`
+                : `I'll send the full version, with every tool's plan, monthly cost and usage, to ${to} personally within a working day.`}</span>
+            </div>
+            <p className="pf-fine">Written by AI from your answers and my own price list. It's a starting point, not a quote.</p>
           </>
         ) : (
-          <p className="pf-diag">I'll read it and reply to {form.email.trim()} within a working day with how I'd approach it.</p>
+          <p className="pf-diag">I'll read it and reply to {to} within a working day with how I'd approach it.</p>
         )}
         <div className="pf-actions">
           <a className="btn" href={bookingUrl}>Book a call</a>
@@ -176,7 +206,7 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
             <textarea rows={5} maxLength={2000} value={form.description} placeholder="We get 200 demo requests a month but half sit in HubSpot for days…" onChange={(e) => setForm({ ...form, description: e.target.value })} required />
           </label>
           <div className="pf-row">
-            <label className="pf-field"><span>Email</span><input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
+            <label className="pf-field"><span>Email <small>the full report goes here</small></span><input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
             <label className="pf-field"><span>Name <small>optional</small></span><input autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
             <label className="pf-field"><span>Company <small>optional</small></span><input autoComplete="organization" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
           </div>
@@ -189,9 +219,9 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
       <div className="pf-actions">
         {step > 0 && <button type="button" className="btn btn-ghost" onClick={() => { setError(""); setStep(step - 1); }} disabled={state === "sending"}>Back</button>}
         <button type="submit" className="btn" disabled={!canNext || state === "sending"}>
-          {state === "sending" ? "Writing your plan…" : last ? "Get my plan" : "Next"}
+          {last ? "Get my plan" : "Next"}
         </button>
-        {last && <span className="pf-fine">Your answers go to me. A short plan comes back here. <a href={`mailto:${email}`}>Rather email?</a></span>}
+        {last && <span className="pf-fine">A short plan shows here. The full report, with tools and costs, goes to your email. <a href={`mailto:${email}`}>Rather just email?</a></span>}
       </div>
     </form>
   );
