@@ -30,8 +30,9 @@ const base = import.meta.env.BASE_URL;
           <div class="chips" style="margin-top:14px">{s.problems.map((p) => <a class="chip" href={`${base}#problems`} style="text-decoration:none">"{problemTitle(p)}"</a>)}</div>
         </div>
         <div class="glass media-card">
-          {s.loom ? <iframe src={s.loom} title="Video walkthrough" allowfullscreen loading="lazy" style="aspect-ratio:16/9;width:100%;border:0;border-radius:14px"></iframe> : <Slot label="Video walkthrough · 2 to 3 min" kind="video" />}
-          <div class="media-foot"><span class="mono">Walkthrough by me</span></div>
+          {s.video ? <video class="case-video" controls playsinline preload="none" poster={`${base}${s.video.poster}`} aria-label="Video walkthrough"><source src={`${base}${s.video.src}`} type="video/mp4" /></video>
+            : s.loom ? <iframe src={s.loom} title="Video walkthrough" allowfullscreen loading="lazy" style="aspect-ratio:16/9;width:100%;border:0;border-radius:14px"></iframe> : <Slot label="Video walkthrough · 2 to 3 min" kind="video" />}
+          <div class="media-foot"><span class="mono">Walkthrough by me{s.video ? ' · 2 min' : ''}</span>{s.video?.note && <span class="mono muted">{s.video.note}</span>}</div>
         </div>
       </div>
       {mode === 'open' && (s.kpis || s.metric) && <div class="kt-strip">{(s.kpis ?? [s.metric!]).map((k) => <KpiTile client:visible {...kpiProps(k)} />)}</div>}

@@ -25,6 +25,7 @@ export default {
     { label: 'Positive reply rate', sub: 'interested replies', source: 'Instantly · Smartlead', suffix: '%', decimals: 1, ranges: [{ name: '12W', points: [], labels: [] }] },
     { label: 'Meetings booked', sub: 'per month', source: 'CRM', decimals: 0, ranges: [{ name: '6M', points: [], labels: [] }] },
   ],
+  video: { src: 'video/signal-engine-walkthrough.mp4', poster: 'video/signal-engine-walkthrough.webp' },
   compare: {
     base: [
       { phase: 'Find', label: 'Bought list', tag: 'no timing', what: 'A static export from a contact database: companies that match an industry and a size.', wrong: 'Nothing on it says why now. The same list goes to every agency, and most companies on it have no reason to talk this month.' },

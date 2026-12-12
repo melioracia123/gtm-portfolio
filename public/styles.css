@@ -1239,3 +1239,4 @@ body{font-family:var(--body)}
   .fc-modal{margin:auto auto 0;max-width:100vw;max-height:88dvh}
   .fc-modal .fc-sheet{border-radius:22px 22px 0 0;max-height:88dvh}
 }
+.case-video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#0c0c0f;object-fit:cover}

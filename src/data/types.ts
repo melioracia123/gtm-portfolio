@@ -38,4 +38,5 @@ export interface System {
   result?: string[];
   broke?: string;
   loom?: string;
+  video?: { src: string; poster: string; note?: string }; // self-hosted walkthrough, paths under public/
 }
