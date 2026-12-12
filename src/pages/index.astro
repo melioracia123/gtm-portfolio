@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import PocketPortfolio from '../components/ui/pocket-portfolio';
 import ScatterList from '../components/ui/scatter-list';
 import PlanForm from '../components/ui/plan-form';
-import { site, offers, toolLayers, problems } from '../data/site';
+import { site, offers, toolLayers, problems, outcomes } from '../data/site';
 import { upwork } from '../data/cv';
 import fs from 'node:fs';
 import { logoFor } from '../data/logos';
@@ -121,8 +121,8 @@ const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
   </section>
 
   <section class="pk-scatter" aria-label="Problems I fix">
-    <ScatterList client:visible items={problems.map((p) => ({ title: `"${p.title}"`.replace(/-/g, '\u2011'), note: p.fix.replace(/-/g, '\u2011'), href: `${base}systems/?problem=${p.id}`, badges: badgesFor(p.id) }))}>
-      <h2 class="sl-head">Sound familiar? <span>Tap empty space to shuffle. Pick one to see what I built for it.</span></h2>
+    <ScatterList client:visible items={problems.map((p) => ({ title: `"${p.title}"`.replace(/-/g, '\u2011'), outcome: { key: p.outcome, label: outcomes[p.outcome] }, note: p.fix.replace(/-/g, '\u2011'), href: `${base}systems/?problem=${p.id}`, badges: badgesFor(p.id) }))}>
+      <h2 class="sl-head">Sound familiar? <span>Every fix does one of three things: brings in more revenue, gives your team time back or lowers your costs. Pick one to see what I built.</span></h2>
     </ScatterList>
   </section>
 

@@ -379,7 +379,7 @@ export function createElasticLayer(box: HTMLElement, canvas: HTMLCanvasElement, 
 
 gsap.registerPlugin(useGSAP);
 
-export type ScatterItem = { title: string; note?: string; href?: string; badges?: { name: string; logo: string }[] };
+export type ScatterItem = { title: string; outcome?: { key: string; label: string }; note?: string; href?: string; badges?: { name: string; logo: string }[] };
 
 type Props = {
   items: ScatterItem[];
@@ -546,6 +546,7 @@ export function ScatterList({ items, duration = 1, elastic = true, stretch = 1, 
           const body = (
             <>
               <span className="sl-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              {it.outcome && <span className="sl-out" data-o={it.outcome.key}>{it.outcome.label}</span>}
               <span className="sl-title">{it.title}</span>
               {it.note && <span className="sl-note">{it.note}</span>}
               {it.badges?.length ? (

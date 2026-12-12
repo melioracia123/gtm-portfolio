@@ -44,17 +44,19 @@ export const lenses = [
 ] as const;
 
 // Problems in the buyer's words. Order = demand from the Dec 2026 buyer research.
+// outcome: what the fix mainly does for the client. revenue = more money in, time = hours back, cost = money saved.
+export const outcomes = { revenue: 'More revenue', time: 'Time back', cost: 'Lower cost' } as const;
 export const problems = [
-  { id: 'connect', title: "Our tools don't talk to each other", fix: 'One integration layer between CRM, enrichment, sequencers and the rest, with error handling.' },
-  { id: 'agents', title: 'We want AI agents doing parts of the work', fix: 'AI steps inside real workflows, with guardrails and a human in the loop where it matters.' },
-  { id: 'numbers', title: "Leadership can't trust the numbers", fix: 'Reports built from clean source data, sent on a schedule, with alerts when something breaks.' },
-  { id: 'inbound', title: "Inbound leads aren't captured or worked", fix: 'Visitor and form capture, enrichment with phone, email and context, then routing and personalised follow-up.' },
-  { id: 'crm', title: 'Our CRM is a mess', fix: 'Lifecycle stages, properties, dedupe and ownership rules your team actually follows.' },
-  { id: 'lists', title: 'Reps build lists and research leads by hand', fix: 'Enrichment waterfalls and research agents that hand reps a ready list.' },
-  { id: 'signals', title: "We can't tell who's in-market right now", fix: 'Signals like hiring, funding and website visits, turned into timed outreach.' },
-  { id: 'spam', title: 'Our emails land in spam', fix: 'Domains, mailboxes, SPF, DKIM, DMARC, warm-up and blocklist monitoring.' },
-  { id: 'generic', title: 'Our messaging is generic', fix: 'Personalisation from real research: first lines, landing pages, video and voice.' },
-  { id: 'speed', title: 'New leads sit unassigned', fix: 'Routing rules, SLAs and instant alerts so nobody waits.' },
+  { id: 'connect', outcome: 'cost', title: "Our tools don't talk to each other", fix: 'One integration layer between CRM, enrichment, sequencers and the rest, with error handling.' },
+  { id: 'agents', outcome: 'cost', title: 'We want AI agents doing parts of the work', fix: 'AI steps inside real workflows, with guardrails and a human in the loop where it matters.' },
+  { id: 'numbers', outcome: 'time', title: "Leadership can't trust the numbers", fix: 'Reports built from clean source data, sent on a schedule, with alerts when something breaks.' },
+  { id: 'inbound', outcome: 'revenue', title: "Inbound leads aren't captured or worked", fix: 'Visitor and form capture, enrichment with phone, email and context, then routing and personalised follow-up.' },
+  { id: 'crm', outcome: 'time', title: 'Our CRM is a mess', fix: 'Lifecycle stages, properties, dedupe and ownership rules your team actually follows.' },
+  { id: 'lists', outcome: 'time', title: 'Reps build lists and research leads by hand', fix: 'Enrichment waterfalls and research agents that hand reps a ready list.' },
+  { id: 'signals', outcome: 'revenue', title: "We can't tell who's in-market right now", fix: 'Signals like hiring, funding and website visits, turned into timed outreach.' },
+  { id: 'spam', outcome: 'revenue', title: 'Our emails land in spam', fix: 'Domains, mailboxes, SPF, DKIM, DMARC, warm-up and blocklist monitoring.' },
+  { id: 'generic', outcome: 'revenue', title: 'Our messaging is generic', fix: 'Personalisation from real research: first lines, landing pages, video and voice.' },
+  { id: 'speed', outcome: 'revenue', title: 'New leads sit unassigned', fix: 'Routing rules, SLAs and instant alerts so nobody waits.' },
 ] as const;
 
 export type ProblemId = (typeof problems)[number]['id'];
