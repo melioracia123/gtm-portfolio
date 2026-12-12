@@ -1,0 +1,45 @@
+---
+// Prev / next arrows that walk a visitor through the site in one fixed order, so nobody gets lost.
+// Main tour: Home → Systems → Toolkit → About → CV → back Home.
+// Case files sit inside Systems: Systems → case 1 → … → last case → Toolkit.
+// Wide screens get fixed arrows in the side gutters; every screen gets a prev/next row at the end of the page.
+import { flagships } from '../data';
+const base = import.meta.env.BASE_URL;
+type Stop = { t: string; h: string; step?: string };
+const tour: Stop[] = [
+  { t: 'Home', h: base },
+  { t: 'Systems', h: `${base}systems/` },
+  { t: 'Toolkit', h: `${base}toolkit/` },
+  { t: 'About', h: `${base}about/` },
+  { t: 'CV', h: `${base}cv/` },
+];
+const norm = (p: string) => (p.endsWith('/') ? p : p + '/');
+const here = norm(Astro.url.pathname);
+let prev: Stop | undefined;
+let next: Stop | undefined;
+let where = '';
+const ti = tour.findIndex((s) => norm(s.h) === here);
+const ci = flagships.findIndex((s) => norm(`${base}systems/${s.slug}/`) === here);
+const caseStop = (i: number): Stop => ({ t: flagships[i].title, h: `${base}systems/${flagships[i].slug}/`, step: `Case ${i + 1} of ${flagships.length}` });
+if (ci >= 0) {
+  prev = ci > 0 ? caseStop(ci - 1) : tour[1];
+  next = ci < flagships.length - 1 ? caseStop(ci + 1) : tour[2];
+  where = `Case ${ci + 1} of ${flagships.length}`;
+} else if (ti >= 0) {
+  prev = ti > 0 ? tour[ti - 1] : undefined;
+  next = ti === 1 && flagships.length ? caseStop(0) : tour[(ti + 1) % tour.length];
+  if (ti === tour.length - 1) next = { ...tour[0], t: 'Back to start' };
+}
+const chev = (d: 'l' | 'r') => d === 'l' ? '<path d="M10 4 5 9l5 5"/><path class="pa-shaft" d="M5 9h12"/>' : '<path d="m8 4 5 5-5 5"/><path class="pa-shaft" d="M13 9H1"/>';
+---
+{(prev || next) && <>
+  <nav class="pa-side" aria-label="Page by page">
+    {prev && <a class="pa pa-l" href={prev.h} aria-label={`Previous: ${prev.t}`}><span class="pa-ic"><svg viewBox="0 0 18 18" aria-hidden="true" set:html={chev('l')} /></span><span class="pa-tx"><small>{prev.step ?? 'Previous'}</small>{prev.t}</span></a>}
+    {next && <a class="pa pa-r" href={next.h} aria-label={`Next: ${next.t}`}><span class="pa-tx"><small>{next.step ?? 'Next'}</small>{next.t}</span><span class="pa-ic"><svg viewBox="0 0 18 18" aria-hidden="true" set:html={chev('r')} /></span></a>}
+  </nav>
+  <nav class="wrap pa-row" aria-label="Previous and next page">
+    {prev ? <a class="pa-card" href={prev.h}><small>← {prev.step ?? 'Previous'}</small><b>{prev.t}</b></a> : <span></span>}
+    {where && <span class="pa-where">{where}</span>}
+    {next && <a class="pa-card pa-card-r" href={next.h}><small>{next.step ?? 'Next'} →</small><b>{next.t}</b></a>}
+  </nav>
+</>}

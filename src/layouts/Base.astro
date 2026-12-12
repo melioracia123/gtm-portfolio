@@ -2,6 +2,7 @@
 import { site } from '../data/site';
 import { ClientRouter } from 'astro:transitions';
 import { flagships } from '../data';
+import PageArrows from '../components/PageArrows.astro';
 const { title = `${site.name} · ${site.role}`, description = site.sub, active = '', bare = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 // Desktop menu: three sections that open into one morphing panel. Phones keep the plain scrollable link row.
@@ -102,6 +103,7 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
     </div>
   </header>}
   <main><slot /></main>
+  <PageArrows />
   {!bare && <footer class="wrap foot">
     <span>© {new Date().getFullYear()} {site.name}. All rights reserved. · {site.location}</span>
     <span><a href={site.linkedin}>LinkedIn</a> · <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={`${base}cv/`}>CV</a></span>
