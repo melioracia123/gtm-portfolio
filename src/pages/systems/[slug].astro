@@ -36,6 +36,9 @@ const base = import.meta.env.BASE_URL;
         </div>
       </div>
       {mode === 'open' && (s.kpis || s.metric) && <div class="kt-strip">{(s.kpis ?? [s.metric!]).map((k) => <KpiTile client:visible {...kpiProps(k)} />)}</div>}
+      {mode === 'open' && s.stats && (
+        <ul class="st-strip reveal" aria-label="More numbers">{s.stats.map((x) => <li title={x.source}><b>{x.value}</b><span>{x.label}</span>{x.source && <small>{x.source}</small>}</li>)}</ul>
+      )}
       {mode === 'open' && s.conversion?.some((c) => c.ranges.some((r) => r.points.length > 1)) && (
         <div class="cc-strip">{s.conversion.filter((c) => c.ranges.some((r) => r.points.length > 1)).map((c) => <ChartCard client:visible {...c} ranges={c.ranges.filter((r) => r.points.length > 1)} />)}</div>
       )}
@@ -85,7 +88,7 @@ const base = import.meta.env.BASE_URL;
       </section>
     ) : null}
     <div id="unlocked"></div>
-    {mode === 'open' && s.shots && <section class="block"><h2>Screens <span class="muted">· {s.shotsNote ? 'illustrations' : 'names blurred'}</span></h2><div class="shots">{s.shots.map((c) => <figure><Slot label={c} /><figcaption>{s.shotsNote ?? c}</figcaption></figure>)}</div></section>}
+    {mode === 'open' && s.shots && <section class="block"><h2>Screens <span class="muted">· {s.shotsNote ? 'illustrations' : 'names blurred'}</span></h2><div class="shots">{s.shots.slice(s.panel ? 1 : 0).map((c) => <figure><Slot label={c} /><figcaption>{s.shotsNote ?? c}</figcaption></figure>)}</div></section>}
   </article>
   <script>
     document.addEventListener('astro:page-load', () => {

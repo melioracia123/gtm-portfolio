@@ -203,7 +203,7 @@ export function KpiTile({
               </span>
             )}
           </div>
-          <p className="kt-caption">
+          <p className={`kt-caption${!point && !isEmpty ? ' wrap' : ''}`} title={!point && !isEmpty ? source : undefined}>
             {point ? point.label : isEmpty
               ? <><span className="tbc">{pendingNote}</span>{source && <span>{source}</span>}</>
               : [deltaLabel, source].filter(Boolean).join(' · ')}

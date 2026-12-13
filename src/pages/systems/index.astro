@@ -31,7 +31,7 @@ const lcount = (id: string) => id === 'all' ? systems.length : systems.filter((s
     </aside>
     <div class="ex-list" id="ex-list">
       {data.map((s, i) => (
-        <button class="glass ex-row" data-i={i} data-problems={s.problems.join(' ')} data-lenses={s.lenses.join(' ')} aria-pressed={i === 0 ? 'true' : 'false'}>
+        <button class="glass ex-row" data-i={i} data-slug={s.slug} data-problems={s.problems.join(' ')} data-lenses={s.lenses.join(' ')} aria-pressed={i === 0 ? 'true' : 'false'}>
           <div class="ex-row-main">
             <span class="mono">{[s.client, s.period].filter(Boolean).join(' · ')}{s.locked === true ? ' · locked' : s.locked ? ' · part locked' : ''}</span>
             <b>{s.title}</b>
@@ -100,7 +100,10 @@ const lcount = (id: string) => id === 'all' ? systems.length : systems.filter((s
       if (matchMedia('(max-width: 1100px)').matches) det.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }));
     const q = new URLSearchParams(location.search).get('problem');
-    if (q) document.querySelector(`#f-problem [data-v="${CSS.escape(q)}"]`)?.click(); else show(0);
+    const pick = document.querySelector(`.ex-row[data-slug="${CSS.escape(new URLSearchParams(location.search).get('case') ?? '')}"]`);
+    if (q) document.querySelector(`#f-problem [data-v="${CSS.escape(q)}"]`)?.click();
+    else if (pick) { show(pick.dataset.i); pick.scrollIntoView({ block: 'center' }); }
+    else show(0);
     });
   </script>
 </Base>

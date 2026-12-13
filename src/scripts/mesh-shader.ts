@@ -280,7 +280,9 @@ export function mountMesh(canvas: HTMLCanvasElement) {
 
   // Pointer in -1..1 canvas space, y up; presence eases in and out so the swirl never pops.
   let mx = 0, my = 0, tx = 0, ty = 0, pres = 0, want = 0;
-  const fine = matchMedia('(pointer: fine)').matches;
+  // Video mode (?video in the URL, used only when recording walkthroughs): the light holds still and ignores the cursor.
+  const video = new URLSearchParams(location.search).has('video');
+  const fine = matchMedia('(pointer: fine)').matches && !video;
   if (fine) {
     addEventListener('pointermove', (e) => { tx = (e.clientX / innerWidth) * 2 - 1; ty = -((e.clientY / innerHeight) * 2 - 1); if (!want) { mx = tx; my = ty; } want = 1; }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { want = 0; });
@@ -292,7 +294,7 @@ export function mountMesh(canvas: HTMLCanvasElement) {
   };
   size(); addEventListener('resize', size);
 
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = video || matchMedia('(prefers-reduced-motion: reduce)').matches;
   let raf = 0, last = performance.now(), secs = 0;
   const frame = (now: number) => {
     secs += Math.min(0.1, (now - last) / 1000); last = now;

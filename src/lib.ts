@@ -176,19 +176,25 @@ export function kpiTileHtml(k: Kpi) {
 }
 
 // The case body as an HTML string, so locked cases can be encrypted whole.
+// Same markup as Slot.astro, for HTML built here.
+const slotHtml = (label: string) => `<div class="slot" style="aspect-ratio:16/9" role="img" aria-label="Placeholder: ${esc(label)}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM8.5 10.5a1.5 1.5 0 1 0 0-.01M21 16l-5-5-9 8"/></svg><span>${esc(label)}</span></div>`;
 export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'): string {
   const pub = `
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${mark(s.problem)}</p></section>` : ''}
+  ${s.beforeAfter?.length ? `<section class="block"><h2>Before and after</h2><div class="ba glass reveal"><div class="ba-h"><span>Before</span><span>After</span></div>${s.beforeAfter.map((r) => `<div class="ba-row"><p class="ba-b"><span class="sr">Before: </span>${mark(r.before)}</p><span class="ba-arrow" aria-hidden="true">→</span><p class="ba-a"><span class="sr">After: </span>${mark(r.after)}</p></div>`).join('')}</div></section>` : ''}
   ${signals(s)}
-  ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· ${s.compare ? 'typical outbound vs the signal engine, open any step' : 'open any step'}</span></h2>${workflow(s)}</section>` : ''}`;
+  ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· ${s.compare ? 'typical outbound vs the signal engine, open any step' : 'open any step'}</span></h2>${workflow(s)}</section>` : ''}
+  ${s.panel ? `<section class="block"><h2>${esc(s.panel.title)}</h2><div class="cp glass"><p>${mark(s.panel.body)}</p>${s.shots?.[0] ? `<figure>${slotHtml(s.shots[0])}<figcaption>${esc(s.shotsNote ?? s.shots[0])}</figcaption></figure>` : ''}</div></section>` : ''}`;
   const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map(kpiTileHtml).join('');
   const priv = `
   ${part !== 'all' && kpis ? `<section class="block"><h2>Numbers</h2><div class="kt-strip">${kpis}</div></section>` : ''}
   ${s.decisions ? `<section class="block"><h2>Decisions that mattered</h2><div class="grid2">${s.decisions.map((d) => `<div class="glass card"><span class="label">Decision</span><h3>${esc(d.title)}</h3><p>${esc(d.why)}</p></div>`).join('')}</div></section>` : ''}
   ${s.result?.length ? `<section class="block"><h2>Result</h2><div class="glass card"><ul class="list">${s.result.map((r) => `<li>${mark(r)}</li>`).join('')}</ul></div></section>` : ''}
-  ${s.broke ? `<section class="block"><h2>What broke, and what I changed</h2><div class="glass card broke"><p>${mark(s.broke)}</p></div></section>` : ''}
+  ${s.broke ? `<section class="block"><h2>What broke, and what I changed</h2><div class="glass card broke">${Array.isArray(s.broke) ? `<ol class="broke-list">${s.broke.map((b) => { const k = b.indexOf('. '); return `<li>${k > 0 ? `<b>${mark(b.slice(0, k + 1))}</b> ${mark(b.slice(k + 2))}` : mark(b)}</li>`; }).join('')}</ol>` : `<p>${mark(s.broke)}</p>`}</div></section>` : ''}
+  ${s.next ? `<section class="block"><h2>What's next</h2><div class="glass card next"><p>${mark(s.next)}</p></div></section>` : ''}
+  ${s.related ? `<section class="block"><p class="related glass">${mark(s.related.text)} <a href="${BASE}systems/?case=${encodeURIComponent(s.related.slug)}">${esc(s.related.label)} →</a></p></section>` : ''}
   ${s.quote ? `<section class="block"><figure class="glass case-quote"><blockquote>“${esc(s.quote.text)}”</blockquote><figcaption>${esc(s.quote.who)}</figcaption></figure></section>` : ''}
-  ${part !== 'all' && s.shots ? `<section class="block"><h2>Screens</h2><div class="shots">${s.shots.map((c) => `<figure><div class="slot" style="aspect-ratio:16/9">${esc(c)}</div><figcaption>${esc(s.shotsNote ?? c)}</figcaption></figure>`).join('')}</div></section>` : ''}`;
+  ${part !== 'all' && s.shots ? `<section class="block"><h2>Screens</h2><div class="shots">${s.shots.slice(s.panel ? 1 : 0).map((c) => `<figure>${slotHtml(c)}<figcaption>${esc(s.shotsNote ?? c)}</figcaption></figure>`).join('')}</div></section>` : ''}`;
   return part === 'public' ? pub : part === 'private' ? priv : pub + priv;
 }
 
