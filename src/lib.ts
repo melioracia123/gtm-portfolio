@@ -185,7 +185,7 @@ export const shotHtml = (sh: string | Shot, note?: string) => typeof sh === 'str
 export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'): string {
   const pub = `
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${mark(s.problem)}</p></section>` : ''}
-  ${s.beforeAfter?.length ? `<section class="block"><h2>Before and after</h2><div class="ba glass reveal"><div class="ba-h"><span>Before</span><span>After</span></div>${s.beforeAfter.map((r) => `<div class="ba-row"><p class="ba-b"><span class="sr">Before: </span>${mark(r.before)}</p><span class="ba-arrow" aria-hidden="true">→</span><p class="ba-a"><span class="sr">After: </span>${mark(r.after)}</p></div>`).join('')}</div></section>` : ''}
+  ${s.beforeAfter?.length ? `<section class="block"><h2>Before and after</h2><div class="ba reveal"><div class="ba-h" aria-hidden="true"><span></span><span>Before</span><span></span><span>After</span></div>${s.beforeAfter.map((r) => `<div class="ba-row glass">${r.topic ? `<h3 class="ba-t">${esc(r.topic)}</h3>` : '<span></span>'}<p class="ba-b"><span class="sr">Before: </span>${mark(r.before)}</p><span class="ba-arrow" aria-hidden="true">→</span><p class="ba-a"><span class="sr">After: </span>${mark(r.after)}</p></div>`).join('')}</div></section>` : ''}
   ${signals(s)}
   ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· ${s.compare ? 'typical outbound vs the signal engine, open any step' : 'open any step'}</span></h2>${workflow(s)}</section>` : ''}
   ${s.panel ? `<section class="block"><h2>${esc(s.panel.title)}</h2><div class="cp glass"><p>${mark(s.panel.body)}</p>${s.shots?.[0] ? shotHtml(s.shots[0], s.shotsNote) : ''}</div></section>` : ''}`;

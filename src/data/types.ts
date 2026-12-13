@@ -39,7 +39,7 @@ export interface System {
   result?: string[];
   broke?: string | string[];  // a list renders as separate stories; each one's first sentence is its title
   stats?: { value: string; label: string; source?: string }[]; // small strip under the KPI tiles
-  beforeAfter?: { before: string; after: string }[];          // shown above the diagram
+  beforeAfter?: { topic?: string; before: string; after: string }[];          // shown above the diagram
   panel?: { title: string; body: string };                     // e.g. "What the owner sees"; uses shots[0] as its screen
   next?: string;                                               // "What's next"
   related?: { text: string; label: string; slug: string };     // a linked card on the Systems page

@@ -1,6 +1,6 @@
-This is the outreach system I run for an SEO link-building company. Eight managers, two offices, more than two hundred sending mailboxes. And bounce stayed under one percent, six send days in a row.
+This is the outreach system I run for an SEO link-building company. Eight managers, two offices, more than two hundred sending mailboxes. More than eight percent of the sites we contact reply.
 
-When I started, every manager logged in to separate Google inboxes. Every email was written by hand, and every reply was copied into a spreadsheet. Now each manager has their own campaigns, sending from warmed, healthy mailboxes, and the CRM syncs every night.
+When I started, managers searched for sites by hand, and logged in to separate Google inboxes. Every email was written by hand, and every reply was copied into a spreadsheet. Now each manager has their own campaigns, sending from warmed, healthy mailboxes, and the CRM syncs every night.
 
 Here's how it works. First, we find sites with real traffic, and check each one against a master list of over a hundred thousand domains. So two managers never email the same person.
 
