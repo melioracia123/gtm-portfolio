@@ -97,6 +97,12 @@ export default {
   ],
   next: "Building now: thread evacuation. Trust with a publisher lives in the email thread. When a mailbox's reputation drops, its valuable conversations have to move to a healthy mailbox without losing the history. That's the piece I'm working on next.",
   related: { text: 'The email finder is its own tool, with a sign-up page so managers and clients can upload domains themselves.', label: 'See it as its own case', slug: 'chrome-extension-mcp' },
-  shots: ['Owner control panel', 'Sender lifecycle board', 'Bounce by gateway', 'Reply labelled by AI'],
-  shotsNote: 'Illustration · sample data',
+  shots: [
+    { src: 'shots/outreach-ops-owner-overview.webp', caption: 'One card per manager: open conversations, resolved, prices agreed, deals', alt: 'Airtable overview with a card per manager showing open conversations, resolved percentage, price-agreed rate, publishers and an action plan. Names are pixelated.' },
+    { src: 'shots/outreach-ops-senders-need-action.webp', caption: 'Mailboxes that need action, each with its campaign role, bounce and reply rate', alt: 'Airtable table of sending mailboxes marked Declining, Burned or Doomed, with campaign role, bounce rate, reply rate and emails sent in 30 days. Campaigns and domains are pixelated.' },
+    { src: 'shots/outreach-ops-bounce-log.webp', caption: 'Bounce log: every bounce with its cause, whose fault it is, and the fix', alt: 'Airtable bounce log listing each bounce with its kind, whose fault it is, what it means and the fix. Mailboxes and recipients are pixelated.' },
+    { src: 'shots/outreach-ops-campaign-leads.webp', caption: 'Lead runway per campaign, with refill and low-sending alerts', alt: 'Airtable dashboard asking whether campaigns have enough leads, with leads not started, sending days left, reply and bounce rates, and an alert per campaign. Campaign and manager names are pixelated.' },
+    { src: 'shots/outreach-ops-publishers.webp', caption: 'Publisher inventory by quality, freshness and price', alt: 'Airtable table of publishers with quality, freshness, price and Semrush traffic. Domains are pixelated.' },
+  ],
+  shotsNote: 'Real screen · names hidden',
 } satisfies System;

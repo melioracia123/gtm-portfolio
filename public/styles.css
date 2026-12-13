@@ -1291,3 +1291,13 @@ body{font-family:var(--body)}
 }
 .kt-caption.wrap{display:block;white-space:normal;line-height:1.45;padding:0}
 @media (max-width:560px){.st-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.st-strip li{border-top:1px solid var(--line);margin-top:-1px;padding:12px 14px}.st-strip b{font-size:20px}}
+/* Real screenshots: click opens full size */
+.shot{margin:0}
+.shot a{display:block;border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--line);background:#fff;transition:border-color .2s,transform .3s var(--ease)}
+.shot a:hover{border-color:rgb(var(--acc-rgb) / .5);transform:translateY(-2px)}
+.shot a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{margin-top:8px;display:flex;flex-direction:column;gap:3px}
+.shot figcaption span{font-size:14px;color:#B4B8C0;line-height:1.45}
+.shot figcaption small{font:500 11px 'JetBrains Mono';color:var(--mute)}
+.shots:has(.shot){grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}

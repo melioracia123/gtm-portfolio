@@ -1,5 +1,5 @@
 import { webcrypto as crypto } from 'node:crypto';
-import type { System } from './data/types';
+import type { System, Shot } from './data/types';
 import { problems } from './data/site';
 import { logoFor } from './data/logos';
 
@@ -178,13 +178,17 @@ export function kpiTileHtml(k: Kpi) {
 // The case body as an HTML string, so locked cases can be encrypted whole.
 // Same markup as Slot.astro, for HTML built here.
 const slotHtml = (label: string) => `<div class="slot" style="aspect-ratio:16/9" role="img" aria-label="Placeholder: ${esc(label)}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM8.5 10.5a1.5 1.5 0 1 0 0-.01M21 16l-5-5-9 8"/></svg><span>${esc(label)}</span></div>`;
+// A screen: the real image (opens full size) or an empty placeholder.
+export const shotHtml = (sh: string | Shot, note?: string) => typeof sh === 'string'
+  ? `<figure>${slotHtml(sh)}<figcaption>${esc(note ?? sh)}</figcaption></figure>`
+  : `<figure class="shot"><a href="${BASE}${esc(sh.src)}" target="_blank" rel="noopener" aria-label="${esc(sh.caption)}, open full size"><img src="${BASE}${esc(sh.src)}" alt="${esc(sh.alt)}" loading="lazy" decoding="async"></a><figcaption><span>${esc(sh.caption)}</span>${note ? `<small>${esc(note)}</small>` : ''}</figcaption></figure>`;
 export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'): string {
   const pub = `
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${mark(s.problem)}</p></section>` : ''}
   ${s.beforeAfter?.length ? `<section class="block"><h2>Before and after</h2><div class="ba glass reveal"><div class="ba-h"><span>Before</span><span>After</span></div>${s.beforeAfter.map((r) => `<div class="ba-row"><p class="ba-b"><span class="sr">Before: </span>${mark(r.before)}</p><span class="ba-arrow" aria-hidden="true">→</span><p class="ba-a"><span class="sr">After: </span>${mark(r.after)}</p></div>`).join('')}</div></section>` : ''}
   ${signals(s)}
   ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· ${s.compare ? 'typical outbound vs the signal engine, open any step' : 'open any step'}</span></h2>${workflow(s)}</section>` : ''}
-  ${s.panel ? `<section class="block"><h2>${esc(s.panel.title)}</h2><div class="cp glass"><p>${mark(s.panel.body)}</p>${s.shots?.[0] ? `<figure>${slotHtml(s.shots[0])}<figcaption>${esc(s.shotsNote ?? s.shots[0])}</figcaption></figure>` : ''}</div></section>` : ''}`;
+  ${s.panel ? `<section class="block"><h2>${esc(s.panel.title)}</h2><div class="cp glass"><p>${mark(s.panel.body)}</p>${s.shots?.[0] ? shotHtml(s.shots[0], s.shotsNote) : ''}</div></section>` : ''}`;
   const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map(kpiTileHtml).join('');
   const priv = `
   ${part !== 'all' && kpis ? `<section class="block"><h2>Numbers</h2><div class="kt-strip">${kpis}</div></section>` : ''}
@@ -194,7 +198,7 @@ export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'):
   ${s.next ? `<section class="block"><h2>What's next</h2><div class="glass card next"><p>${mark(s.next)}</p></div></section>` : ''}
   ${s.related ? `<section class="block"><p class="related glass">${mark(s.related.text)} <a href="${BASE}systems/?case=${encodeURIComponent(s.related.slug)}">${esc(s.related.label)} →</a></p></section>` : ''}
   ${s.quote ? `<section class="block"><figure class="glass case-quote"><blockquote>“${esc(s.quote.text)}”</blockquote><figcaption>${esc(s.quote.who)}</figcaption></figure></section>` : ''}
-  ${part !== 'all' && s.shots ? `<section class="block"><h2>Screens</h2><div class="shots">${s.shots.slice(s.panel ? 1 : 0).map((c) => `<figure>${slotHtml(c)}<figcaption>${esc(s.shotsNote ?? c)}</figcaption></figure>`).join('')}</div></section>` : ''}`;
+  ${part !== 'all' && s.shots ? `<section class="block"><h2>Screens</h2><div class="shots">${s.shots.slice(s.panel ? 1 : 0).map((c) => shotHtml(c, s.shotsNote)).join('')}</div></section>` : ''}`;
   return part === 'public' ? pub : part === 'private' ? priv : pub + priv;
 }
 
