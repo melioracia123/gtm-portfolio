@@ -1,0 +1,21 @@
+This is the outreach system I run for an SEO link-building company. Eight managers, two offices, more than two hundred sending mailboxes. And bounce stayed under one percent, six send days in a row.
+
+When I started, every manager logged in to separate Google inboxes. Every email was written by hand, and every reply was copied into a spreadsheet. Now each manager has their own campaigns, sending from warmed, healthy mailboxes, and the CRM syncs every night.
+
+Here's how it works. First, we find sites with real traffic, and check each one against a master list of over a hundred thousand domains. So two managers never email the same person.
+
+Then a tool I built finds the email on the website and verifies it. No verified email, no send.
+
+Every new mailbox warms up for about three weeks, then joins a campaign on its own.
+
+Every night, each sender gets a health check. If one gets blacklisted, it's marked doomed, and a warm spare takes its place. So volume never drops.
+
+When replies come in, AI reads every one. It pulls out the price and suggests an answer. Managers negotiate. They don't sort the inbox.
+
+The owner sees all of it on one screen. Every manager, every mailbox, and every bounce, with the reason it happened.
+
+Things still break. One evening, bounce jumped to five percent. Instead of deleting leads, I checked every recipient's mail server. Most of them sat behind one company gateway that blocked our Gmail senders, but let Outlook through. So we moved only those leads, and kept the rest.
+
+Switching to cheaper mailboxes cut the cost per mailbox about six times. A publisher deal now costs about eight dollars. Next, I'm building a way to move a conversation to a healthy mailbox, so no publisher thread is ever lost.
+
+If your outreach depends on deliverability and a team, this is the kind of system I build. Book a call, or just send me an email. I'd love to hear what you're working on.
