@@ -24,7 +24,7 @@ export default {
   ],
   problem: 'Eight managers in two offices each worked from their own Google inboxes, logging in to every one separately. There were no campaigns: every email to a webmaster was written and sent by hand. The CRM was a spreadsheet, and every reply had to be copied into it manually. One bad list could burn a sending domain, and nobody would see it until replies dried up.',
   beforeAfter: [
-    { topic: 'Finding sites', before: 'Managers searched by hand for which domains and websites to contact', after: 'Majestic and Semrush find sites with real traffic, AI checks each site's topic and subtopics, and n8n runs the whole flow' },
+    { topic: 'Finding sites', before: 'Managers searched by hand for which domains and websites to contact', after: 'Majestic and Semrush find sites with real traffic, AI checks each site’s topic and subtopics, and n8n runs the whole flow' },
     { topic: 'Finding emails', before: 'Every website opened by hand to look for an email', after: 'Upload a CSV of domains and get back verified emails, pushed straight to campaigns' },
     { topic: 'Sending', before: 'Separate Google inboxes, every email written and sent by hand', after: 'Campaigns per manager in one sequencer, sending from warmed Gmail and Outlook mailboxes' },
     { topic: 'CRM', before: 'A spreadsheet, every reply copied in by hand', after: 'Airtable synced every night, with a panel inside the sequencer' },
@@ -32,7 +32,7 @@ export default {
   ],
   nodes: [
     { type: 'trigger', phase: 'Find', label: 'Find target sites', tool: 'Majestic · Semrush',
-      what: 'Seed domains go through backlink discovery, filtered by trust, topic and TLD. Semrush adds traffic by country, and AI checks each site's topic and subtopics so only relevant sites move on.',
+      what: 'Seed domains go through backlink discovery, filtered by trust, topic and TLD. Semrush adds traffic by country, and AI checks each site’s topic and subtopics so only relevant sites move on.',
       rule: 'Only sites with real traffic in the target countries move on.',
       example: 'travel-blog.example · topic: travel · TF 24 · traffic: UK, US',
       why: 'Better targets mean fewer emails for the same number of deals.' },
