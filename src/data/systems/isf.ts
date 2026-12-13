@@ -15,6 +15,7 @@ export default {
     { value: '~6×', label: 'cheaper per mailbox', source: 'Google Workspace ~$20 vs Inboxkit ~$3 per mailbox' },
     { value: '$8.12', label: 'cost per publisher deal', source: 'client cost tracking' },
   ],
+  video: { src: 'video/outreach-ops-walkthrough.mp4', poster: 'video/outreach-ops-walkthrough.webp' },
   metric: { value: '8.2%', label: 'of contacted sites replied', source: 'Smartlead, 7 of 8 live campaigns' },
   stats: [
     { value: '8', label: 'managers · 2 offices' },
