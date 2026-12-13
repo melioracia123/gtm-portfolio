@@ -1,10 +1,10 @@
-This is the outreach system I run for an SEO link-building company. Eight managers, two offices, more than two hundred sending mailboxes. More than eight percent of the sites we contact reply.
+This is the outreach system I run for an SEO link-building company. Eight managers, two offices, more than two hundred sending mailboxes. And more than eight percent of the sites we contact reply.
 
 When I started, managers searched for sites by hand, and logged in to separate Google inboxes. Every email was written by hand, and every reply was copied into a spreadsheet. Now each manager has their own campaigns, sending from warmed, healthy mailboxes, and the CRM syncs every night.
 
-Here's how it works. First, we find sites with real traffic, and check each one against a master list of over a hundred thousand domains. So two managers never email the same person.
+Here's how it works. Majestic and Semrush find sites with real traffic. AI checks each site's topic, so only relevant ones move on. Then every domain is checked against a master list of over a hundred thousand, so two managers never email the same person. n8n runs the whole flow.
 
-Then a tool I built finds the email on the website and verifies it. No verified email, no send.
+Next, a tool I built finds the email on the website and verifies it. No verified email, no send.
 
 Every new mailbox warms up for about three weeks, then joins a campaign on its own.
 
