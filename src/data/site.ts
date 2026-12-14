@@ -4,6 +4,8 @@ export const site = {
   role: 'Senior GTM Engineer & Growth Hacker',
   location: 'Tbilisi, Georgia',
   hook: ['The right buyers,', 'at the right moment.'],
+  // The second half of the hook rotates through these; each reads as one sentence with "The right buyers,". Keep them short so they fit one line on a phone.
+  hookRotate: ['at the right moment.', 'in your CRM.', 'in your inbox.', 'on your calendar.', 'in your pipeline.'],
   subShort: 'Signal, data, outreach and CRM systems. Built, automated, handed over.',
   sub: 'I build the signal, data, outreach and CRM systems that put the right people in front of your team, with the context to act. Then I automate the busywork around them.',
   bookingUrl: 'mailto:giorgiimeliqishvilii@gmail.com?subject=Intro%20call', // [CONFIRM] swap for your Cal.com or Calendly link

@@ -8,6 +8,7 @@ import { site, offers, toolLayers, problems, outcomes } from '../data/site';
 import { upwork } from '../data/cv';
 import fs from 'node:fs';
 import { logoFor } from '../data/logos';
+import HookRotate from '../components/ui/hook-rotate';
 import { flagships, cards } from '../data';
 const problemTitle = (id: string) => problems.find((p) => p.id === id)?.title;
 import { isPending } from '../lib';
@@ -49,26 +50,18 @@ const markOnly = new Set(['Upwork', 'Intelligent Resourcing']);
 const companies = ['Synder', 'ISF Digital', 'Signify', 'Velvetech', 'Hypergen', 'Innovecs', 'Social Boost', 'Gegidze', 'DistantJob', 'TrueLeads', 'Codification', 'Diversify World', 'Intelligent Resourcing']
   .map((name) => ({ name, logo: logoFile(name) ? base + logoFile(name) : undefined }));
 companies.splice(4, 0, { name: 'Upwork', logo: `${base}logos/upwork.svg`, note: upwork.every((u) => u.score === '5.0') ? '5.0 ★' : undefined } as any);
-const hook = `${site.hook[0]} ${site.hook[1]}`.split(' ');
 // Small tool badges that ride along with each problem in the scatter section.
 const problemTools: Record<string, string[]> = {
   connect: ['Make', 'n8n'], agents: ['Claude', 'OpenAI'], numbers: ['HubSpot', 'Looker Studio'], inbound: ['RB2B', 'Clay'], crm: ['HubSpot', 'Airtable'],
   lists: ['Clay', 'Apollo'], signals: ['Clay', 'Sales Navigator'], spam: ['Smartlead', 'Instantly'], generic: ['Lemlist', 'SendSpark'], speed: ['HubSpot', 'Slack'],
 };
 const badgesFor = (id: string) => (problemTools[id] ?? []).filter((t) => logoFor(t)).map((t) => ({ name: t, logo: `${base}logos/${logoFor(t)}` }));
-// Blurred tool logos floating around the intro hook; [tool, x %, y %, size px, blur px, opacity]
-const floaters = ([
-  ['HubSpot', 72, 14, 64, 1.2, .75], ['Claude', 84, 48, 72, 1, .8], ['Clay', 93, 18, 54, 2, .6], ['n8n', 95, 74, 58, 1.5, .65],
-  ['Smartlead', 75, 76, 50, 2, .6], ['Make', 58, 8, 44, 2.5, .5], ['Lemlist', 4, 14, 46, 2.5, .5], ['OpenAI', 6, 64, 50, 2, .55],
-  ['Apollo', 40, 92, 40, 3, .4], ['Airtable', 87, 94, 48, 2.5, .5],
-] as const).filter(([t]) => logoFor(t)).map(([t, x, y, s, b, o]) => ({ logo: `${base}logos/${logoFor(t)}`, x, y, s, b, o }));
 const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
 ---
 <Base bare>
   <section class="pk-intro" aria-label="Intro">
     <div class="pk-glow" aria-hidden="true"></div>
-    <div class="pk-float" aria-hidden="true">{floaters.map((f, i) => <span class="pk-fl" style={`left:${f.x}%;top:${f.y}%;--s:${f.s}px;--b:${f.b}px;--o:${f.o};--t:${8 + (i % 4) * 2}s;--dl:${-i * 1.3}s`}><img src={f.logo} alt="" loading="lazy" decoding="async"></span>)}</div>
-    <p class="pk-hook">{hook.map((w, i) => <><span class:list={['bf', { it: i >= site.hook[0].split(' ').length }]} style={`--d:${i + 1}`}>{w}</span>{' '}</>)}</p>
+    <p class="pk-hook">{site.hook[0].split(' ').map((w, i) => <><span class="bf" style={`--d:${i + 1}`}>{w}</span>{' '}</>)}<br><span class="bf pk-rot-in" style={`--d:${site.hook[0].split(' ').length + 1}`}><HookRotate client:load texts={site.hookRotate} /></span></p>
   </section>
 
   <div class="pk">
