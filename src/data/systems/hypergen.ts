@@ -9,6 +9,7 @@ export default {
   problems: ['agents', 'lists', 'generic', 'spam', 'connect'],
   tools: ['Claude', 'Claude Code', 'MCP servers', 'Clay', 'Claygent', 'Prospeo', 'MillionVerifier', 'ZeroBounce', 'PlusVibe', 'HubSpot'],
   status: 'Completed',
+  video: { src: 'video/agentic-gtm-stack-walkthrough.mp4', poster: 'video/agentic-gtm-stack-walkthrough.webp' },
   kpis: [
     { value: '3–4', label: 'clients running on the same stack', source: 'agency client roster, 2026' },
     { value: '4', label: 'sector campaigns launched in one afternoon', source: 'PlusVibe, 4 campaigns created within 3h15m, 28 Jul 2026' },
