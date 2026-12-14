@@ -3,7 +3,7 @@ import { TextRotate } from './text-rotate';
 
 // The changing half of the home headline. Starts on the first phrase (that is also what the server renders),
 // and stays still for visitors who ask for reduced motion.
-export default function HookRotate({ texts, interval = 2600 }: { texts: string[]; interval?: number }) {
+export default function HookRotate({ texts, interval = 2000 }: { texts: string[]; interval?: number }) {
   const [still, setStill] = useState(true);
   useEffect(() => {
     const mq = matchMedia('(prefers-reduced-motion: reduce)');

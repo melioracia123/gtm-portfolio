@@ -1315,4 +1315,8 @@ body{font-family:var(--body)}
 /* Home hook: the second half rotates; its letters slide up inside each word */
 .pk-rot-in{display:inline-block}
 .pk-rot{position:relative}
-.pk-rot-w{overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
+.pk-rot-w{overflow:hidden;padding:.04em .12em .3em;margin:-.04em -.12em -.3em}
+/* Home hook: both lines share one size, capped so the longest phrase (about 11.4em) stays on one line */
+.pk-intro{container-type:inline-size}
+.pk-intro .pk-hook{max-width:none;font-size:min(clamp(44px,7.4vw,104px),8.6cqw)}
+.pk-rot,.pk-rot .tr-wrap{flex-wrap:nowrap;white-space:nowrap}
