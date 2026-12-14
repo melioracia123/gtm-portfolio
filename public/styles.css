@@ -1329,7 +1329,7 @@ body{font-family:var(--body)}
 /* Copy test: the email-draft card (case 04) */
 .ct-cap{margin:-6px 0 16px;font-size:13px;color:var(--mute)}
 .ct-note{margin:14px 0 0;font-size:14px;color:#C9CCD3}
-.ui-ed{--s0:124 92 255;--s1:245 184 61;--s2:110 231 183;--ui-ed-ease:cubic-bezier(.22,1,.36,1);width:100%;max-width:640px;padding:6px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);container-type:inline-size}
+.ui-ed{--s0:124 92 255;--s1:245 184 61;--s2:110 231 183;--ui-ed-ease:cubic-bezier(.22,1,.36,1);width:100%;max-width:none;padding:6px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);container-type:inline-size}
 .ui-ed *,.ui-ed *::before,.ui-ed *::after{box-sizing:border-box}
 .ui-ed button{font:inherit;color:inherit;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ui-ed button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}

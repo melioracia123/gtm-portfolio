@@ -60,7 +60,7 @@ export function EmailDraft({ reference, account, status = 'A/B/C test', agent = 
       if (!m) return part;
       const k = m[1], s = sources[idx[k]];
       return (
-        <span key={i} className="ui-ed__var" data-s={idx[k] ?? 0} title={s ? `${s.label} · from ${s.from}` : k}>
+        <span key={i} className="ui-ed__var" data-s={idx[k] ?? 0} title={s ? `${s.label}, from ${s.from}` : k}>
           {raw ? part : c.values[k] ?? part}
         </span>
       );
@@ -103,7 +103,7 @@ export function EmailDraft({ reference, account, status = 'A/B/C test', agent = 
                         <li key={p.email}>
                           <button type="button" role="option" aria-selected={i === to} onClick={() => { setTo(i); setMenu(false); }}>
                             <span className="ui-ed__avatar" aria-hidden="true">{initials(p.name)}</span>
-                            <span className="ui-ed__menu-text">{p.name}<small>{Object.values(p.values).slice(1).join(' · ')}</small></span>
+                            <span className="ui-ed__menu-text">{p.name}<small>{Object.values(p.values).slice(1).join(', ')}</small></span>
                             {i === to && <svg className="ui-ed__tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" /></svg>}
                           </button>
                         </li>

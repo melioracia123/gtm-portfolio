@@ -90,7 +90,7 @@ export function ChartCard({ label, sub, source, prefix = '', suffix = '', decima
             {ranges.map((x, k) => <button type="button" key={x.name} aria-pressed={k === r} onClick={() => { setR(k); setAt(null); }}>{x.name}</button>)}
           </div>
         ) : <span />}
-        <span className="cc-status">{status && <><i aria-hidden="true" />{status} · </>}{range.labels[last]}</span>
+        <span className="cc-status">{status && <><i aria-hidden="true" />{status}, </>}{range.labels[last]}</span>
       </footer>
     </article>
   );

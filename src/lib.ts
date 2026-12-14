@@ -28,7 +28,7 @@ const toolChips = (tool: string) => tool.split(/\s*·\s*/).map((t) => {
 // Plain HTML, so locked cases can be encrypted whole. Steps without phase/what/rule fall back to `detail`.
 type Node = NonNullable<System['nodes']>[number];
 const pad2 = (n: number) => String(n).padStart(2, '0');
-const loopText = (l: NonNullable<Node['loopTo']>) => `↺ feeds back to step${l.steps.length > 1 ? 's' : ''} ${l.steps.join(' and ')} · ${esc(l.label)}`;
+const loopText = (l: NonNullable<Node['loopTo']>) => `↺ feeds back to step${l.steps.length > 1 ? 's' : ''} ${l.steps.join(' and ')}: ${esc(l.label)}`;
 const sec = (h: string, body?: string) => body ? `<div class="wf2-sec"><h4>${h}</h4><p>${mark(body)}</p></div>` : '';
 // The detail of one step, shown in the pop-up card. A compared case links each step to its typical counterpart.
 function pane(s: System, n: Node, i: number, total: number) {
@@ -187,7 +187,7 @@ export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'):
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${mark(s.problem)}</p>${s.agentic ? `<div class="agentic glass"><span class="label">What “agentic” means here</span><p>${mark(s.agentic)}</p></div>` : ''}</section>` : ''}
   ${s.beforeAfter?.length ? `<section class="block"><h2>Before and after</h2><div class="ba reveal"><div class="ba-h" aria-hidden="true"><span></span><span>Before</span><span></span><span>After</span></div>${s.beforeAfter.map((r) => `<div class="ba-row glass">${r.topic ? `<h3 class="ba-t">${esc(r.topic)}</h3>` : '<span></span>'}<p class="ba-b"><span class="sr">Before: </span>${mark(r.before)}</p><span class="ba-arrow" aria-hidden="true">→</span><p class="ba-a"><span class="sr">After: </span>${mark(r.after)}</p></div>`).join('')}</div></section>` : ''}
   ${signals(s)}
-  ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· ${s.compare ? 'typical outbound vs the signal engine, open any step' : 'open any step'}</span></h2>${workflow(s)}${s.strip ? `<div class="dstrip reveal"><span>${esc(s.strip.title)}</span><ul>${s.strip.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}</section>` : ''}
+  ${s.nodes ? `<section class="block"><h2>The system <span class="muted">${s.compare ? 'typical outbound vs the signal engine, open any step' : 'open any step'}</span></h2>${workflow(s)}${s.strip ? `<div class="dstrip reveal"><span>${esc(s.strip.title)}</span><ul>${s.strip.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}</section>` : ''}
   ${s.copyTest ? '<!--copytest-->' : ''}
   ${s.panel ? `<section class="block"><h2>${esc(s.panel.title)}</h2><div class="cp glass"><p>${mark(s.panel.body)}</p>${s.shots?.[0] ? shotHtml(s.shots[0], s.shotsNote) : ''}</div></section>` : ''}`;
   const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map(kpiTileHtml).join('');

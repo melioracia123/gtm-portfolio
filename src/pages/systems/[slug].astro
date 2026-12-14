@@ -28,14 +28,14 @@ const ct = s.copyTest;
         <div>
           <h1>{s.title}</h1>
           <p class="lead">{s.oneLine}</p>
-          <p class="case-meta">{[s.client, s.period, s.status].filter(Boolean).join(' · ')}</p>
+          <p class="case-meta">{[s.client, s.period, s.status].filter(Boolean).join(', ')}</p>
           <div class="tags">{s.tools.map((t) => <Tool t={t} />)}</div>
           <div class="chips" style="margin-top:14px">{s.problems.map((p) => <a class="chip" href={`${base}#problems`} style="text-decoration:none">"{problemTitle(p)}"</a>)}</div>
         </div>
         <div class="glass media-card">
           {s.video ? <video class="case-video" controls playsinline preload="none" poster={`${base}${s.video.poster}`} aria-label="Video walkthrough"><source src={`${base}${s.video.src}`} type="video/mp4" /></video>
             : s.loom ? <iframe src={s.loom} title="Video walkthrough" allowfullscreen loading="lazy" style="aspect-ratio:16/9;width:100%;border:0;border-radius:14px"></iframe> : <Slot label="Video walkthrough · 2 to 3 min" kind="video" />}
-          <div class="media-foot"><span class="mono">Walkthrough by me{s.video ? ' · 2 min' : ''}</span>{s.video?.note && <span class="mono muted">{s.video.note}</span>}</div>
+          <div class="media-foot"><span class="mono">Walkthrough by me{s.video ? ', 2 min' : ''}</span>{s.video?.note && <span class="mono muted">{s.video.note}</span>}</div>
         </div>
       </div>
       {mode === 'open' && (s.kpis || s.metric) && <div class="kt-strip">{(s.kpis ?? [s.metric!]).map((k) => <KpiTile client:visible {...kpiProps(k)} />)}</div>}
@@ -67,7 +67,7 @@ const ct = s.copyTest;
     {bodyA && <div set:html={bodyA} />}
     {ct && bodyB !== undefined && publicBody.includes('<!--copytest-->') && (
       <section class="block">
-        <h2>{ct.title} <span class="muted">· sample</span></h2>
+        <h2>{ct.title} <span class="muted">sample</span></h2>
         <p class="ct-cap">{ct.caption}</p>
         <EmailDraft client:visible reference={ct.reference} account={ct.account} agent={ct.agent} contacts={ct.contacts} variants={ct.variants} sources={ct.sources} />
         {ct.note && <p class="ct-note">{ct.note}</p>}
@@ -100,7 +100,7 @@ const ct = s.copyTest;
       </section>
     ) : null}
     <div id="unlocked"></div>
-    {mode === 'open' && s.shots && s.shots.length > (s.panel ? 1 : 0) && <section class="block"><h2>Screens <span class="muted">· {s.shots.some((x) => typeof x !== 'string') ? 'real, names hidden' : s.shotsNote ? 'illustrations' : 'names blurred'}</span></h2><div class="shots" set:html={s.shots.slice(s.panel ? 1 : 0).map((c) => shotHtml(c, s.shotsNote)).join('')} /></section>}
+    {mode === 'open' && s.shots && s.shots.length > (s.panel ? 1 : 0) && <section class="block"><h2>Screens <span class="muted">{s.shots.some((x) => typeof x !== 'string') ? 'real, names hidden' : s.shotsNote ? 'illustrations' : 'names blurred'}</span></h2><div class="shots" set:html={s.shots.slice(s.panel ? 1 : 0).map((c) => shotHtml(c, s.shotsNote)).join('')} /></section>}
   </article>
   <script>
     document.addEventListener('astro:page-load', () => {
