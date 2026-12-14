@@ -4,7 +4,7 @@ export default {
   tier: 'flagship', order: 4,
   title: 'Multi-client outbound, run by AI agents',
   oneLine: 'For an outbound agency I set up Claude agents, connected to our data and sending tools through MCP, to run campaigns for 3–4 clients and many ICPs at once. Lead volume never dropped, copy was always being tested, and I approved every list.',
-  client: 'Outbound agency with 3–4 clients, from M&A advisory firms to e-commerce brands with enterprise sales',
+  client: 'Outbound agency, 3–4 clients',
   lenses: ['ai', 'gtm'],
   problems: ['agents', 'lists', 'generic', 'spam', 'connect'],
   tools: ['Claude', 'Claude Code', 'MCP servers', 'Clay', 'Claygent', 'Prospeo', 'MillionVerifier', 'ZeroBounce', 'PlusVibe', 'HubSpot'],
