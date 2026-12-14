@@ -1320,3 +1320,16 @@ body{font-family:var(--body)}
 .pk-intro{container-type:inline-size}
 .pk-intro .pk-hook{max-width:none;font-size:min(clamp(44px,7.4vw,104px),8.6cqw)}
 .pk-rot,.pk-rot .tr-wrap{flex-wrap:nowrap;white-space:nowrap}
+/* Case 04: what "agentic" means, and the copy variants */
+.agentic{margin-top:18px;padding:16px 20px;border-radius:16px;max-width:72ch}
+.agentic .label{display:block;margin-bottom:6px}
+.agentic p{margin:0;color:#C9CCD3;line-height:1.6}
+.ct-cap{margin:-6px 0 14px;font-size:13px;color:var(--mute)}
+.ct{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ct-mail{display:flex;flex-direction:column;gap:9px;padding:16px 18px;border-radius:16px;background:#141418;border:1px solid var(--line);font-size:14px;line-height:1.6;color:#D6D8DD;min-width:0;overflow-wrap:anywhere}
+.ct-mail p{margin:0}
+.ct-h{display:flex;align-items:center;gap:8px;font:600 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.ct-h b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgb(var(--acc-rgb) / .18);color:var(--ink);font-weight:700}
+.ct-h .wf2-sample{margin-left:auto}
+.ct-note{margin:14px 0 0;font-size:14px;color:#C9CCD3}
+@media (max-width:860px){.ct{grid-template-columns:1fr}}

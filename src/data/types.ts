@@ -45,5 +45,7 @@ export interface System {
   related?: { text: string; label: string; slug: string };     // a linked card on the Systems page
   loom?: string;
   strip?: { title: string; items: string[] };               // small chip strip under the diagram
+  agentic?: string;                                        // short paragraph under the problem
+  copyTest?: { title: string; caption: string; variants: { tag: string; name: string; subject: string; body: string }[]; note?: string }; // sample copy variants, under the diagram
   video?: { src: string; poster: string; note?: string }; // self-hosted walkthrough, paths under public/
 }
