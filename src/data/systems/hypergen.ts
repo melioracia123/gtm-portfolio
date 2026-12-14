@@ -72,13 +72,26 @@ export default {
   ],
   copyTest: {
     title: 'How we test copy',
-    caption: 'Sample copy written for this page, in the style we tested. Not sent copy.',
+    caption: 'Sample copy written for this page, in the style we tested. Not sent copy. Pick a prospect and a variant; the highlights show where each variable comes from.',
+    note: 'Every campaign ran A/B/C variants, with inbox placement tests before scaling.',
+    reference: 'M&A advisory · founder-led ICP',
+    account: 'Founder-led · no controlling PE · 50–200 staff',
+    agent: 'Copy agent',
+    sources: [
+      { key: 'First', label: 'First name', from: 'Prospeo, the verified contact (step 3)' },
+      { key: 'Company', label: 'Company', from: 'Clay, the company record (step 2)' },
+      { key: 'sector', label: 'Sector', from: 'Claude, the sector classifier (step 2)' },
+    ],
+    contacts: [
+      { name: 'Mara Lindqvist', email: 'mara@northwind.example', values: { First: 'Mara', Company: 'Northwind Telematics', sector: 'IoT & mobility' } },
+      { name: 'Tomas Brandt', email: 'tomas@haldenanalytics.example', values: { First: 'Tomas', Company: 'Halden Analytics', sector: 'data & analytics' } },
+      { name: 'Elif Aydin', email: 'elif@corvidfreight.example', values: { First: 'Elif', Company: 'Corvid Freight Systems', sector: 'logistics software' } },
+    ],
     variants: [
       { tag: 'A', name: 'Direct', subject: '{Company} and what\'s next', body: 'Hi {First}, we work with founders of {sector} companies around {Company}\'s size who are starting to think about what\'s next for the business. Open to a confidential 20-minute call on what buyers are paying for companies like yours right now?' },
       { tag: 'B', name: 'Market insight', subject: 'Buyers in {sector}', body: '{First}, strategic buyers in {sector} have been active this year, and founder-led companies are getting the most attention. If it\'s useful, I can share what we\'re seeing and where {Company} might sit. No pressure either way.' },
       { tag: 'C', name: 'One-line question', subject: 'quick one', body: '{First}, if a buyer approached {Company} next year, would you want to know what it\'s worth today?' },
     ],
-    note: 'Every campaign ran A/B/C variants, with inbox placement tests before scaling.',
   },
   decisions: [
     { title: 'The ICP is the product', why: 'Each ICP has written exclusions and deal breakers. Most of the work went into making the lead almost perfect before a single email was sent.' },

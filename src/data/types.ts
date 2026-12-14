@@ -46,6 +46,6 @@ export interface System {
   loom?: string;
   strip?: { title: string; items: string[] };               // small chip strip under the diagram
   agentic?: string;                                        // short paragraph under the problem
-  copyTest?: { title: string; caption: string; variants: { tag: string; name: string; subject: string; body: string }[]; note?: string }; // sample copy variants, under the diagram
+  copyTest?: { title: string; caption: string; note?: string; reference: string; account: string; agent?: string; sources: { key: string; label: string; from: string }[]; contacts: { name: string; email: string; values: Record<string, string> }[]; variants: { tag: string; name: string; subject: string; body: string }[] }; // A/B/C copy, shown in the email-draft card
   video?: { src: string; poster: string; note?: string }; // self-hosted walkthrough, paths under public/
 }
