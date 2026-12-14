@@ -87,7 +87,7 @@ export default {
     { title: 'Fix the backlog on day one', why: 'At launch every stuck contact got a start date and went through the clock in one pass, so the old mess did not carry over.' },
   ],
   result: [
-    'Everything went live in HubSpot: the stage clock, channel routing, call and Lemlist syncs, event registration, deal creation, the won cascade and 5 dashboards.',
+    'All of it now runs live in HubSpot, with 5 dashboards.',
     'SDRs start each day with fresh, callable lists instead of building them by hand.',
   ],
   broke: [
