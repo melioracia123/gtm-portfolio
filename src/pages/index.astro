@@ -61,7 +61,7 @@ const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
 <Base bare>
   <section class="pk-intro" aria-label="Intro">
     <div class="pk-glow" aria-hidden="true"></div>
-    <p class="eyebrow bf" style="--d:0">{site.role} · Tbilisi</p>
+    <p class="pk-bgword">{site.role}<br>Tbilisi</p>
     <p class="pk-hook">{hook.map((w, i) => <><span class:list={['bf', { it: i >= site.hook[0].split(' ').length }]} style={`--d:${i + 1}`}>{w}</span>{' '}</>)}</p>
   </section>
 

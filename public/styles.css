@@ -1307,3 +1307,9 @@ body{font-family:var(--body)}
 .dstrip span{font:500 11px 'JetBrains Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:4px}
 .dstrip ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .dstrip li{font-size:13.5px;color:#B4B8C0;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--glass)}
+/* Home intro: role and city as large blurred words behind the hook */
+.pk-bgword{position:absolute;z-index:-1;left:var(--pk-pad,20px);right:var(--pk-pad,20px);top:clamp(4px,2.2vw,26px);margin:0;pointer-events:none;user-select:none;font:500 clamp(24px,4.4vw,64px)/1.05 var(--display);letter-spacing:-.035em;color:rgb(255 255 255 / .2);filter:blur(2.5px);animation:bgwordIn 1.6s cubic-bezier(.25,.1,.25,1) both}
+@keyframes bgwordIn{from{opacity:0;filter:blur(14px)}}
+.pk-intro .pk-hook{padding-top:clamp(18px,3vw,40px)}
+@media (prefers-reduced-motion:reduce){.pk-bgword{animation:none}}
+@media (max-width:560px){.pk-intro .pk-hook{padding-top:74px}}
