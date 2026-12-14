@@ -3,14 +3,14 @@ export default {
   slug: 'agentic-gtm-stack',
   tier: 'flagship', order: 4,
   title: 'Multi-client outbound, run by AI agents',
-  oneLine: 'For an outbound agency I set up Claude agents, connected to our data and sending tools through MCP, to run campaigns for 7–8 clients and many ICPs at once. Lead volume never dropped, copy was always being tested, and I approved every list.',
-  client: 'Outbound agency · 7–8 clients, from M&A advisory firms to e-commerce brands with enterprise sales',
+  oneLine: 'For an outbound agency I set up Claude agents, connected to our data and sending tools through MCP, to run campaigns for 3–4 clients and many ICPs at once. Lead volume never dropped, copy was always being tested, and I approved every list.',
+  client: 'Outbound agency · 3–4 clients, from M&A advisory firms to e-commerce brands with enterprise sales',
   lenses: ['ai', 'gtm'],
   problems: ['agents', 'lists', 'generic', 'spam', 'connect'],
   tools: ['Claude', 'Claude Code', 'MCP servers', 'Clay', 'Claygent', 'Prospeo', 'MillionVerifier', 'ZeroBounce', 'PlusVibe', 'HubSpot'],
   status: 'Completed',
   kpis: [
-    { value: '7–8', label: 'clients running on the same stack', source: 'agency client roster, 2026' },
+    { value: '3–4', label: 'clients running on the same stack', source: 'agency client roster, 2026' },
     { value: '4', label: 'sector campaigns launched in one afternoon', source: 'PlusVibe, 4 campaigns created within 3h15m, 28 Jul 2026' },
     { value: '8', label: 'meetings in 14 days from 354 founders', source: 'campaign report, M&A advisory client, 28 Jul – 11 Aug 2026' },
     { value: '0.6%', label: 'bounce on that campaign', source: 'same report, 2 of 354' },
@@ -22,7 +22,7 @@ export default {
     { value: '4.2%', label: 'reply rate', source: 'same report, people as the base' },
     { value: '12 of 15', label: 'replies positive (80%)', source: 'same report' },
   ],
-  problem: 'The agency ran outbound for 7–8 clients at once, from M&A advisory firms to e-commerce brands with enterprise sales, each with its own ICPs. Most clients had never done outbound before, and for them one meeting could be worth a lot of revenue. Building a fresh list, copy and campaign for every ICP by hand was slow, lead supply kept running dry between waves, and a wrong-fit list burned both deliverability and the client\'s trust.',
+  problem: 'The agency ran outbound for 3–4 clients at once, from M&A advisory firms to e-commerce brands with enterprise sales, each with its own ICPs. Most clients had never done outbound before, and for them one meeting could be worth a lot of revenue. Building a fresh list, copy and campaign for every ICP by hand was slow, lead supply kept running dry between waves, and a wrong-fit list burned both deliverability and the client\'s trust.',
   agentic: 'The agents are Claude working directly inside the tools through MCP connections. They turn a client brief into a written ICP, research and classify companies, find and verify contacts, draft copy variants, set up campaigns and write the reports. I set the rules and approve every list before anything is sent.',
   nodes: [
     { type: 'trigger', phase: 'Define', label: 'Brief → written ICP', tool: 'Claude',
@@ -87,7 +87,7 @@ export default {
     { title: 'Count people, not emails', why: 'Every rate uses prospects contacted as the base, so a prospect who got three emails counts once.' },
   ],
   result: [
-    '7–8 clients ran on the same agent stack, each with its own ICPs, at the same time.',
+    '3–4 clients ran on the same agent stack, each with its own ICPs, at the same time.',
     'One campaign for an M&A advisory firm (28 Jul – 11 Aug 2026): 354 founders, 698 emails, 4.2% reply rate, 12 of 15 replies positive, 8 meetings in 14 days, 0.6% bounce.',
   ],
   broke: [
