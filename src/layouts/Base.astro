@@ -269,7 +269,7 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
         let d = document.getElementById('cal-dlg');
         if (!d) {
           d = document.createElement('dialog'); d.id = 'cal-dlg'; d.className = 'cal-dlg'; d.setAttribute('aria-label', 'Book a call');
-          d.innerHTML = '<button type="button" class="cal-x" aria-label="Close">\u00d7</button><div class="cal-load">Loading the calendar\u2026</div><iframe title="Book a call" allow="payment"></iframe>';
+          d.innerHTML = '<header class="cal-h"><span class="cal-av" aria-hidden="true">GM</span><div><b>Intro call, 30 min</b><span>Pick a time that works. The invite lands in your inbox.</span></div><button type="button" class="cal-x" aria-label="Close">\u00d7</button></header><div class="cal-body"><div class="cal-load">Loading the calendar\u2026</div><iframe title="Book a call" allow="payment"></iframe></div>';
           d.querySelector('.cal-x').onclick = () => d.close();
           d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
           d.addEventListener('close', () => document.documentElement.classList.remove('cal-open'));
@@ -277,7 +277,7 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
         }
         const f = d.querySelector('iframe'), u = new URL(href);
         u.searchParams.set('embed_domain', location.hostname); u.searchParams.set('embed_type', 'Inline');
-        for (const [k, v] of Object.entries({ hide_gdpr_banner: '1', background_color: '141418', text_color: 'f2f3f5', primary_color: '7c5cff' })) u.searchParams.set(k, v);
+        for (const [k, v] of Object.entries({ hide_gdpr_banner: '1', hide_landing_page_details: '1', hide_event_type_details: '1', background_color: '141418', text_color: 'f2f3f5', primary_color: '7c5cff' })) u.searchParams.set(k, v);
         if (f.dataset.src !== u.href) { d.classList.remove('is-ready'); f.onload = () => d.classList.add('is-ready'); f.src = f.dataset.src = u.href; }
         document.documentElement.classList.add('cal-open');
         d.showModal();
