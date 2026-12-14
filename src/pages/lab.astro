@@ -39,30 +39,30 @@ const caseFiles = flagships.map((s, i) => ({
     <h1>Component lab</h1>
     <p class="muted">Two components from 21st.dev, filled with real cases. Nothing here is on a live page yet.</p>
 
-    <h2>1 · Reading morph card as a case card</h2>
+    <h2>1. Reading morph card as a case card</h2>
     <p class="muted">Hover, tab to or tap a card. The cover is generated art; the carousel behind it is the case's own system diagram.</p>
     <div class="lab-row">
       {cards.map((c) => <CaseMorphCard client:visible {...c} />)}
     </div>
 
-    <h2>2 · Glass folder as a "case files" folder</h2>
+    <h2>2. Glass folder as a "case files" folder</h2>
     <p class="muted">Click the folder to open it. Each file links to a case.</p>
     <div class="lab-row lab-folder">
       <GlassFolder client:visible label="Case files" art="graphite" seed={11} tone="dark" action="none" files={caseFiles} />
     </div>
 
-    <h2>3 · KPI tile</h2>
+    <h2>3. KPI tile</h2>
     <p class="muted">Sample numbers, made up for this preview only. Hover or tab onto a line to read each week. On a case page the line appears only when a KPI has a real series (<code>trend</code>), and the badge only when it has a <code>delta</code>.</p>
     <div class="kt-strip">
       {[
-        { value: '48', label: 'Positive replies per week · sample', source: 'Sample data', trend: [12, 18, 15, 26, 31, 29, 48], trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7'], delta: 65.5, deltaLabel: 'vs last week' },
-        { value: '1.8%', label: 'Bounce rate · sample', source: 'Sample data', trend: [6.1, 5.2, 4.8, 3.9, 2.7, 2.2, 1.8], trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7'], delta: -18.2, deltaLabel: 'vs last week', lowerIsBetter: true },
+        { value: '48', label: 'Positive replies per week, sample', source: 'Sample data', trend: [12, 18, 15, 26, 31, 29, 48], trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7'], delta: 65.5, deltaLabel: 'vs last week' },
+        { value: '1.8%', label: 'Bounce rate, sample', source: 'Sample data', trend: [6.1, 5.2, 4.8, 3.9, 2.7, 2.2, 1.8], trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7'], delta: -18.2, deltaLabel: 'vs last week', lowerIsBetter: true },
         { value: '320', label: 'No series yet', source: 'Plain tile, no line' },
         { value: '[X]%', label: 'Not confirmed yet', source: '[CONFIRM] Instantly, month' },
       ].map((k) => <KpiTile client:visible {...kpiProps(k)} />)}
     </div>
 
-    <h2>4 · Chart card</h2>
+    <h2>4. Chart card</h2>
     <p class="muted">Sample numbers, made up for this preview only. On a case page a chart card appears only when a conversion metric has real readings.</p>
     <div class="cc-strip">
       <ChartCard client:visible label="Reply rate" sub="sample campaign" source="Sample data" suffix="%" decimals={1} status="Campaign running"

@@ -35,7 +35,7 @@ function pane(s: System, n: Node, i: number, total: number) {
   const rich = n.what || n.rule || n.example || n.why;
   const base = s.compare?.base[i];
   return `<div class="wf2-pane" data-set="e" data-i="${i}" hidden>
-      <span class="wf2-kind wf-${n.type}"><i aria-hidden="true"></i>${legend[n.type]}${n.phase ? ` · ${esc(n.phase)}` : ''}<em>${pad2(i + 1)} of ${pad2(total)}</em></span>
+      <span class="wf2-kind wf-${n.type}"><i aria-hidden="true"></i>${legend[n.type]}${n.phase ? `: ${esc(n.phase)}` : ''}<em>${pad2(i + 1)} of ${pad2(total)}</em></span>
       <h3>${esc(n.label)}</h3>
       <div class="wf-tools">${toolChips(n.tool)}</div>
       ${rich ? sec('What happens', n.what) + sec('Rule', n.rule) + (n.example ? `<div class="wf2-sec"><h4>Example <span class="wf2-sample">sample</span></h4><p class="wf2-ex">${esc(n.example)}</p></div>` : '') + sec('Why', n.why) : `<p>${mark(n.detail ?? '')}</p>`}
@@ -46,7 +46,7 @@ function pane(s: System, n: Node, i: number, total: number) {
 type Base = NonNullable<System['compare']>['base'][number];
 function basePane(b: Base, i: number, total: number, engine?: Node) {
   return `<div class="wf2-pane is-base" data-set="b" data-i="${i}" hidden>
-      <span class="wf2-kind"><i aria-hidden="true"></i>Typical outbound · ${esc(b.phase)}<em>${pad2(i + 1)} of ${pad2(total)}</em></span>
+      <span class="wf2-kind"><i aria-hidden="true"></i>Typical outbound: ${esc(b.phase)}<em>${pad2(i + 1)} of ${pad2(total)}</em></span>
       <h3>${esc(b.label)}</h3>
       ${sec('What happens', b.what)}${sec('What goes wrong', b.wrong)}
       ${engine ? `<button type="button" class="fc-swap" data-go="e:${i}"><span>The signal engine does</span> ${esc(engine.label)} →</button>` : ''}
@@ -75,7 +75,7 @@ function mailHtml(m: { subject: string; body: string }, nodes: Node[], typical: 
   const fmt = (t: string) => {
     let h = esc(t);
     h = typical ? h.replace(/\{[a-z_]+\}/g, (x) => `<span class="hl hl-merge">${x}</span>`)
-      : h.replace(/\[\[(.+?)\|(\w+)\|(\d+)\]\]/g, (_, txt, k, n) => `<span class="hl hl-${k}" role="button" tabindex="0" data-go="e:${+n - 1}" data-src="${HL[k] ?? ''} · step ${pad2(+n)}" title="${HL[k] ?? ''} · step ${pad2(+n)}: ${esc(nodes[+n - 1]?.label ?? '')}">${txt}</span>`);
+      : h.replace(/\[\[(.+?)\|(\w+)\|(\d+)\]\]/g, (_, txt, k, n) => `<span class="hl hl-${k}" role="button" tabindex="0" data-go="e:${+n - 1}" data-src="${HL[k] ?? ''}, step ${pad2(+n)}" title="${HL[k] ?? ''}, step ${pad2(+n)}: ${esc(nodes[+n - 1]?.label ?? '')}">${txt}</span>`);
     return h;
   };
   return `<p class="fc-subj"><span>Subject</span> ${fmt(m.subject)}</p>${m.body.split(/\n\n/).map((p) => `<p>${fmt(p)}</p>`).join('')}`;
@@ -122,7 +122,7 @@ function workflow(s: System) {
     <div class="fc-inbox">
       <article class="fc-mail is-base" aria-label="The email typical outbound sends"><span class="fc-mail-h">What lands in the inbox <span class="wf2-sample">sample</span></span>${mailHtml(cmp.baseMail, list, true)}<p class="fc-mail-note"><span class="hl hl-merge">{merge}</span> is the only personal part</p></article>
       <article class="fc-mail is-engine" aria-label="The email the signal engine sends"><span class="fc-mail-h">What lands in the inbox <span class="wf2-sample">sample</span></span>${mailHtml(cmp.mail, list, false)}
-        <p class="fc-mail-note"><span class="hl hl-signal">signal</span><span class="hl hl-person">person</span><span class="hl hl-ai">AI line</span> each highlight came from a step · open it to see which</p></article>
+        <p class="fc-mail-note"><span class="hl hl-signal">signal</span><span class="hl hl-person">person</span><span class="hl hl-ai">AI line</span> each highlight came from a step, open it to see which</p></article>
     </div>` : '';
   const panes = list.map((n, i) => pane(s, n, i, list.length)).join('') + (cmp ? cmp.base.map((b, i) => basePane(b, i, cmp.base.length, list[i])).join('') : '');
   const tabs = cmp ? `<div class="fc-tabs" role="group" aria-label="Show"><button type="button" data-view="b" aria-pressed="false">Typical outbound</button><button type="button" data-view="e" aria-pressed="true">Signal engine</button></div>` : '';

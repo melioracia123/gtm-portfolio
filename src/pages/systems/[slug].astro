@@ -20,7 +20,7 @@ const base = import.meta.env.BASE_URL;
 const [bodyA, bodyB] = publicBody.includes('<!--copytest-->') ? publicBody.split('<!--copytest-->') : [publicBody, ''];
 const ct = s.copyTest;
 ---
-<Base title={`${s.title} · ${site.name}`} description={s.oneLine}>
+<Base title={`${s.title} | ${site.name}`} description={s.oneLine}>
   <article class="wrap">
     <div class="case-hero">
       <p><a href={`${base}systems/`} class="muted">← All systems</a></p>
@@ -34,7 +34,7 @@ const ct = s.copyTest;
         </div>
         <div class="glass media-card">
           {s.video ? <video class="case-video" controls playsinline preload="none" poster={`${base}${s.video.poster}`} aria-label="Video walkthrough"><source src={`${base}${s.video.src}`} type="video/mp4" /></video>
-            : s.loom ? <iframe src={s.loom} title="Video walkthrough" allowfullscreen loading="lazy" style="aspect-ratio:16/9;width:100%;border:0;border-radius:14px"></iframe> : <Slot label="Video walkthrough · 2 to 3 min" kind="video" />}
+            : s.loom ? <iframe src={s.loom} title="Video walkthrough" allowfullscreen loading="lazy" style="aspect-ratio:16/9;width:100%;border:0;border-radius:14px"></iframe> : <Slot label="Video walkthrough, 2 to 3 min" kind="video" />}
           <div class="media-foot"><span class="mono">Walkthrough by me{s.video ? ', 2 min' : ''}</span>{s.video?.note && <span class="mono muted">{s.video.note}</span>}</div>
         </div>
       </div>
@@ -49,7 +49,7 @@ const ct = s.copyTest;
         const b = s.benchmark!, top = Math.max(...b.items.map((x) => parseFloat(x.value)));
         return (
           <aside class="bench reveal" aria-label="Market benchmark">
-            <span class="bench-h">Market benchmark · {b.lead.replace(/^Typical\s+/i, '').replace(/:$/, '')}</span>
+            <span class="bench-h">Market benchmark: {b.lead.replace(/^Typical\s+/i, '').replace(/:$/, '')}</span>
             <ul class="bench-bars">
               {b.items.map((x) => (
                 <li>

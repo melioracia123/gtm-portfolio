@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 // The stylesheet URL changes whenever its content does, so browsers never pair new pages with an old cached stylesheet.
 const cssV = createHash('md5').update(readFileSync(process.cwd() + '/public/styles.css')).digest('hex').slice(0, 8);
-const { title = `${site.name} · ${site.role}`, description = site.sub, active = '', bare = false } = Astro.props;
+const { title = `${site.name} | ${site.role}`, description = site.sub, active = '', bare = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 // Desktop menu: three sections that open into one morphing panel. Phones keep the plain scrollable link row.
 const I = {
@@ -26,7 +26,7 @@ const menu = [
     { t: 'Problems I fix', d: 'Where pipeline usually leaks', h: `${base}#problems`, i: I.prob },
     { t: 'Toolkit', d: 'The stack, layer by layer', h: `${base}toolkit/`, i: I.kit },
   ] },
-  { label: 'Case files', cols: 2, match: [], links: flagships.map((s) => ({ t: s.title, d: s.locked === true ? 'Locked · key on request' : s.client, h: `${base}systems/${s.slug}/`, i: s.locked === true ? I.lock : I.case })) },
+  { label: 'Case files', cols: 2, match: [], links: flagships.map((s) => ({ t: s.title, d: s.locked === true ? 'Locked, key on request' : s.client, h: `${base}systems/${s.slug}/`, i: s.locked === true ? I.lock : I.case })) },
   { label: 'About', match: ['About', 'CV'], links: [
     { t: 'About me', d: 'Background and a short voice intro', h: `${base}about/`, i: I.me },
     { t: 'CV', d: 'Jobs, reviews and the PDF', h: `${base}cv/`, i: I.doc },
@@ -109,8 +109,8 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
   <main><slot /></main>
   <PageArrows />
   {!bare && <footer class="wrap foot">
-    <span>© {new Date().getFullYear()} {site.name}. All rights reserved. · {site.location}</span>
-    <span><a href={site.linkedin}>LinkedIn</a> · <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={`${base}cv/`}>CV</a></span>
+    <span>© {new Date().getFullYear()} {site.name}. All rights reserved. {site.location}</span>
+    <span><a href={site.linkedin}>LinkedIn</a>, <a href={`mailto:${site.email}`}>{site.email}</a>, <a href={`${base}cv/`}>CV</a></span>
   </footer>}
   <script>
     import { mountMesh } from '../scripts/mesh-shader';

@@ -76,11 +76,11 @@ export const toolLayers = [
 // Upwork reviews, word for word as Giorgi supplied them (2026-12-10). Client and company names withheld.
 // Do not state an overall Upwork rating anywhere: the public profile average is not 5.0.
 export const quotes = [
-  { text: "...His ability to dissect complex business processes, pinpoint inefficiencies, and deploy tailor-made AI solutions is simply mind-blowing...", who: 'Upwork client · 5.0', project: 'AI Specialist for Personalized Business Development Automations', date: 'Mar 2025' },
-  { text: "Giorgi was both creative and proactive in finding solutions to our request. He's talented and I highly recommend anyone needing help using Clay.com", who: 'Upwork client · 5.0', project: 'Clay Jobs With LinkedIn and Email Sequencing', date: 'Mar 2025' },
-  { text: "...We've barely started, and we're already seeing tangible, measurable results that exceed our expectations...", who: 'Upwork client · 5.0', project: 'AI Specialist for Personalized Business Development Automations', date: 'Mar 2025' },
-  { text: 'Giorgi has a lot of knowledge and has helped us a lot. We can recommend him to everybody.', who: 'Upwork client · 5.0', project: 'Clay + Airtable + Make data enrichment', date: 'Mar 2025' },
-  { text: 'Work completed as requested with no issues. Communication was clear and concise.', who: 'Upwork client · 5.0', project: 'GTM Engineer for a creative campaign', date: 'Sep 2025' },
+  { text: "...His ability to dissect complex business processes, pinpoint inefficiencies, and deploy tailor-made AI solutions is simply mind-blowing...", who: 'Upwork client, 5.0', project: 'AI Specialist for Personalized Business Development Automations', date: 'Mar 2025' },
+  { text: "Giorgi was both creative and proactive in finding solutions to our request. He's talented and I highly recommend anyone needing help using Clay.com", who: 'Upwork client, 5.0', project: 'Clay Jobs With LinkedIn and Email Sequencing', date: 'Mar 2025' },
+  { text: "...We've barely started, and we're already seeing tangible, measurable results that exceed our expectations...", who: 'Upwork client, 5.0', project: 'AI Specialist for Personalized Business Development Automations', date: 'Mar 2025' },
+  { text: 'Giorgi has a lot of knowledge and has helped us a lot. We can recommend him to everybody.', who: 'Upwork client, 5.0', project: 'Clay + Airtable + Make data enrichment', date: 'Mar 2025' },
+  { text: 'Work completed as requested with no issues. Communication was clear and concise.', who: 'Upwork client, 5.0', project: 'GTM Engineer for a creative campaign', date: 'Sep 2025' },
 ];
 
 export const offers = [

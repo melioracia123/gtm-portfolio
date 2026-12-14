@@ -12,14 +12,14 @@ const schoolLogo = ['svg', 'png', 'webp'].map((e) => `logos/education/school.${e
 const projects = [...flagships, ...cards];
 const SHOW = 4;
 ---
-<Base title="CV · Giorgi Melikishvili" active="CV">
+<Base title="CV | Giorgi Melikishvili" active="CV">
   <section class="wrap hero"><h1 style="font-size:clamp(44px,7vw,88px)">The <span>record.</span></h1></section>
   <section class="wrap cv-grid">
     <aside class="cv-side">
       <div class="glass card">
-        {site.photoCv || site.photo ? <img src={site.photoCv || site.photo} alt={site.name} class="photo" width="640" height="640" /> : <Slot label="Headshot · square" ratio="1/1" />}
+        {site.photoCv || site.photo ? <img src={site.photoCv || site.photo} alt={site.name} class="photo" width="640" height="640" /> : <Slot label="Headshot, square" ratio="1/1" />}
         <h2 class="h-card" style="margin-top:14px">{site.name}</h2>
-        <span class="mono">{site.role} · {site.location}</span>
+        <span class="mono">{site.role}, {site.location}</span>
         <a class="btn" style="margin-top:14px;justify-content:center" href={site.cv} download>⤓ Download CV (PDF)</a>
         <div class="row" style="margin-top:10px"><a class="chip" href={site.linkedin}>LinkedIn</a><a class="chip" href={`mailto:${site.email}`}>Email</a></div>
       </div>
@@ -27,7 +27,7 @@ const SHOW = 4;
         <div class="up-head"><img src={`${base}logos/upwork.svg`} alt="Upwork" width="72" height="30" /></div>
         <dl class="up-stats">
           <div><dt>{us.earned}</dt><dd>earned</dd></div>
-          <div><dt>{us.jobs}</dt><dd>jobs done<br /><span>{us.fixed} fixed · {us.hourly} hourly</span></dd></div>
+          <div><dt>{us.jobs}</dt><dd>jobs done<br /><span>{us.fixed} fixed, {us.hourly} hourly</span></dd></div>
           <div><dt>{us.reviews}</dt><dd>client reviews</dd></div>
           {us.hours && <div><dt>{us.hours}</dt><dd>hours worked</dd></div>}
         </dl>
@@ -40,7 +40,7 @@ const SHOW = 4;
         {experience.map((e) => (
           <div class="job">
             <div><b>{e.when}</b><div class="muted small">{e.what}</div></div>
-            <div><h3>{e.role} · {e.org}{e.confirm && <span class="tbc">Being confirmed</span>}</h3><ul class="list">{e.points.map((p) => <li>{p}</li>)}</ul></div>
+            <div><h3>{e.role}, {e.org}{e.confirm && <span class="tbc">Being confirmed</span>}</h3><ul class="list">{e.points.map((p) => <li>{p}</li>)}</ul></div>
           </div>))}
       </div>
       <div class="glass card edu-card"><h2 class="label">Education</h2>
@@ -48,7 +48,7 @@ const SHOW = 4;
       </div>
       <div class="glass card"><span class="mono">Projects</span>
         <div class="proj-list" id="proj-list" data-collapsed>{projects.map((s, i) => (
-          <div class:list={['proj', { 'proj-more': i >= SHOW }]}><div>{s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}</a> : s.title}{s.locked && <Fragment set:html={' '+`<svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`} />}<div class="muted small">{[s.client, s.period].filter(Boolean).join(' · ')}</div></div><div class="tags">{s.tools.slice(0, 3).map((t) => <Tool t={t} size={12} />)}</div></div>))}</div>
+          <div class:list={['proj', { 'proj-more': i >= SHOW }]}><div>{s.tier === 'flagship' ? <a href={`${base}systems/${s.slug}/`}>{s.title}</a> : s.title}{s.locked && <Fragment set:html={' '+`<svg class="i-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="locked" role="img"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`} />}<div class="muted small">{[s.client, s.period].filter(Boolean).join(', ')}</div></div><div class="tags">{s.tools.slice(0, 3).map((t) => <Tool t={t} size={12} />)}</div></div>))}</div>
         {projects.length > SHOW && <button type="button" class="proj-toggle" aria-controls="proj-list" aria-expanded="false" data-more={`Show all ${projects.length} projects`}>Show all {projects.length} projects</button>}
       </div>
       <div class="glass card"><span class="mono">Upwork jobs</span>

@@ -34,7 +34,7 @@ export interface System {
   benchmark?: { lead: string; items: { value: string; source: string; url: string; note: string }[]; close: string }; // market figures, never the case's own results
   signals?: { intro: string; items: { name: string; tells: string; tools: string }[] };
   quote?: { text: string; who: string };
-  shotsNote?: string;      // small print under every screen, e.g. "Illustration · sample data" or "Real screen · names hidden"
+  shotsNote?: string;      // small print under every screen, e.g. "Illustration, sample data" or "Real screen, names hidden"
   decisions?: { title: string; why: string }[];
   result?: string[];
   broke?: string | string[];  // a list renders as separate stories; each one's first sentence is its title
