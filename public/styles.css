@@ -1408,3 +1408,19 @@ body{font-family:var(--body)}
 @keyframes ui-ed-spin{to{transform:rotate(360deg)}}
 @container (max-width:470px){.ui-ed__email,.ui-ed__tone-name{display:none}.ui-ed__tones button{padding:0 5px}}
 @media (prefers-reduced-motion:reduce){.ui-ed__outer[data-smooth]{transition:none}.ui-ed__card,.ui-ed__receipt,.ui-ed__body,.ui-ed__badge,.ui-ed__menu{animation:none}}
+
+/* Calendly booking dialog */
+.cal-dlg{width:min(1060px,calc(100vw - 32px));height:min(760px,calc(100dvh - 32px));max-width:none;max-height:none;margin:auto;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:#141418;color:var(--ink);overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.cal-dlg::backdrop{background:rgba(5,5,8,.72);backdrop-filter:blur(6px)}
+.cal-dlg[open]{animation:cal-in .28s cubic-bezier(.22,1,.36,1)}
+.cal-dlg iframe{display:block;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
+.cal-dlg.is-ready iframe{opacity:1}
+.cal-load{position:absolute;inset:0;display:grid;place-items:center;font:500 13px 'JetBrains Mono',monospace;color:var(--mute);pointer-events:none}
+.cal-dlg.is-ready .cal-load{display:none}
+.cal-x{position:absolute;top:10px;right:10px;z-index:2;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.cal-x:hover{background:rgba(255,255,255,.18)}
+.cal-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html.cal-open{overflow:hidden}
+@keyframes cal-in{from{opacity:0;transform:translateY(8px) scale(.985)}}
+@media (max-width:640px){.cal-dlg{width:100vw;height:100dvh;border-radius:0;border:0}}
+@media (prefers-reduced-motion:reduce){.cal-dlg[open]{animation:none}}
