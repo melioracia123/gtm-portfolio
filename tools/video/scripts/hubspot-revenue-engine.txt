@@ -1,0 +1,19 @@
+This is the HubSpot I rebuilt for a cybersecurity consultancy that sells through invite-only events. Calls, LinkedIn and email now update one record. And every person who attends an event becomes a deal.
+
+When I started, three or four SDRs called prospects every day. Only the calls changed anything in HubSpot, and even those statuses often failed to sync. The funnel had too few stages, so SDRs kept calling the same people. And not one contact ever showed up as a customer.
+
+Here is how it works now. I keep the SDRs supplied with fresh leads from Clay. Before anyone dials, a workflow checks the phone number and the UK do-not-call lists. If a number is not allowed, that person only gets LinkedIn and email.
+
+Calls, LinkedIn and email run at the same time. Lemlist even sends voice-note invitations, so prospects hear a person, not another template. Every call outcome and every reply is written back to the contact.
+
+Every stage has a clock. After three days, an untouched lead gets a warning. At five, it jumps to the top of the queue. Prospects who never reply rest for two or three months, then come back through email.
+
+When someone shows interest, the right SDR gets a Slack alert, with a link straight to the contact.
+
+Accepting an invite registers them for the event. If they miss it, they are queued for the next one. Attending creates a deal, with every stakeholder on it. And when a deal is won, the company and all its contacts become customers, and outreach stops.
+
+Five dashboards read the same fields, live. For managers, SDRs and account executives.
+
+The hardest part was not the build. It was people answering on time. Alerts with an owner and a link made everyone accountable.
+
+If your CRM only knows half of what your team does, this is the kind of system I build. Book a call, or just send me an email.
