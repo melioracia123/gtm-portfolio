@@ -1,0 +1,17 @@
+For an outbound agency, I ran campaigns for three to four clients at once, on Claude agents connected to our tools. On one campaign for an M&A advisory firm, that meant eight meetings in fourteen days, from three hundred and fifty four founders.
+
+Most of these clients had never done outbound. Building a list, copy and a campaign for every ICP by hand was slow, leads ran dry between waves, and one wrong-fit list could hurt both deliverability and trust.
+
+Here is how it works. Each client brief becomes a written ICP, with exclusions and deal breakers. The agents research every company, sort it into a sector, and mark anything uncertain for review. Then the right contact is found, and every email is verified before upload.
+
+And then I step in. I approve every list. Every edge case I find becomes a new rule in the ICP, so the next list is cleaner.
+
+The agents write A, B and C versions of the copy for each ICP. Every variable comes from a step in the system. The name from the verified contact, the company from Clay, and the sector from the classifier. Inbox placement tests run before anything scales.
+
+When a campaign runs low, the next list starts before it runs out, so volume never drops. Replies are labelled and go straight to the client, positives first.
+
+Things still broke. On that M&A campaign, the replies came from the right people, but the companies were too small. The lists had no revenue data, so we added a hard size floor and a revenue screen.
+
+Agents do the work. I own the judgment. That is how one person runs outbound for many clients without the quality slipping.
+
+If you want this kind of system for your team, book a call, or just send me an email.
