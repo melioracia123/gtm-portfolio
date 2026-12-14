@@ -9,6 +9,7 @@ export default {
   problems: ['crm', 'speed', 'connect', 'numbers'],
   tools: ['HubSpot', 'Clay', 'Lemlist', 'JustCall', 'Make', 'Slack'],
   status: 'Completed',
+  video: { src: 'video/hubspot-revenue-engine-walkthrough.mp4', poster: 'video/hubspot-revenue-engine-walkthrough.webp' },
   kpis: [
     { value: '3 → 1', label: 'channels writing to one record', source: 'JustCall, Lemlist, Clay → HubSpot' },
     { value: '5', label: 'live dashboards, up from 1', source: 'HubSpot build' },
