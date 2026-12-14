@@ -8,7 +8,7 @@ export const site = {
   hookRotate: ['from spreadsheets to systems.', 'from spam to inbox.', 'from manual to automatic.', 'from guessing to knowing.'],
   subShort: 'Signal, data, outreach and CRM systems. Built, automated, handed over.',
   sub: 'I build the signal, data, outreach and CRM systems that put the right people in front of your team, with the context to act. Then I automate the busywork around them.',
-  bookingUrl: 'mailto:giorgiimeliqishvilii@gmail.com?subject=Intro%20call', // [CONFIRM] swap for your Cal.com or Calendly link
+  bookingUrl: 'https://calendly.com/giorgi-melobuilds/30min', // opens as a Calendly pop-up on the site (see Base.astro)
   email: 'giorgiimeliqishvilii@gmail.com',
   linkedin: 'https://www.linkedin.com/in/giorgi-melikishvili-/',
   upwork: 'https://www.upwork.com/freelancers/~01efee09bdd13f88ec',

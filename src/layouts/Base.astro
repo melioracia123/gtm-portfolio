@@ -260,5 +260,25 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
     });
     });
   </script>
+  <script is:inline>
+    // Calendly links open as a pop-up over the page. The widget loads on the first click only; if it can't load,
+    // the link opens Calendly normally.
+    (() => {
+      if (window.__cal) return; window.__cal = true;
+      let ready;
+      const load = () => ready ??= new Promise((ok, no) => {
+        const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://assets.calendly.com/assets/external/widget.css'; document.head.append(css);
+        const js = document.createElement('script'); js.src = 'https://assets.calendly.com/assets/external/widget.js'; js.async = true;
+        js.onload = () => ok(); js.onerror = () => { ready = null; no(); }; document.head.append(js);
+      });
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest?.('a[href^="https://calendly.com/"]');
+        if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        const url = a.href + (a.href.includes('?') ? '&' : '?') + 'hide_gdpr_banner=1&background_color=141418&text_color=f2f3f5&primary_color=7c5cff';
+        load().then(() => window.Calendly.initPopupWidget({ url })).catch(() => window.open(a.href, '_blank', 'noopener'));
+      });
+    })();
+  </script>
 </body>
 </html>
