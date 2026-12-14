@@ -95,6 +95,4 @@ export default {
     'The audit found three leaks: customers still got outreach because suppression was one checkbox, government accounts were excluded only from memory, and won deals never marked their contacts. Each became a workflow, with a hard suppression list as a backstop.',
     'The hardest part was human. SDRs had to answer interested prospects on time. Better alerts, with an owner and a link to the record, made everyone accountable.',
   ],
-  shots: ['Funnel map', 'Contact record with stage clock', 'SDR alert in Slack', 'Manager dashboard'],
-  shotsNote: 'Illustration · sample data',
 } satisfies System;
