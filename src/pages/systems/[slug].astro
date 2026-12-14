@@ -152,7 +152,7 @@ const base = import.meta.env.BASE_URL;
           out += `<path class="fc-head${hot ? ' hot' : ''}" d="M${left - 10} ${y - 4}L${left - 3} ${y}L${left - 10} ${y + 4}"/>`;
         });
         const parts = escTxt(lp.label).split(/\s(?=→)/);
-        tags += `<span class="fc-looptag${hot ? ' hot' : ''}" style="right:${c.width - x + 10}px;top:${a.cy}px">${parts.join('<br>')}</span>`;
+        tags += `<span class="fc-looptag${hot ? ' hot' : ''}" style="right:${c.width - x + 10}px;top:${a.cy}px;max-width:${Math.max(70, x - 18)}px;white-space:normal">${parts.join('<br>')}</span>`;
       });
       svg.innerHTML = out; labels.innerHTML = tags;
       wf._edges = edges;

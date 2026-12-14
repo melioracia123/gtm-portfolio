@@ -187,7 +187,7 @@ export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'):
   ${s.problem ? `<section class="block"><h2>The problem</h2><p class="lead">${mark(s.problem)}</p></section>` : ''}
   ${s.beforeAfter?.length ? `<section class="block"><h2>Before and after</h2><div class="ba reveal"><div class="ba-h" aria-hidden="true"><span></span><span>Before</span><span></span><span>After</span></div>${s.beforeAfter.map((r) => `<div class="ba-row glass">${r.topic ? `<h3 class="ba-t">${esc(r.topic)}</h3>` : '<span></span>'}<p class="ba-b"><span class="sr">Before: </span>${mark(r.before)}</p><span class="ba-arrow" aria-hidden="true">→</span><p class="ba-a"><span class="sr">After: </span>${mark(r.after)}</p></div>`).join('')}</div></section>` : ''}
   ${signals(s)}
-  ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· ${s.compare ? 'typical outbound vs the signal engine, open any step' : 'open any step'}</span></h2>${workflow(s)}</section>` : ''}
+  ${s.nodes ? `<section class="block"><h2>The system <span class="muted">· ${s.compare ? 'typical outbound vs the signal engine, open any step' : 'open any step'}</span></h2>${workflow(s)}${s.strip ? `<div class="dstrip reveal"><span>${esc(s.strip.title)}</span><ul>${s.strip.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}</section>` : ''}
   ${s.panel ? `<section class="block"><h2>${esc(s.panel.title)}</h2><div class="cp glass"><p>${mark(s.panel.body)}</p>${s.shots?.[0] ? shotHtml(s.shots[0], s.shotsNote) : ''}</div></section>` : ''}`;
   const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map(kpiTileHtml).join('');
   const priv = `

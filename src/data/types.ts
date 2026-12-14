@@ -44,5 +44,6 @@ export interface System {
   next?: string;                                               // "What's next"
   related?: { text: string; label: string; slug: string };     // a linked card on the Systems page
   loom?: string;
+  strip?: { title: string; items: string[] };               // small chip strip under the diagram
   video?: { src: string; poster: string; note?: string }; // self-hosted walkthrough, paths under public/
 }

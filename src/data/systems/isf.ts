@@ -87,8 +87,8 @@ export default {
     { title: 'Cheaper senders, more of them', why: 'Moving from Google Workspace (about $20 a mailbox) to Inboxkit (about $3) made it possible to run more senders at lower volume each, for less money.' },
   ],
   result: [
-    'Across 7 of the 8 live campaigns: 45,113 emails to 27,649 sites, 2,264 replies (8.2% of sites), 338 of them positive.',
-    'Bounce is 1.5% of all emails sent. The two longest-running campaigns sit under 1%.',
+    '45,113 emails, 8.2% of sites replied, 338 positive replies.',
+    'Numbers from 7 of the 8 live campaigns. Bounce is 1.5% of all emails sent; the two longest-running campaigns sit under 1%.',
     'A normal day: about 1,260 emails and a reply rate near 8%.',
   ],
   broke: [

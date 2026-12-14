@@ -1302,3 +1302,8 @@ body{font-family:var(--body)}
 .shot figcaption span{font-size:14px;color:#B4B8C0;line-height:1.45}
 .shot figcaption small{font:500 11px 'JetBrains Mono';color:var(--mute)}
 .shots:has(.shot){grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+/* Small strip under the diagram (e.g. the dashboards a case built) */
+.dstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px}
+.dstrip span{font:500 11px 'JetBrains Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.dstrip ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.dstrip li{font-size:13.5px;color:#B4B8C0;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--glass)}
