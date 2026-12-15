@@ -24,7 +24,6 @@ export const site = {
   now: [
     { k: 'Now', v: 'Building AI oversight agents for outbound ops.' },
     { k: 'Learning', v: 'MCP servers and Claude Code agents.' },
-    { k: 'Community', v: 'Clay Club Europe [CONFIRM]' },
     { k: 'Off the clock', v: '[Your band / sport / book]' },
   ],
   rules: ['Signals before volume.', 'Every number gets a source and a date.', 'Automate the boring step, never the judgment.', 'Leave docs and a Loom behind.'],

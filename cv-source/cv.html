@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Giorgi Melikishvili, Senior GTM Engineer, CV</title>
+<meta name="author" content="Giorgi Melikishvili">
+<meta name="description" content="Senior GTM Engineer and Growth Hacker. Clay enrichment, signal-based prospecting, outbound and deliverability, HubSpot CRM architecture, Make, n8n and Claude AI agents.">
+<style>
+@font-face{font-family:'Instrument Serif';src:url(fonts/instrument-serif-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';src:url(fonts/instrument-serif-latin-400-italic.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'Geist';src:url(fonts/geist-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'Geist Mono';src:url(fonts/geist-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'Fraunces';src:url(fonts/fraunces-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'Fraunces';src:url(fonts/fraunces-latin-wght-italic.woff2) format('woff2');font-weight:100 900;font-style:italic}
+@font-face{font-family:'Manrope';src:url(fonts/manrope-latin-wght-normal.woff2) format('woff2');font-weight:200 800}
+
+/* Font pairing: A = Instrument Serif + Geist (default). B = Fraunces + Manrope: add class "b" to <body class="b">. */
+:root{--display:'Instrument Serif',Georgia,serif;--dw:400;--dls:-.01em;--text:'Geist',system-ui,sans-serif;--mono:'Geist Mono',monospace;
+  --ink:#121318;--body:#33363E;--mute:#6E727B;--line:#E6E6EC;--acc:#6D4AFF;--band:#0C0D10;--paper:#fff}
+body.b{--display:'Fraunces',Georgia,serif;--dw:600;--dls:-.025em;--text:'Manrope',system-ui,sans-serif}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper)}
+body{font:400 9pt/1.45 var(--text);color:var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+a{color:inherit;text-decoration:none}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always}
+.page:last-child{page-break-after:auto}
+.inner{padding:7mm 15mm 0}
+
+/* Dark header band, like the site */
+.band{background:var(--band);color:#F2F3F5;padding:9mm 15mm 8mm;display:flex;gap:8mm;align-items:center;position:relative}
+.band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.2mm;background:linear-gradient(90deg,var(--acc),#A08BFF 60%,#C9BDFF)}
+.band .photo{width:30mm;height:30mm;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.14)}
+.band .who{flex:1;min-width:0}
+.logo{display:flex;align-items:center;gap:2.4mm;font:500 7.4pt var(--mono);color:#8C9099;letter-spacing:.06em;text-transform:uppercase}
+.logo svg{width:11mm;height:6mm}
+h1{font:var(--dw) 34pt/1 var(--display);letter-spacing:var(--dls);margin:2.6mm 0 0;color:#fff}
+.role{font:600 11pt/1.2 var(--text);margin-top:1.8mm;color:#F2F3F5}
+.hook{font:italic 400 12pt/1.25 var(--display);color:#9EA2AB;margin:1.6mm 0 0}
+.hook b{font-weight:inherit;color:#C9BDFF}
+.contact{display:flex;flex-wrap:wrap;column-gap:5mm;row-gap:1mm;margin-top:3.4mm;font:400 8pt var(--text);color:#C7CAD1}
+.contact a{border-bottom:1px solid rgba(255,255,255,.2)}
+.cta{align-self:flex-start;flex:none;background:var(--acc);color:#fff;border-radius:99px;padding:2.2mm 4.4mm;font:600 8.4pt var(--text)}
+
+/* Section titles: serif + numbered mono, no rules of dots */
+h2{display:flex;align-items:baseline;gap:3mm;margin:0 0 3mm;font:var(--dw) 17pt/1 var(--display);letter-spacing:var(--dls);color:var(--ink)}
+h2 i{font:500 7.4pt var(--mono);font-style:normal;color:var(--acc);letter-spacing:.06em}
+h2::after{content:"";flex:1;height:1px;background:var(--line);align-self:center}
+section{margin-top:7mm}
+section:first-child{margin-top:0}
+
+/* Experience: company first, LinkedIn-style dates and duration */
+.job{display:grid;grid-template-columns:1fr auto;column-gap:6mm;padding:2mm 0;border-top:1px solid var(--line);break-inside:avoid}
+.job:first-of-type{border-top:0;padding-top:0}
+.job h3{margin:0;font:650 11pt/1.2 var(--text);color:var(--ink);letter-spacing:-.01em}
+.job .role-l{font:500 9.2pt/1.3 var(--text);color:var(--acc);margin-top:.6mm}
+.job .what{font-size:8pt;color:var(--mute);margin-top:.4mm}
+.job .when{text-align:right;font:500 8pt/1.4 var(--mono);color:var(--ink);white-space:nowrap}
+.job .when small{display:block;font-weight:400;color:var(--mute)}
+.job .pts{grid-column:1/-1;margin-top:1.6mm;display:flex;flex-direction:column;gap:1mm}
+.job .pts p{margin:0;padding-left:3.2mm;border-left:1.5px solid #D9D1FF;font-size:8.8pt;line-height:1.42}
+.job .pts p b{color:var(--ink);font-weight:600}
+.tbc{background:#FFF3C4;color:#6B5200;border-radius:1mm;padding:0 1mm}
+
+/* Selected systems */
+.sys{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.case{border:1px solid var(--line);border-radius:3mm;padding:3mm 3.4mm;display:flex;flex-direction:column;gap:1.2mm;break-inside:avoid}
+.case .top{display:flex;justify-content:space-between;gap:3mm;align-items:baseline}
+.case h3{margin:0;font:650 9.8pt/1.2 var(--text);color:var(--ink)}
+.case .kpi{font:var(--dw) 18pt/1 var(--display);color:var(--acc);white-space:nowrap}
+.case .client{font:400 7.4pt var(--mono);color:var(--mute)}
+.case p{margin:0;font-size:8.3pt;line-height:1.4}
+.case .kpi-l{font-size:7.6pt;color:var(--mute)}
+.case a{margin-top:auto;font:500 7.4pt var(--mono);color:var(--acc)}
+
+.skills{display:grid;grid-template-columns:32mm 1fr;row-gap:1.4mm;column-gap:4mm;font-size:8.6pt;line-height:1.4;margin:0}
+.skills dt{font:500 7.4pt/1.6 var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.skills dd{margin:0}
+.three{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6mm}
+.three p{margin:0;font-size:8.6pt;line-height:1.45}
+.three b{color:var(--ink);font-weight:600}
+.three h2{font-size:13pt}
+.early{border-top:1px solid var(--line);padding-top:2mm;display:flex;flex-direction:column;gap:.8mm;font-size:8.4pt}
+.early div{display:grid;grid-template-columns:38mm 1fr auto;gap:4mm}
+.early b{color:var(--ink);font-weight:600}.early em{font:500 7.8pt var(--mono);font-style:normal;color:var(--ink)}
+footer{position:absolute;left:15mm;right:15mm;bottom:7mm;display:flex;justify-content:space-between;font:400 7pt var(--mono);color:var(--mute)}
+footer a{color:var(--acc)}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header class="band">
+    <div class="who">
+      <div class="logo"><svg viewBox="7 17 145 78" aria-hidden="true"><path fill="#8B6CFF" d="M71 33C59 18 35 24 21 40 5 59 15 81 34 80c17-1 31-15 35-30l-6-1c-6 16-18 24-27 24-11 0-17-10-11-24 8-20 31-27 46-16zM38 55c9-6 21-9 40-8l-5 5c-16 0-25 2-35 3zM61 75c11-25 24-49 33-50 9-1 8 12 2 27 7-10 17-18 23-16 4 1 6 6 4 14-3 12 5 14 22 5-12 13-26 17-29 7-2-5 0-14-2-16-4-4-15 9-22 20-4 5-9 3-7-2l9-29c0-7-10 5-15 15l-12 25zM24 90c23-10 63-14 104-13-32 2-66 7-96 14z"/></svg>Curriculum vitae 2026</div>
+      <h1>Giorgi Melikishvili</h1>
+      <div class="role">Senior GTM Engineer and Growth Hacker</div>
+      <p class="hook">My job is getting you <b>from spreadsheets to systems.</b></p>
+      <div class="contact">
+        <span>Tbilisi, Georgia, remote</span>
+        <a href="mailto:giorgi@melobuilds.com">giorgi@melobuilds.com</a>
+        <a href="https://melobuilds.com">melobuilds.com</a>
+        <a href="https://www.linkedin.com/in/giorgi-melikishvili-/">linkedin.com/in/giorgi-melikishvili-</a>
+      </div>
+    </div>
+    <img class="photo" src="photo.webp" alt="Giorgi Melikishvili">
+  </header>
+
+  <div class="inner">
+  <section>
+    <h2><i>01</i>Experience</h2>
+
+    <div class="job">
+      <div><h3>Synder</h3><div class="role-l">GTM Engineer, contract</div><div class="what">Accounting automation SaaS</div></div>
+      <div class="when">Nov 2026 – Present<small>2 mos</small></div>
+      <div class="pts"><p>Build HubSpot workflows, Clay workbooks and Lemlist and Amplemarket campaigns for the sales team.</p></div>
+    </div>
+
+
+    <div class="job">
+      <div><h3>Hypergen</h3><div class="role-l">GTM Engineer, contract</div><div class="what">GTM engineering agency selling outbound</div></div>
+      <div class="when">Apr 2026 – Oct 2026<small>7 mos</small></div>
+      <div class="pts">
+        <p>Ran outbound for 3–4 clients at once on a Claude and MCP stack: ICPs, list building, Clay enrichment with Prospeo and AI Ark, and client communication.</p>
+        <p>Sent 10,000–20,000 cold emails a month through PlusVibe. One campaign booked <b>8 meetings in 14 days from 354 founders at 0.6% bounce</b>.</p>
+      </div>
+    </div>
+
+    <div class="job">
+      <div><h3>Signify</h3><div class="role-l">Growth Marketing Lead</div><div class="what">E-signature SaaS</div></div>
+      <div class="when">Jan 2026 – Jun 2026<small>6 mos</small></div>
+      <div class="pts">
+        <p>Led expansion into the Baltics and Eastern Europe: market mapping, Apollo lead lists, and Lemlist outbound across email, LinkedIn and WhatsApp.</p>
+        <p>Ran Google Search and Meta ads, warmed new sending domains, and automated inbound into the CRM with n8n and Make.</p>
+      </div>
+    </div>
+
+    <div class="job">
+      <div><h3>Velvetech</h3><div class="role-l">GTM Outbound Lead</div><div class="what">Custom software development, Florida</div></div>
+      <div class="when">Apr 2025 – Nov 2025<small>8 mos</small></div>
+      <div class="pts">
+        <p>Made Clay the data layer for inbound and outbound qualification and ran the MQL-to-SQL hand-off into HubSpot.</p>
+        <p>Built multichannel outbound with Lemlist, Smartlead, Expandi and Twilio SMS, plus AI lead scoring. Led an SDR, email and PPC pod.</p>
+      </div>
+    </div>
+    <div class="job">
+      <div><h3>Upwork</h3><div class="role-l">Freelance GTM Engineer</div><div class="what">$10K+ earned, 30 jobs, 9 client reviews</div></div>
+      <div class="when">Nov 2024 – Present<small>2 yrs 2 mos</small></div>
+      <div class="pts">
+        <p><b>SEO link-building company:</b> outreach operations for 8 managers on 200+ mailboxes in Smartlead and Inboxkit, with an Airtable CRM, Cloudflare Worker apps and AI agents overseeing the system. <b>8.2% of 27,649 contacted sites replied</b> at $8.12 per publisher deal.</p>
+        <p><b>Recruitment and software firms:</b> signal-based prospecting on hiring, funding and leadership changes in Clay, with AI video outreach, where one reply stops every channel.</p>
+        <p><b>Outbound agencies:</b> Make and n8n automations for weekly client reports, CRM hand-off, proposals and onboarding.</p>
+      </div>
+    </div>
+    <div class="job">
+      <div><h3>Innovecs</h3><div class="role-l">Performance Marketing Specialist</div><div class="what">Digital transformation for supply chain, gaming and cloud</div></div>
+      <div class="when">Mar 2023 – Oct 2024<small>1 yr 8 mos</small></div>
+      <div class="pts">
+        <p>Owned Clay and account-based marketing: hyper-personalised email and LinkedIn outreach, Apify scraping and website-visitor identification with RB2B.</p>
+        <p>Owned HubSpot lifecycle, scoring, workflows and dashboards, and managed a PPC and an email specialist.</p>
+      </div>
+    </div>
+  </section>
+  </div>
+  <footer><span>Giorgi Melikishvili, Senior GTM Engineer</span><span>Case studies and diagrams at <a href="https://melobuilds.com">melobuilds.com</a>&nbsp;&nbsp;1/2</span></footer>
+</div>
+
+<div class="page">
+  <div class="inner" style="padding-top:12mm">
+  <section>
+    <h2><i>01</i>Experience, continued</h2>
+
+
+    <div class="job">
+      <div><h3>Social Boost</h3><div class="role-l">Growth Marketing Specialist</div><div class="what">UK creative agency</div></div>
+      <div class="when">Oct 2022 – Mar 2023<small>6 mos</small></div>
+      <div class="pts"><p>Built outbound for the agency's services with LinkedIn automation and email sequences, an Airtable lead system with enrichment, LinkedIn Ads and the SEO program.</p></div>
+    </div>
+
+    <div class="job">
+      <div><h3>Gegidze</h3><div class="role-l">Partnerships Development</div><div class="what">Georgian digital agency</div></div>
+      <div class="when">May 2022 – Oct 2022<small>6 mos</small></div>
+      <div class="pts"><p>Opened the Scandinavian tech market with LinkedIn and email outreach and personalised Loom videos.</p></div>
+    </div>
+
+    <div class="early">
+      <div><b>Panthera And Roses</b><span>Senior Project Manager</span><em>Nov 2021 – Aug 2022</em></div>
+      <div><b>AIESEC in Georgia</b><span>Local Committee President, Tbilisi, leading an executive board of 5</span><em>Feb 2021 – Feb 2022</em></div>
+      <div><b>AIESEC in Georgia</b><span>Local Committee Vice President</span><em>Feb 2020 – Feb 2021</em></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><i>02</i>Selected systems</h2>
+    <div class="sys">
+      <div class="case"><div class="top"><h3>Signal-based prospecting engine</h3><span class="kpi">10</span></div>
+        <div class="client">3 recruitment agencies, 2 software firms</div>
+        <div class="kpi-l">signal types, 5 companies on the same engine</div>
+        <a href="https://melobuilds.com/systems/signal-engine/">Read the case study ↗</a></div>
+      <div class="case"><div class="top"><h3>Outreach operations with AI oversight</h3><span class="kpi">8.2%</span></div>
+        <div class="client">SEO link-building company</div>
+        <div class="kpi-l">of 27,649 contacted sites replied</div>
+        <a href="https://melobuilds.com/systems/outreach-ops-ai-oversight/">Read the case study ↗</a></div>
+      <div class="case"><div class="top"><h3>HubSpot revenue engine</h3><span class="kpi">3 → 1</span></div>
+        <div class="client">B2B cybersecurity consultancy</div>
+        <div class="kpi-l">channels writing to one HubSpot record, 10+ workflows</div>
+        <a href="https://melobuilds.com/systems/hubspot-revenue-engine/">Read the case study ↗</a></div>
+      <div class="case"><div class="top"><h3>Multi-client outbound, run by AI agents</h3><span class="kpi">8</span></div>
+        <div class="client">Outbound agency, 3–4 clients</div>
+        <div class="kpi-l">meetings in 14 days from 354 founders</div>
+        <a href="https://melobuilds.com/systems/agentic-gtm-stack/">Read the case study ↗</a></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><i>03</i>Skills</h2>
+    <dl class="skills">
+      <dt>GTM engineering</dt><dd>Signal-based prospecting, intent signals, waterfall enrichment, ICP and TAM, lead scoring, lead routing, ABM, multichannel outbound</dd>
+      <dt>Data</dt><dd>Clay, Claygent, Apollo, Prospeo, LinkedIn Sales Navigator, Apify, MillionVerifier, ZeroBounce, RB2B</dd>
+      <dt>Sending</dt><dd>Smartlead, Instantly, Lemlist, PlusVibe, Expandi, Inboxkit, Twilio, SPF, DKIM, DMARC, warm-up, inbox placement tests</dd>
+      <dt>CRM and RevOps</dt><dd>HubSpot, Airtable, Salesforce, Zoho, Pipedrive, GoHighLevel, CRM architecture, attribution, dashboards</dd>
+      <dt>Automation and AI</dt><dd>Make, n8n, Zapier, REST APIs, webhooks, Cloudflare Workers, Claude, Claude Code, MCP servers, OpenAI, AI agents</dd>
+      <dt>Paid and analytics</dt><dd>Google Ads, Meta Ads, LinkedIn Ads, GA4, Looker Studio, Semrush</dd>
+    </dl>
+  </section>
+
+  <section class="three">
+    <div><h2><i>04</i>About</h2><p>Six years in B2B growth. I build the systems that put the right people in front of a sales team at the right time, with the context to act.</p></div>
+    <div><h2><i>05</i>Education</h2><p><b>Agricultural University of Georgia</b><br>2017 – 2021<br>Electrical and Computer Engineering, minor in Marketing</p></div>
+    <div><h2><i>06</i>Languages</h2><p>Georgian, native<br>English, fluent</p></div>
+  </section>
+  </div>
+  <footer><span>giorgi@melobuilds.com</span><a href="https://calendly.com/giorgi-melobuilds/30min">Book a 30-min call ↗</a><span>2/2</span></footer>
+</div>
+
+</body>
+</html>
