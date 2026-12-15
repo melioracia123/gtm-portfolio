@@ -43,7 +43,7 @@ const oc = (o: string) => automations.filter((a) => outcomeKey(a.outcome as any)
     document.addEventListener('astro:page-load', () => {
       const root = document.querySelector('.auto-lib'); if (!root) return;
       const groupsEl = document.getElementById('auto-groups')!, flat = document.getElementById('auto-flat')!;
-      const tiles = [...groupsEl.querySelectorAll<HTMLElement>('.auto-tile')];
+      const tiles = [...groupsEl.querySelectorAll<HTMLElement>('.a10')];
       const homes = tiles.map((t) => t.parentElement!);
       const state: Record<string, string> = { platform: 'all', outcome: 'all' };
       const match = (t: HTMLElement, f: string, v: string) => v === 'all' || (t.dataset[f] ?? '').split(' ').includes(v);
