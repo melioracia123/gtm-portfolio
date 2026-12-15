@@ -14,7 +14,7 @@ export const site = {
   upwork: 'https://www.upwork.com/freelancers/~01efee09bdd13f88ec',
   cv: '/Giorgi-Melikishvili-CV.pdf', // replace the PDF in public/ to update
   // Media slots. Leave '' to show a dashed placeholder.
-  ogImage: '',     // full URL of the 1200x630 share image once you have it (GPT prompt 1 in the design doc)
+  ogImage: 'https://melobuilds.com/og.png', // 1200x630 share image: GM monogram, centred so square crops keep it
   photo: '/media/giorgi-portrait.webp', // home page portrait (square)
   photoCv: '/media/giorgi-cv.webp',     // CV page portrait (square)
   photoWork: '',    // e.g. '/media/at-work.jpg' (4:3, desk / whiteboard / call)
