@@ -13,7 +13,10 @@ export type Automation = {
   headline?: string;        // headline tiles span 2 columns and carry this one-line description
   beam: [string, string];   // trigger tool -> result tool, names from data/logos.ts
   orbit?: string[];         // headline tiles: tools circling the card
-  log?: string[];           // headline tiles: illustrative "sample log" lines. No client names, no real counts.
+  log?: string[];
+  ui?: 'checklist' | 'senders' | 'inbox' | 'slack'; // home carousel: the mini UI in the card's window
+  window?: string;          // label in the window's top bar
+  blurb?: string;           // one sentence on the carousel card           // headline tiles: illustrative "sample log" lines. No client names, no real counts.
 };
 
 export const automations: Automation[] = [
@@ -22,7 +25,8 @@ export const automations: Automation[] = [
     trigger: 'Client redeems a voucher', steps: ['Connect LinkedIn', 'Fill in ICP form', 'Workspace + first campaign created'], result: 'Live without a kickoff call',
     platform: ['Make'], outcome: 'Saved time', project: 'LinkedIn outreach agency', caseLink: 'trueleads-automation',
     headline: 'A new client redeems a voucher, connects LinkedIn and fills in the ICP form. The workspace and first campaign build themselves.',
-    beam: ['Make', 'Expandi'], orbit: ['Make', 'Expandi', 'Sales Navigator'], log: ['voucher redeemed', 'LinkedIn connected', 'ICP form saved', 'first campaign created'] },
+    beam: ['Make', 'Expandi'], orbit: ['Make', 'Expandi', 'Sales Navigator'], log: ['voucher redeemed', 'LinkedIn connected', 'ICP form saved', 'first campaign created'],
+    ui: 'checklist', window: 'Client onboarding', blurb: "New clients set themselves up, from voucher to first campaign." },
   { id: 'weekly-reports', title: 'Weekly client reports',
     trigger: 'Every Monday', steps: ['Pull campaign stats per seat', 'Build the report', 'Send to each client'], result: 'Every client gets a report, nobody builds one',
     platform: ['Make', 'n8n'], outcome: 'Saved time', project: 'LinkedIn outreach agency', caseLink: 'trueleads-automation',
@@ -45,7 +49,8 @@ export const automations: Automation[] = [
     trigger: 'Every night', steps: ['Read every mailbox from the sequencer', 'Status, health, warm-up → Airtable'], result: 'One live table of 200+ senders',
     platform: ['Cloudflare Workers', 'Make', 'Airtable'], outcome: 'Cleaner data', project: 'SEO link-building company', caseLink: 'outreach-ops-ai-oversight',
     headline: 'Every night each mailbox in the sequencer is read and its status, health and warm-up land in one Airtable table.',
-    beam: ['Smartlead', 'Airtable'], orbit: ['Smartlead', 'Airtable', 'Make', 'Cloudflare Workers'], log: ['02:00 read sender stats', '02:01 2 senders → Watch', '02:01 1 Doomed → spare swapped in', '02:02 synced to Airtable'] },
+    beam: ['Smartlead', 'Airtable'], orbit: ['Smartlead', 'Airtable', 'Make', 'Cloudflare Workers'], log: ['02:00 read sender stats', '02:01 2 senders → Watch', '02:01 1 Doomed → spare swapped in', '02:02 synced to Airtable'],
+    ui: 'senders', window: 'Senders, last night 02:00', blurb: "Every mailbox's health and warm-up, in one live table of 200+ senders." },
   { id: 'blacklist', title: 'Daily blacklist check',
     trigger: 'Every morning', steps: ['Check each domain on Spamhaus, SURBL and others', 'Flag listed domains Doomed'], result: 'A bad domain is caught in a day, not a month',
     platform: ['Cloudflare Workers'], outcome: 'Cut cost', project: 'SEO link-building company', caseLink: 'outreach-ops-ai-oversight',
@@ -62,7 +67,8 @@ export const automations: Automation[] = [
     trigger: 'A publisher replies', steps: ['Label interest', 'Pull the price', 'Draft a suggested reply'], result: 'Managers negotiate instead of sorting',
     platform: ['Claude'], outcome: 'Faster replies', project: 'SEO link-building company', caseLink: 'outreach-ops-ai-oversight',
     headline: 'Each publisher reply gets an interest label, the quoted price and a suggested answer before a manager opens it.',
-    beam: ['Smartlead', 'Claude'], orbit: ['Smartlead', 'Claude', 'Airtable'], log: ['reply received', 'label: Interested', 'price given: noted', 'draft reply ready for manager'] },
+    beam: ['Smartlead', 'Claude'], orbit: ['Smartlead', 'Claude', 'Airtable'], log: ['reply received', 'label: Interested', 'price given: noted', 'draft reply ready for manager'],
+    ui: 'inbox', window: 'Replies, today', blurb: "Claude labels each reply, pulls the price and drafts an answer." },
   { id: 'daily-reports', title: 'Daily technical and marketing reports',
     trigger: 'Every morning', steps: ['Collect yesterday’s sending and infrastructure data', 'Email two reports', 'Urgent issues to Slack'], result: 'The owner knows yesterday by 9am',
     platform: ['Make', 'Cloudflare Workers'], outcome: 'Saved time', project: 'SEO link-building company', caseLink: 'outreach-ops-ai-oversight',
@@ -72,7 +78,8 @@ export const automations: Automation[] = [
   { id: 'slack-alerts', title: 'Slack alert with a CRM link',
     trigger: 'Interested reply or booked call', steps: ['Find the owner', 'Post to Slack with a link to the contact'], result: 'The right SDR acts the same day',
     platform: ['Make', 'HubSpot'], outcome: 'Faster replies', project: 'Cybersecurity consultancy', caseLink: 'hubspot-revenue-engine',
-    beam: ['HubSpot', 'Slack'] },
+    beam: ['HubSpot', 'Slack'],
+    ui: 'slack', window: '#sales-alerts', blurb: "The right SDR gets the lead in Slack and acts the same day." },
   { id: 'stale-sweep', title: 'Stale-lead sweep',
     trigger: 'A stage clock runs out', steps: ['Warn at 3 days', 'Top of queue at 5', 'Recycle after the full sequence, back in 60–90 days'], result: 'No lead dead-ends',
     platform: ['HubSpot'], outcome: 'More leads', project: 'Cybersecurity consultancy', caseLink: 'hubspot-revenue-engine',

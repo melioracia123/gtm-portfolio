@@ -1,9 +1,24 @@
 ---
-// Teaser: four automations and a link to the whole library. Used on /systems/ and the home page.
-import AutoTile from './AutoTile.astro';
-import { automations, teaserIds } from '../data/automations';
+// Home and /systems/ carousel, direction A ("product window"): the top half shows what each automation produces
+// (sample data), the bottom half the tools, outcome, title, one sentence and the case link.
+// Only automations with a `ui` appear. Fonts: Host Grotesk and Newsreader italic, no mono.
+import { automations } from '../data/automations';
+import { logoFor } from '../data/logos';
+import { flagships, systems } from '../data';
 const base = import.meta.env.BASE_URL;
-const picks = teaserIds.map((id) => automations.find((a) => a.id === id)!).filter(Boolean);
+const order = ['onboarding', 'sender-sync', 'reply-ai', 'slack-alerts'];
+const picks = automations.filter((a) => a.ui).sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
+const lc = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const view = picks.map((a) => {
+  const target = a.caseLink ? systems.find((s) => s.slug === a.caseLink) : undefined;
+  const isPage = !!target && flagships.includes(target);
+  const cta = target ? { label: isPage ? 'See the case' : 'See the build', href: isPage ? `${base}systems/${target.slug}/` : `${base}systems/?case=${target.slug}` } : undefined;
+  const tools = [...new Set([...(a.orbit ?? []), ...a.platform, ...a.beam])].map((t) => ({ t, f: logoFor(t) })).filter((x) => x.f).slice(0, 4);
+  return { a, cta, tools };
+});
+const senders = [['outreach-07', 98, 'ok'], ['partners-12', 95, 'ok'], ['links-03', 71, 'warn'], ['media-19', 38, 'bad']] as const;
+const inbox = [['Editor, travel blog', 'Happy to feature it, the fee?', 'Price', 'l2'], ['Owner, home decor site', 'Yes, send the draft over.', 'Interested', 'l1'], ['Webmaster, tech news', 'Not this quarter, sorry.', 'Not now', 'l3']] as const;
+const checks = ['Voucher redeemed', 'LinkedIn connected', 'ICP form filled', 'First campaign created'];
 ---
 <section class="auto-strip" aria-labelledby="auto-strip-h">
   <div class="auto-strip-head">
@@ -11,5 +26,54 @@ const picks = teaserIds.map((id) => automations.find((a) => a.id === id)!).filte
     <p>Small builds that run every day in the background.</p>
     <a class="auto-all" href={`${base}automations/`}>See all {automations.length} <span aria-hidden="true">→</span></a>
   </div>
-  <div class="auto-grid is-strip">{picks.map((a) => <AutoTile a={a} compact />)}</div>
+  <div class="a-rail">
+    {view.map(({ a, cta, tools }) => (
+      <article class="a-card" aria-labelledby={`ac-${a.id}`}>
+        <div class="a-win" aria-hidden="true">
+          <div class="bar"><span>{a.window}</span><span class="sample">sample</span></div>
+          {a.ui === 'checklist' && (
+            <div class="ck">
+              <svg class="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="33" stroke="rgba(255,255,255,.08)" /><circle class="arc" cx="37" cy="37" r="33" stroke="#6E4DFF" stroke-dasharray="207" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 37 37)" /><text x="37" y="42" text-anchor="middle">4/4</text></svg>
+              <ul>{checks.map((c, k) => <li class="r" style={`--k:${k}`}><i>✓</i>{c}</li>)}</ul>
+            </div>
+          )}
+          {a.ui === 'checklist' && <p class="live r" style="--k:4">Live without a kickoff call</p>}
+          {a.ui === 'senders' && (
+            <table class="tb"><tbody>
+              {senders.map(([n, v, c], k) => <tr class="r" style={`--k:${k}`}><td><span class={`dot ${c}`}></span>{n}</td><td>{v}</td></tr>)}
+              <tr class="r more" style="--k:4"><td colspan="2">+ 196 more</td></tr>
+            </tbody></table>
+          )}
+          {a.ui === 'inbox' && (
+            <div class="ib">{inbox.map(([who, msg, lab, c], k) => <div class="m r" style={`--k:${k}`}><b>{who}</b><span>{msg}</span><em class={`lab ${c}`}>{lab}</em></div>)}</div>
+          )}
+          {a.ui === 'slack' && (
+            <div class="sl r" style="--k:0">
+              <span class="av">G</span>
+              <div><b>Pipeline bot</b><small>09:14</small><p>Interested reply. Owner assigned.</p><div class="att">Stage: Interested<br /><span class="sbtn">View in HubSpot</span></div></div>
+            </div>
+          )}
+        </div>
+        <div class="a-body">
+          <div class="a-meta">
+            <span class="tools">{tools.map(({ t, f }) => <img src={`${base}logos/${f}`} alt={t} title={t} width="20" height="20" loading="lazy" />)}</span>
+            <span class="a-out">{a.outcome}</span>
+          </div>
+          <h3 id={`ac-${a.id}`}>{a.title}</h3>
+          <p>{a.blurb}</p>
+          <ol class="sr-only"><li>When {lc(a.trigger)}</li>{a.steps.map((s) => <li>{s}</li>)}<li>Result: {lc(a.result)}</li></ol>
+          <div class="a-foot"><span>{a.project}</span>{cta && <a href={cta.href}>{cta.label} <span aria-hidden="true">→</span></a>}</div>
+        </div>
+      </article>
+    ))}
+  </div>
 </section>
+<script>
+  // Window rows fade up once on first view (60 ms stagger) and the ring draws. Nothing loops; skipped under reduced motion.
+  document.addEventListener('astro:page-load', () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const cards = document.querySelectorAll<HTMLElement>('.a-card:not(.a-anim)');
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('a-in'); io.unobserve(e.target); } }), { threshold: 0.35 });
+    cards.forEach((c) => { c.classList.add('a-anim'); io.observe(c); });
+  });
+</script>
