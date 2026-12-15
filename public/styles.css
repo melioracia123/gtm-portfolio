@@ -1524,3 +1524,5 @@ html.cal-open{overflow:hidden}
 @media (max-width:640px){.a10.is-wide,.a10.is-full,.auto-flat .a10.is-full{grid-column:auto}.a10{min-height:0}.a10:hover{transform:none}}
 @media (max-width:640px){.af-row{flex-wrap:wrap}.af-group{flex:1 1 100%;min-width:0;max-width:100%;overflow-x:auto}}
 .auto-filters{grid-template-columns:minmax(0,1fr)}.af-row{min-width:0}
+/* Cards and grids set their own display, so the hidden attribute needs to win explicitly */
+.auto-lib [hidden]{display:none!important}
