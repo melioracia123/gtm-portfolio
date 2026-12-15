@@ -1,33 +1,78 @@
 ---
-// Wraps the 21st.dev-based Automation10 card with this site's data. Static: no client directive.
+// Automation tile, built from the 21st.dev picks in HANDOFF-automation-cards (ported to plain HTML + CSS):
+// spotlight + logo beam + "How it works" on every tile; headline tiles add a moving border, a sample log and a logo orbit.
+// Every other tile gets the glow border that follows the pointer across the wall.
 import type { Automation } from '../data/automations';
 import { platformKey, outcomeKey, platformLabel } from '../data/automations';
 import { logoFor } from '../data/logos';
 import { flagships, systems } from '../data';
-import Automation10 from './ui/automation10';
 const { a, compact = false, full = false } = Astro.props as { a: Automation; compact?: boolean; full?: boolean };
 const base = import.meta.env.BASE_URL;
-// Flagship cases have their own page; short builds open in the Systems explorer.
 const target = a.caseLink ? systems.find((s) => s.slug === a.caseLink) : undefined;
 const isPage = !!target && flagships.includes(target);
 const cta = target ? { label: isPage ? 'See the case' : 'See the build', href: isPage ? `${base}systems/${target.slug}/` : `${base}systems/?case=${target.slug}` } : undefined;
-const apps = a.platform.map((p) => { const f = logoFor(p); return { image: f ? `${base}logos/${f}` : undefined, alt: platformLabel(p), tone: platformKey(p) }; });
+const logo = (t: string) => { const f = logoFor(t); return f ? `${base}logos/${f}` : undefined; };
+const wide = !!a.headline && !compact;
+const [from, to] = a.beam;
+const loop = from === to;
+const path = 'M2 12 C40 0, 80 24, 118 12';
+const orbit = wide ? (a.orbit ?? []).map(logo).filter(Boolean) : [];
+const cls = ['at', 'spot', wide ? 'wide trail' : 'glow', wide && full ? 'full' : '', compact ? 'compact' : ''].filter(Boolean).join(' ');
 ---
-<Automation10
-  id={a.id}
-  apps={apps}
-  name={a.title}
-  description={a.headline && !compact ? a.headline : undefined}
-  when={a.trigger}
-  then={a.steps}
-  result={a.result}
-  outcome={a.outcome}
-  outcomeKey={outcomeKey(a.outcome)}
-  project={a.project}
-  cta={cta}
-  saves={a.saves}
-  wide={!!a.headline}
-  full={full}
-  compact={compact}
-  data={{ platform: a.platform.map(platformKey).join(' '), outcome: outcomeKey(a.outcome), project: a.project }}
-/>
+<article class={cls} tabindex="0" aria-labelledby={`at-${a.id}`} data-platform={a.platform.map(platformKey).join(' ')} data-outcome={outcomeKey(a.outcome)} data-project={a.project}>
+  <header class="at-top">
+    <span class="at-proj">{a.project}</span>
+    <span class="at-badges">{a.platform.map((p) => <b class="at-plat">{platformLabel(p)}</b>)}</span>
+  </header>
+  <div class="at-body">
+    <div class="at-main">
+      <div class={`at-beam${loop ? ' is-loop' : ''}`} aria-hidden="true">
+        <img src={logo(from)} alt="" width="28" height="28" loading="lazy" />
+        <svg viewBox="0 0 120 24" preserveAspectRatio="none"><path d={path} /></svg>
+        {loop ? <span class="at-loop">↺</span> : <img src={logo(to)} alt="" width="28" height="28" loading="lazy" />}
+        <i class="at-dot"></i>
+      </div>
+      <h3 class="at-title" id={`at-${a.id}`}>{a.title}</h3>
+      {wide && <p class="at-desc">{a.headline}</p>}
+      <ol class="at-flow" aria-label="Trigger and result"><li class="at-chip at-trig">{a.trigger}</li><li class="at-chip at-res">{a.result}</li></ol>
+      {wide && a.log && <div class="at-log" data-lines={JSON.stringify(a.log)}><span class="at-live"><i></i>Running</span><code>{a.log[0]}</code><em>sample log</em></div>}
+      {!compact && (
+        <details class="at-more"><summary>How it works</summary><div class="at-steps"><ol>
+          <li><b>When</b> {a.trigger.charAt(0).toLowerCase() + a.trigger.slice(1)}</li>
+          {a.steps.map((s) => <li>{s}</li>)}
+          <li><b>Result:</b> {a.result.charAt(0).toLowerCase() + a.result.slice(1)}</li>
+        </ol></div></details>
+      )}
+    </div>
+    {orbit.length > 0 && (
+      <div class="at-orbit" aria-hidden="true" style={`--n:${orbit.length}`}>
+        <span class="at-core">⟳</span>
+        <div class="at-ring">{orbit.map((src, i) => <img style={`--i:${i}`} src={src} alt="" width="28" height="28" loading="lazy" />)}</div>
+      </div>
+    )}
+  </div>
+  <footer class="at-foot">
+    <span class={`at-out o-${outcomeKey(a.outcome)}`}>{a.outcome}</span>
+    {cta && <a class="at-link" href={cta.href}>{cta.label} <span aria-hidden="true">→</span></a>}
+  </footer>
+</article>
+<script>
+  // Spotlight (#1), glow border grid (#2) and the sample-log ticker (#5). One copy is bundled however many tiles render.
+  let timers: number[] = [];
+  document.addEventListener('astro:before-swap', () => { timers.forEach(clearInterval); timers = []; });
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('.at.spot').forEach((el) => {
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', `${e.clientX - r.left}px`); el.style.setProperty('--my', `${e.clientY - r.top}px`); });
+    });
+    document.querySelectorAll<HTMLElement>('.auto-grid').forEach((grid) => {
+      grid.addEventListener('pointermove', (e) => grid.querySelectorAll<HTMLElement>('.at.glow').forEach((el) => { const r = el.getBoundingClientRect(); el.style.setProperty('--gx', `${e.clientX - r.left}px`); el.style.setProperty('--gy', `${e.clientY - r.top}px`); }));
+      grid.addEventListener('pointerleave', () => grid.querySelectorAll<HTMLElement>('.at.glow').forEach((el) => el.style.setProperty('--gx', '-200px')));
+    });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll<HTMLElement>('.at-log').forEach((box) => {
+      const lines: string[] = JSON.parse(box.dataset.lines || '[]'); const code = box.querySelector('code'); if (!code || lines.length < 2) return;
+      let i = 0;
+      timers.push(window.setInterval(() => { code.classList.add('out'); setTimeout(() => { i = (i + 1) % lines.length; code.textContent = lines[i]; code.classList.remove('out'); }, 250); }, 2600));
+    });
+  });
+</script>
