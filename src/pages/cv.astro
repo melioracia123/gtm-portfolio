@@ -39,8 +39,8 @@ const SHOW = 4;
       <div class="glass card"><h2 class="label">Experience</h2>
         {experience.map((e) => (
           <div class="job">
-            <div><b>{e.when}</b><div class="muted small">{e.what}</div></div>
-            <div><h3>{e.role}, {e.org}{e.confirm && <span class="tbc">Being confirmed</span>}</h3><ul class="list">{e.points.map((p) => <li>{p}</li>)}</ul></div>
+            <div><b>{e.when}</b>{e.what && <div class="muted small">{e.what}</div>}</div>
+            <div><h3>{e.role}, {e.org}{e.confirm && <span class="tbc">Being confirmed</span>}</h3>{e.points.length > 0 && <ul class="list">{e.points.map((p) => <li>{p}</li>)}</ul>}</div>
           </div>))}
       </div>
       <div class="glass card edu-card"><h2 class="label">Education</h2>
