@@ -1523,3 +1523,4 @@ html.cal-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.a10,.a10-rail::after,.a10-cta svg{transition:none}.a10:hover{transform:none}.a10:is(:hover,:focus-visible,:focus-within) .is-then .a10-dot::before{animation:none;background:var(--acc)}.a10-saves{opacity:1;transform:none;transition:none}}
 @media (max-width:640px){.a10.is-wide,.a10.is-full,.auto-flat .a10.is-full{grid-column:auto}.a10{min-height:0}.a10:hover{transform:none}}
 @media (max-width:640px){.af-row{flex-wrap:wrap}.af-group{flex:1 1 100%;min-width:0;max-width:100%;overflow-x:auto}}
+.auto-filters{grid-template-columns:minmax(0,1fr)}.af-row{min-width:0}
