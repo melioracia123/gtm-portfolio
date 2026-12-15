@@ -20,7 +20,7 @@ const SHOW = 4;
         {site.photoCv || site.photo ? <img src={site.photoCv || site.photo} alt={site.name} class="photo" width="640" height="640" /> : <Slot label="Headshot, square" ratio="1/1" />}
         <h2 class="h-card" style="margin-top:14px">{site.name}</h2>
         <span class="mono">{site.role}, {site.location}</span>
-        <a class="btn" style="margin-top:14px;justify-content:center" href={site.cv} download>⤓ Download CV (PDF, 2 pages)</a>
+        <a class="btn" style="margin-top:14px;justify-content:center" href={site.cv} download="Giorgi Melikishvili CV 2027.pdf">Download the CV</a>
         <div class="row" style="margin-top:10px"><a class="chip" href={site.linkedin}>LinkedIn</a><a class="chip" href={`mailto:${site.email}`}>Email</a></div>
       </div>
       <div class="glass card up-card">

@@ -12,7 +12,7 @@ export const site = {
   email: 'giorgi@melobuilds.com',
   linkedin: 'https://www.linkedin.com/in/giorgi-melikishvili-/',
   upwork: 'https://www.upwork.com/freelancers/~01efee09bdd13f88ec',
-  cv: '/Giorgi-Melikishvili-CV.pdf', // replace the PDF in public/ to update
+  cv: '/Giorgi-Melikishvili-CV-2027.pdf', // rebuilt with npm run cv; saves as "Giorgi Melikishvili CV 2027.pdf"
   // Media slots. Leave '' to show a dashed placeholder.
   ogImage: 'https://melobuilds.com/og.png', // 1200x630 share image: GM monogram, centred so square crops keep it
   photo: '/media/giorgi-portrait.webp', // home page portrait (square)
