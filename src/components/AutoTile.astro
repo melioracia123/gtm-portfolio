@@ -1,0 +1,27 @@
+---
+import type { Automation } from '../data/automations';
+import { platformKey, outcomeKey, platformLabel } from '../data/automations';
+import { logoFor } from '../data/logos';
+import { flagships, systems } from '../data';
+const { a, compact = false, full = false } = Astro.props as { a: Automation; compact?: boolean; full?: boolean };
+const base = import.meta.env.BASE_URL;
+// Flagship cases have their own page; short builds open in the Systems explorer.
+const target = a.caseLink ? systems.find((s) => s.slug === a.caseLink) : undefined;
+const href = target ? (flagships.includes(target) ? `${base}systems/${target.slug}/` : `${base}systems/?case=${target.slug}`) : undefined;
+const flow = [a.trigger, ...a.steps, a.result];
+const wide = !!a.headline && !compact;
+const arrow = '<path d="M1 5h20"/><path d="m17 1.5 4 3.5-4 3.5"/>';
+---
+<article class:list={['auto-tile', { 'is-wide': wide, 'is-full': wide && full }]} data-platform={a.platform.map(platformKey).join(' ')} data-outcome={outcomeKey(a.outcome)} data-project={a.project} tabindex="0" aria-labelledby={`at-${a.id}`}>
+  <header class="at-head">
+    <span class="at-badges">{a.platform.map((p) => { const f = logoFor(p); return <span class="at-badge" data-p={platformKey(p)}>{f && <img src={`${base}logos/${f}`} width="12" height="12" alt="" loading="lazy" />}{platformLabel(p)}</span>; })}</span>
+    <span class="at-pill" data-o={outcomeKey(a.outcome)}>{a.outcome}</span>
+  </header>
+  <h3 id={`at-${a.id}`}>{a.title}</h3>
+  {wide && <p class="at-desc">{a.headline}</p>}
+  <ol class="auto-flow" aria-label="What happens">
+    {flow.map((t, i) => <li class="at-step" style={`--i:${i}`}>{i > 0 && <span class="at-arrow" aria-hidden="true"><svg viewBox="0 0 22 10" set:html={arrow} /></span>}<span class:list={['at-chip', { 'is-trigger': i === 0, 'is-result': i === flow.length - 1 }]}><span class="at-port" aria-hidden="true"></span>{i === 0 && <span class="sr-only">When: </span>}{i === flow.length - 1 && <span class="sr-only">Result: </span>}{t}</span></li>)}
+  </ol>
+  {a.saves && <p class="auto-saves">Saves {a.saves}</p>}
+  <footer class="at-foot"><span>{a.project}</span>{href && <a href={href}>{flagships.includes(target!) ? 'See the case' : 'See the build'} <span aria-hidden="true">→</span></a>}</footer>
+</article>

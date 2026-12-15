@@ -57,6 +57,7 @@ const problemTools: Record<string, string[]> = {
 };
 const badgesFor = (id: string) => (problemTools[id] ?? []).filter((t) => logoFor(t)).map((t) => ({ name: t, logo: `${base}logos/${logoFor(t)}` }));
 const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
+import AutoStrip from '../components/AutoStrip.astro';
 ---
 <Base bare>
   <section class="pk-intro" aria-label="Intro">
@@ -119,6 +120,8 @@ const toolCount = toolLayers.reduce((n, l) => n + l.tools.length, 0);
       {[1, 2, 3].map((n) => <li class={`pk-co-fill pk-co-fill-${n}`} aria-hidden="true"></li>)}
     </ul>
   </section>
+
+  <AutoStrip />
 
   <section class="pk-scatter" aria-label="Problems I fix">
     <ScatterList client:visible items={problems.map((p) => ({ title: `"${p.title}"`.replace(/-/g, '\u2011'), outcome: { key: p.outcome, label: outcomes[p.outcome] }, note: p.fix.replace(/-/g, '\u2011'), href: `${base}systems/?problem=${p.id}`, badges: badgesFor(p.id) }))}>

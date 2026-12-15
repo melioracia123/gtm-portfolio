@@ -1,0 +1,15 @@
+---
+// Teaser: four automations and a link to the whole library. Used on /systems/ and the home page.
+import AutoTile from './AutoTile.astro';
+import { automations, teaserIds } from '../data/automations';
+const base = import.meta.env.BASE_URL;
+const picks = teaserIds.map((id) => automations.find((a) => a.id === id)!).filter(Boolean);
+---
+<section class="auto-strip" aria-labelledby="auto-strip-h">
+  <div class="auto-strip-head">
+    <h2 id="auto-strip-h">Automation library</h2>
+    <p>Small builds that run every day in the background.</p>
+    <a class="auto-all" href={`${base}automations/`}>See all {automations.length} <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="auto-grid is-strip">{picks.map((a) => <AutoTile a={a} compact />)}</div>
+</section>

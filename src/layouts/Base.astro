@@ -18,11 +18,13 @@ const I = {
   me: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
   case: '<path d="M3.5 7.5h17v12h-17ZM8.5 7.5v-3h7v3"/>',
+  auto: '<path d="M13 3.5 5.5 13.5H12l-1 7 7.5-10H12z"/>',
   out: '<path d="M14 4.5h5.5V10M19.5 4.5 11 13M10 5.5H4.5v14h14V14"/>',
 };
 const menu = [
-  { label: 'Work', match: ['Systems', 'Problems', 'Toolkit'], links: [
+  { label: 'Work', match: ['Systems', 'Automations', 'Problems', 'Toolkit'], links: [
     { t: 'Systems', d: 'Case files and smaller builds', h: `${base}systems/`, i: I.sys },
+    { t: 'Automation library', d: 'Small builds that run every day', h: `${base}automations/`, i: I.auto },
     { t: 'Problems I fix', d: 'Where pipeline usually leaks', h: `${base}#problems`, i: I.prob },
     { t: 'Toolkit', d: 'The stack, layer by layer', h: `${base}toolkit/`, i: I.kit },
   ] },
@@ -33,7 +35,7 @@ const menu = [
     { t: 'LinkedIn', d: 'Posts and recommendations', h: site.linkedin, i: I.out },
   ] },
 ];
-const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`], ['Toolkit', `${base}toolkit/`], ['About', `${base}about/`], ['CV', `${base}cv/`]];
+const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`], ['Automations', `${base}automations/`], ['Toolkit', `${base}toolkit/`], ['About', `${base}about/`], ['CV', `${base}cv/`]];
 ---
 <!doctype html>
 <html lang="en">
