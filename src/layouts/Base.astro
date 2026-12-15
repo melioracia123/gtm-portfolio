@@ -30,12 +30,12 @@ const menu = [
   ] },
   { label: 'Case files', cols: 2, match: [], links: flagships.map((s) => ({ t: s.title, d: s.locked === true ? 'Locked, key on request' : s.client, h: `${base}systems/${s.slug}/`, i: s.locked === true ? I.lock : I.case })) },
   { label: 'About', match: ['About', 'CV'], links: [
-    { t: 'About me', d: 'Background and a short voice intro', h: `${base}about/`, i: I.me },
+    // About me is hidden until the page is finished; /about redirects home (public/_redirects).
     { t: 'CV', d: 'Jobs, reviews and the PDF', h: `${base}cv/`, i: I.doc },
     { t: 'LinkedIn', d: 'Posts and recommendations', h: site.linkedin, i: I.out },
   ] },
 ];
-const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`], ['Automations', `${base}automations/`], ['Toolkit', `${base}toolkit/`], ['About', `${base}about/`], ['CV', `${base}cv/`]];
+const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`], ['Automations', `${base}automations/`], ['Toolkit', `${base}toolkit/`], ['CV', `${base}cv/`]];
 ---
 <!doctype html>
 <html lang="en">
