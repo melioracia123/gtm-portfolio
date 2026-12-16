@@ -50,6 +50,10 @@ const links = [['Problems', `${base}#problems`], ['Systems', `${base}systems/`],
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script is:inline>
+    // Hero type preview: ?hero=b or ?hero=c swaps only the home headline fonts. Without the parameter nothing changes.
+    (function(){var v=new URLSearchParams(location.search).get('hero');var F={b:'family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Instrument+Serif:ital@1',c:'family=Syne:wght@700&family=Instrument+Serif:ital@1'};if(!F[v])return;document.documentElement.dataset.hero=v;var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+F[v]+'&display=swap';document.head.appendChild(l);})();
+  </script>
+  <script is:inline>
     // Type and colour presets. The saved choice (set with the ?tune panel) is applied before the first paint.
     window.__gm = {
       fonts: {
