@@ -5,11 +5,11 @@
 import type { Automation } from '../data/automations';
 import { platformKey, outcomeKey, platformLabel } from '../data/automations';
 import { logoFor } from '../data/logos';
-import { flagships, systems } from '../data';
+import { hasPage, systems } from '../data';
 const { a, compact = false, full = false } = Astro.props as { a: Automation; compact?: boolean; full?: boolean };
 const base = import.meta.env.BASE_URL;
 const target = a.caseLink ? systems.find((s) => s.slug === a.caseLink) : undefined;
-const isPage = !!target && flagships.includes(target);
+const isPage = !!target && hasPage(target);
 const cta = target ? { label: isPage ? 'See the case' : 'See the build', href: isPage ? `${base}systems/${target.slug}/` : `${base}systems/?case=${target.slug}` } : undefined;
 const logo = (t: string) => { const f = logoFor(t); return f ? `${base}logos/${f}` : undefined; };
 const wide = !!a.headline && !compact;
