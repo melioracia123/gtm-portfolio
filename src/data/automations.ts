@@ -1,6 +1,6 @@
 // Automation library: small builds that run every day. All 16 confirmed by Giorgi.
 // No client names (project labels only). `saves` only where Giorgi gave a figure: never invent one.
-export type Platform = 'Make' | 'n8n' | 'Cloudflare Workers' | 'HubSpot' | 'Claude' | 'Node.js' | 'Airtable' | 'Clay';
+export type Platform = 'Make' | 'n8n' | 'Cloudflare Workers' | 'HubSpot' | 'Claude' | 'Node.js' | 'Airtable' | 'Clay' | 'OpenAI';
 export type Outcome = 'More leads' | 'Saved time' | 'Cut cost' | 'Cleaner data' | 'Faster replies';
 export type Automation = {
   id: string; title: string;
@@ -21,27 +21,27 @@ export type Automation = {
 
 export const automations: Automation[] = [
   // LinkedIn agency
-  { id: 'onboarding', title: 'Self-serve client onboarding',
-    trigger: 'Client redeems a voucher', steps: ['Connect LinkedIn', 'Fill in ICP form', 'Workspace + first campaign created'], result: 'Live without a kickoff call',
-    platform: ['Make'], outcome: 'Saved time', project: 'LinkedIn outreach agency', caseLink: 'trueleads-automation',
-    headline: 'A new client redeems a voucher, connects LinkedIn and fills in the ICP form. The workspace and first campaign build themselves.',
-    beam: ['Make', 'Expandi'], orbit: ['Make', 'Expandi', 'Sales Navigator'], log: ['voucher redeemed', 'LinkedIn connected', 'ICP form saved', 'first campaign created'],
-    ui: 'checklist', window: 'Client onboarding', blurb: "New clients set themselves up, from voucher to first campaign." },
+  { id: 'onboarding', title: 'Client onboarding on rails',
+    trigger: 'A new client signs', steps: ['Welcome email', 'Sign-up link + onboarding call booked', 'Voucher code after the call', 'Every step logged in Airtable'], result: 'Every client onboarded the same way',
+    platform: ['Make'], outcome: 'Saved time', project: 'LinkedIn outreach agency', caseLink: 'linkedin-agency-suite',
+    headline: 'Welcome email, sign-up link, onboarding call, voucher code. Each step fires when the last one is done, and Airtable shows where every client is.',
+    beam: ['Make', 'Airtable'], orbit: ['Make', 'Airtable', 'Expandi'], log: ['welcome email sent', 'sign-up link sent', 'onboarding call booked', 'voucher code sent'],
+    ui: 'checklist', window: 'Client onboarding', blurb: "Four onboarding steps that trigger and log themselves." },
   { id: 'weekly-reports', title: 'Weekly client reports',
-    trigger: 'Every Monday', steps: ['Pull campaign stats per seat', 'Build the report', 'Send to each client'], result: 'Every client gets a report, nobody builds one',
-    platform: ['Make', 'n8n'], outcome: 'Saved time', project: 'LinkedIn outreach agency', caseLink: 'trueleads-automation',
-    beam: ['Expandi', 'Google Workspace'] },
+    trigger: 'Every week', steps: ['Pull six numbers per client from the Expandi API', 'Build a branded email', 'Send to each client'], result: 'Every client gets a report, nobody builds one',
+    platform: ['Make', 'n8n'], outcome: 'Saved time', project: 'LinkedIn outreach agency', caseLink: 'linkedin-agency-suite',
+    beam: ['Expandi', 'Make'] },
   { id: 'proposal-gen', title: 'Meeting → report and proposal',
-    trigger: 'Sales meeting ends', steps: ['Take the notes', 'AI drafts a meeting report', 'AI drafts the proposal'], result: 'Proposal ready the same day',
-    platform: ['Make', 'Claude'], outcome: 'Faster replies', project: 'LinkedIn outreach agency', caseLink: 'trueleads-automation',
-    beam: ['Google Workspace', 'Claude'] },
+    trigger: 'A sales call ends', steps: ['Fireflies transcript', 'OpenAI fills the PandaDoc template', 'A person checks pricing', 'Sent to sign'], result: 'Proposal ready to sign in 15 to 20 minutes',
+    platform: ['Make', 'OpenAI'], outcome: 'Faster replies', project: 'LinkedIn outreach agency', caseLink: 'linkedin-agency-suite',
+    beam: ['Make', 'OpenAI'] },
   { id: 'seq-to-crm', title: 'Sequencer replies → CRM',
     trigger: 'A prospect replies on LinkedIn', steps: ['Match or create the contact', 'Write the reply and stage'], result: 'The CRM always shows the latest conversation',
-    platform: ['Make'], outcome: 'Cleaner data', project: 'LinkedIn outreach agency', caseLink: 'trueleads-automation',
+    platform: ['Make'], outcome: 'Cleaner data', project: 'LinkedIn outreach agency', caseLink: 'linkedin-agency-suite',
     beam: ['Expandi', 'Make'] },
   { id: 'expandi-mcp', title: 'LinkedIn automation MCP server',
     trigger: 'A request in Claude', steps: ['Call the LinkedIn automation API', 'Read stats, campaigns and inbox'], result: 'Campaigns managed from a chat',
-    platform: ['Node.js', 'Claude'], outcome: 'Saved time', project: 'LinkedIn outreach agency', caseLink: 'trueleads-automation',
+    platform: ['Node.js', 'Claude'], outcome: 'Saved time', project: 'LinkedIn outreach agency', caseLink: 'linkedin-agency-suite',
     beam: ['Claude', 'Expandi'] },
 
   // Outreach ops

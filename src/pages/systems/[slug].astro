@@ -100,7 +100,7 @@ const ct = s.copyTest;
       </section>
     ) : null}
     <div id="unlocked"></div>
-    {mode === 'open' && s.shots && s.shots.length > (s.panel ? 1 : 0) && <section class="block"><h2>Screens <span class="muted">{s.shots.some((x) => typeof x !== 'string') ? 'real, names hidden' : s.shotsNote ? 'illustrations' : 'names blurred'}</span></h2><div class="shots" set:html={s.shots.slice(s.panel ? 1 : 0).map((c) => shotHtml(c, s.shotsNote)).join('')} /></section>}
+    {mode === 'open' && s.shots && s.shots.length > (s.panel ? 1 : 0) && <section class="block"><h2>Screens <span class="muted">{s.shotsNote?.startsWith('Illustration') ? 'illustrations, sample data' : s.shots.some((x) => typeof x !== 'string') ? 'real, names hidden' : s.shotsNote ? 'illustrations' : 'names blurred'}</span></h2><div class="shots" set:html={s.shots.slice(s.panel ? 1 : 0).map((c) => shotHtml(c, s.shotsNote)).join('')} /></section>}
   </article>
   <script>
     document.addEventListener('astro:page-load', () => {

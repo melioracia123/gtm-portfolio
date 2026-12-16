@@ -81,7 +81,7 @@ Design work should start from these seven shapes. Every new project is one of th
 5. Solves something the 10 problems don't cover → add a problem so Home and filters pick it up.
 6. Never present unbuilt work as built. Plans and audits are labelled **Blueprint** or **Audit**.
 
-Target mix: 5–6 flagships, 8–12 short cards, 20–30 automations. Today: 4 / 6 / 16.
+Target mix: 5–6 flagships, 8–12 short cards, 20–30 automations. Today: 6 / 4 / 16.
 
 ---
 
@@ -93,7 +93,7 @@ Target mix: 5–6 flagships, 8–12 short cards, 20–30 automations. Today: 4 /
 | Outreach ops with AI oversight (SEO link-building company) | Flagship, part locked | video; 300+ vs 200+ mailboxes |
 | HubSpot revenue engine (B2B cybersecurity consultancy) | Flagship | video |
 | Multi-client outbound run by AI agents | Flagship | video; 3–4 vs 7–8 clients |
-| Automation suite, LinkedIn agency | Short card | strongest flagship candidate |
+| Automation suite, LinkedIn agency | Flagship (case 06, `/systems/linkedin-agency-suite/`), facts in `docs/facts/linkedin-agency-suite.md` | video |
 | Multichannel outbound, IT services | Short card | flagship candidate (backlog #1) |
 | Hyper-personalised ABM, software company | Short card | flagship if landing pages or video can be shown |
 | Multichannel growth, e-signature SaaS | Short card | short card with page |
