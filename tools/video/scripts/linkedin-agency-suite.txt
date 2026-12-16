@@ -1,0 +1,13 @@
+This agency sold LinkedIn outreach under its own brand, on a white-labelled platform, to twenty-three clients. The campaigns ran on the platform. Everything around them was done by hand. I automated that part.
+
+It starts with onboarding. At first there wasn't any: clients were set up as they came in. Now every client gets the same four steps. A welcome email, a sign-up link, a booked onboarding call, and after the call, a voucher code. Each step fires when the last one is done, and Airtable shows the team where every client is.
+
+Next, the things that used to break quietly. A disconnected LinkedIn account sends nothing, and the team heard about it from an unhappy client. Now a disconnect sends an alert, and the team asks the client to reconnect.
+
+Then replies. Some clients never opened the platform, and Slack didn't suit everyone. So every reply became a branded email: who replied, what they said, and an answer written by AI that the client can edit and send.
+
+Every week, each client gets a report with the same six numbers, straight from the platform, so they match what the client sees.
+
+And sales. Fireflies records the call. Make sends the transcript to OpenAI, which fills the proposal template in PandaDoc with the scope and pricing. A person checks it, and about fifteen to twenty minutes after the call, the prospect has a proposal they can sign.
+
+If your agency adds work with every new client, this is the kind of system I build. Book a call, or just send me an email.
