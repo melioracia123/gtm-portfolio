@@ -4,14 +4,14 @@
 // Only automations with a `ui` appear. Fonts: Host Grotesk and Newsreader italic, no mono.
 import { automations } from '../data/automations';
 import { logoFor } from '../data/logos';
-import { flagships, systems } from '../data';
+import { hasPage, systems } from '../data';
 const base = import.meta.env.BASE_URL;
 const order = ['onboarding', 'sender-sync', 'reply-ai', 'slack-alerts'];
 const picks = automations.filter((a) => a.ui).sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
 const lc = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const view = picks.map((a) => {
   const target = a.caseLink ? systems.find((s) => s.slug === a.caseLink) : undefined;
-  const isPage = !!target && flagships.includes(target);
+  const isPage = !!target && hasPage(target);
   const cta = target ? { label: isPage ? 'See the case' : 'See the build', href: isPage ? `${base}systems/${target.slug}/` : `${base}systems/?case=${target.slug}` } : undefined;
   const tools = [...new Set([...(a.orbit ?? []), ...a.platform, ...a.beam])].map((t) => ({ t, f: logoFor(t) })).filter((x) => x.f).slice(0, 4);
   return { a, cta, tools };

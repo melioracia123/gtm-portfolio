@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { flagships } from '../../data';
+import { paged } from '../../data';
 import { caseBody, encrypt, problemTitle, kpiProps, shotHtml } from '../../lib';
 import { KpiTile } from '../../components/ui/kpi-tile';
 import { ChartCard } from '../../components/ui/chart-card';
@@ -8,7 +8,7 @@ import EmailDraft from '../../components/ui/email-draft';
 import { site } from '../../data/site';
 import Tool from '../../components/Tool.astro';
 import Slot from '../../components/Slot.astro';
-export function getStaticPaths() { return flagships.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
+export function getStaticPaths() { return paged.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
 const { s } = Astro.props;
 // No default password: without LOCK_PASSWORD the private part is left out of the build entirely.
 const pw = process.env.LOCK_PASSWORD?.trim() || '';
@@ -32,14 +32,21 @@ const ct = s.copyTest;
           <div class="tags">{s.tools.map((t) => <Tool t={t} />)}</div>
           <div class="chips" style="margin-top:14px">{s.problems.map((p) => <a class="chip" href={`${base}#problems`} style="text-decoration:none">"{problemTitle(p)}"</a>)}</div>
         </div>
+        {s.tier === 'card' && !s.video && !s.loom ? (
+        <div class="glass media-card build-facts">
+          <span class="mono">Build facts</span>
+          <ul>{(s.stats ?? []).map((x) => <li><b>{x.value}</b><span>{x.label}</span></li>)}</ul>
+          <a href={site.bookingUrl} class="btn btn-sm">Ask me about this build on a call</a>
+        </div>
+        ) : (
         <div class="glass media-card">
           {s.video ? <video class="case-video" controls playsinline preload="none" poster={`${base}${s.video.poster}`} aria-label="Video walkthrough"><source src={`${base}${s.video.src}`} type="video/mp4" /></video>
             : s.loom ? <iframe src={s.loom} title="Video walkthrough" allowfullscreen loading="lazy" style="aspect-ratio:16/9;width:100%;border:0;border-radius:14px"></iframe> : <Slot label="Video walkthrough, 2 to 3 min" kind="video" />}
           <div class="media-foot"><span class="mono">Walkthrough by me{s.video ? ', 2 min' : ''}</span>{s.video?.note && <span class="mono muted">{s.video.note}</span>}</div>
-        </div>
+        </div>)}
       </div>
       {mode === 'open' && (s.kpis || s.metric) && <div class="kt-strip">{(s.kpis ?? [s.metric!]).map((k) => <KpiTile client:visible {...kpiProps(k)} />)}</div>}
-      {mode === 'open' && s.stats && (
+      {mode === 'open' && s.stats && s.tier !== 'card' && (
         <ul class="st-strip reveal" aria-label="More numbers">{s.stats.map((x) => <li title={x.source}><b>{x.value}</b><span>{x.label}</span>{x.source && <small>{x.source}</small>}</li>)}</ul>
       )}
       {mode === 'open' && s.conversion?.some((c) => c.ranges.some((r) => r.points.length > 1)) && (

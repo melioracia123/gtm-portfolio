@@ -9,7 +9,7 @@ import { upwork } from '../data/cv';
 import fs from 'node:fs';
 import { logoFor } from '../data/logos';
 import HookRotate from '../components/ui/hook-rotate';
-import { flagships, cards } from '../data';
+import { flagships, cards, hasPage } from '../data';
 const problemTitle = (id: string) => problems.find((p) => p.id === id)?.title;
 import { isPending } from '../lib';
 const base = import.meta.env.BASE_URL;
@@ -26,7 +26,7 @@ const projects = [...flagships, ...cards].map((s) => ({
   year: s.period,
   role: s.client,
   tags: s.tools,
-  href: s.tier === 'flagship' ? `${base}systems/${s.slug}/` : undefined,
+  href: hasPage(s) ? `${base}systems/${s.slug}/` : undefined,
   badge: s.locked === true ? 'Locked' : s.locked === 'detail' ? 'Part locked' : undefined,
   // Shown when a row is opened. Locked cases keep to the public basics; placeholder numbers never show.
   summary: s.locked === true || isPending(s.problem) ? undefined : s.problem,
