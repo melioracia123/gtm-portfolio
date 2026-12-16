@@ -16,3 +16,10 @@ Known from CV: Apr 2025 to Nov 2025.
 - Why hired: expand outbound into new channels, simplify sales processes, run and maintain campaigns.
 - First build: Clay tables per region and industry (health tech, logistics...), cleaned; Clay -> HubSpot -> outbound engine (SMS, LinkedIn, email).
 - Tools: NO Lemlist. Client insisted on keeping three separate tools (Smartlead email, Expandi LinkedIn, Twilio calls + SMS) instead of one multichannel tool; Giorgi stitched them into one sequence from scratch. He calls this the main blocker.
+
+## Round 2 (2026-12-16)
+- Glue: Make.com scenarios + webhooks, triggered by signals.
+- HubSpot = orchestrator. A contact property holds the current channel (e.g. LinkedIn). While the lead is on LinkedIn, no email. When the last LinkedIn step finishes, a webhook flips the property to Email, and the email tool gets the lead. Clay variables (enriched contact data, personalised lines) carried through to each tool.
+- Scoring: Clay gave the first (cold) score on ICP fit. After that, engagement added weighted points (open, reply, link click; tracked links sent on purpose). Exact weights not remembered -> no numbers on page.
+- MQL/SQL: there was internal disagreement on definitions; Giorgi's core job was turning MQLs into SQLs so SDRs got as many warm leads as possible. MQL = interacted with marketing. SQL definition in his answer overlaps (brochure download, sign-up, form) -> asked to clarify in round 3.
+- Inbound: every new lead auto-enriched and sent an immediate email on sign-up (automated by him).
