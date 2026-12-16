@@ -1595,3 +1595,8 @@ html.cal-open{overflow:hidden}
 .a-card{position:relative}
 .a-win .sample{font-family:var(--body);font-weight:400;border:0;padding:0;border-radius:0}
 @media (max-width:640px){.a-rail{grid-auto-columns:84vw}}
+
+/* Hero type preview (?hero=b, ?hero=c). Only active with the parameter; the live hero is unchanged. */
+html[data-hero=b] .pk-hook{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:700}
+html[data-hero=c] .pk-hook{font-family:'Syne',system-ui,sans-serif;font-weight:700}
+html[data-hero] .pk-hook .it{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic}
