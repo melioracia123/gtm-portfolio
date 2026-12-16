@@ -11,6 +11,7 @@ export default {
   tools: ['Clay', 'HubSpot', 'Make', 'Expandi', 'Smartlead', 'Twilio'],
   status: 'Completed',
   period: 'Apr–Nov 2025',
+  video: { src: 'video/enterprise-multichannel-walkthrough.mp4', poster: 'video/enterprise-multichannel-walkthrough.webp' },
   kpis: [
     { value: '3 → 1', label: 'separate tools run as one sequence', source: 'Expandi, Smartlead, Twilio joined by Make' },
     { value: '4', label: 'channels: LinkedIn, email, calls, SMS', source: 'build' },
