@@ -1,0 +1,17 @@
+This is the first outbound system for a custom software company that sells to large enterprises in the US. Three separate tools now run as one sequence, and every lead is on exactly one channel at a time.
+
+When I joined, every deal came from referrals, or from inbound forms that someone worked through by hand. There was no outbound, and nothing was automated. They wanted LinkedIn, email, calls and SMS. But they had three different tools for those, and they were not switching.
+
+So I made the CRM the traffic controller.
+
+It starts in Clay. Each industry gets its own list: logistics, healthcare, manufacturing and retail. Clay enriches every contact, scores how well it fits, and writes the personal lines.
+
+Make pushes each lead into HubSpot. One property on the contact says which channel it is on. While it says LinkedIn, no email goes out.
+
+LinkedIn runs first, in Expandi. When the last LinkedIn step ends, a webhook flips the property to email, and Smartlead picks the lead up, with the same variables. The prospect hears one story, not two strangers pitching at once.
+
+Every open, every click and every reply adds to the score. The warmest leads move to the phone, with calls and SMS through Twilio. Then they land with an SDR in HubSpot, with their full history attached.
+
+The hardest part was agreeing on what a good lead is. Sales and marketing used the words differently. Tying it to one score made the line the same for everyone.
+
+If your tools don't talk to each other, this is the kind of system I build. Book a call, or just send me an email.
