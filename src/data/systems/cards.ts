@@ -3,7 +3,7 @@ import type { System } from '../types';
 // Only facts Giorgi gave: no result numbers unless he confirms them. Build facts (what runs, how many seats) are fine.
 const cards: System[] = [
   {
-    slug: 'trueleads-automation', tier: 'card', order: 10,
+    slug: 'agency-onboarding', tier: 'card', order: 10,
     title: 'From voucher to first campaign, without a call',
     oneLine: 'For a white-label LinkedIn outreach agency I automated the client side: new clients set themselves up, weekly reports and CRM updates run on their own, and every sales call ends with a report and a proposal draft.',
     client: 'LinkedIn outreach agency', lenses: ['ai', 'revops'], problems: ['connect', 'numbers', 'agents'],
