@@ -275,8 +275,9 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
             <label className="pf-field"><span>Email <small>the full report goes here</small></span><input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
             <label className="pf-field"><span>Name <small>optional</small></span><input autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
             <label className="pf-field"><span>Company <small>optional</small></span><input autoComplete="organization" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
-            <label className="pf-field"><span>Company website <small>optional, I'll look at it to tailor the plan</small></span><input type="text" inputMode="url" autoComplete="url" placeholder="yourcompany.com" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} /></label>
+            <label className="pf-field"><span>Website <small>optional</small></span><input type="text" inputMode="url" autoComplete="url" placeholder="yourcompany.com" aria-describedby="pf-url-hint" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} /></label>
           </div>
+          <p className="pf-hint" id="pf-url-hint">Add your website and I'll look at it to tailor the plan.</p>
           <label className="pf-hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label>
         </div>
       )}

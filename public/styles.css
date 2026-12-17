@@ -841,7 +841,7 @@ body{font-family:var(--body)}
 .pf-field small{opacity:.7}
 .pf-field input,.pf-field textarea{font:16px/1.5 var(--body);color:var(--ink);background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;resize:vertical;width:100%;box-sizing:border-box}
 .pf-field textarea{min-height:120px}
-.pf-row{display:flex;gap:12px;flex-wrap:wrap}.pf-row .pf-field{flex:1 1 200px}
+.pf-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.pf-row .pf-field{flex:1 1 200px}
 .pf-hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 .pf-err{margin:16px 0 0;color:#FCA5A5;font-size:14px}
 .pf-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px}
@@ -1682,3 +1682,4 @@ html[data-hero] .pk-hook .it{font-family:'Instrument Serif',Georgia,serif;font-w
 @media (prefers-reduced-motion:reduce){.mb-pane{animation:none}}
 .pf-intro{margin:12px 0 0;font-size:16px;color:var(--ink);max-width:70ch}
 .pf-hrs{display:block;font-weight:400;font-size:12px;color:var(--mute);margin-top:2px}
+.pf-hint{margin:8px 0 0;font-size:13px;color:var(--mute);opacity:.8}
