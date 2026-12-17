@@ -12,6 +12,7 @@ type Plan = {
   stack: { tool: string; role: string; status: "keep" | "add" | "optional" }[];
   budget: { build: string; tools_monthly: string; note: string };
   timeline: string;
+  related?: { kind: "case" | "automation"; title: string; href: string; why: string }[];
 };
 
 // What the wait looks like: one line at a time, roughly in step with what the model is doing.
@@ -152,6 +153,16 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
                 <p className="pf-note">{plan.budget.note}</p>
               </section>
             </div>
+            {plan.related && plan.related.length > 0 && (
+              <section className="pf-related">
+                <h4>Close to what I've already built</h4>
+                <ul>
+                  {plan.related.map((w, i) => (
+                    <li key={i}><a href={w.href}><em>{w.kind === "case" ? "Case study" : "Automation"}</em><b>{w.title}</b><span>{w.why}</span></a></li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <div className="pf-mail">
               <b>{emailed ? "The full report is in your inbox" : "The full report is on its way"}</b>
               <span>{emailed

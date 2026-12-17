@@ -865,6 +865,12 @@ body{font-family:var(--body)}
 .pf-budget div{padding:12px;border:1px solid var(--line);border-radius:var(--r-sm)}
 .pf-budget dt{color:var(--mute);font-size:12px}.pf-budget dd{margin:4px 0 0;font:600 16px var(--body)}
 .pf-note{color:var(--mute);font-size:14px;margin:10px 0 0}
+.pf-related{margin:24px 0 0}
+.pf-related ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.pf-related a{display:flex;flex-direction:column;gap:4px;height:100%;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:rgba(255,255,255,.025);color:inherit;text-decoration:none;transition:border-color .15s}
+.pf-related a:hover,.pf-related a:focus-visible{border-color:var(--acc)}
+.pf-related em{font:500 11px var(--body);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.pf-related b{font-weight:600}.pf-related span{color:var(--mute);font-size:13px}
 .pf-week{margin:24px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
 @media (max-width:760px){.pf-grid{grid-template-columns:1fr}.pf-budget{grid-template-columns:1fr 1fr}.pf-budget div:last-child{grid-column:1/-1}.pf-stack li{grid-template-columns:1fr auto}.pf-stack span{grid-column:1/-1;grid-row:2}}
 @media (max-width:879px){.pk-plan{padding:0 12px}}

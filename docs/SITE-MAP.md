@@ -17,7 +17,7 @@ Every path on the site ends in one of three actions: **Book a call** (Calendly p
 | 3 | Companies I've worked with: logo grid + "Your team next" | client logo | company list in `index.astro`, `public/logos/companies/` |
 | 4 | Automation library strip: picked tiles + "See all" | automation tile (design A "product window") | `automations.ts` entries with `ui` |
 | 5 | Sound familiar? 10 problems, each tagged revenue / time / cost, click opens Systems filtered | problem row | `problems`, `outcomes` |
-| 6 | Plan my fix: 5-question form, gives a first plan | form | `PlanForm`, `problems` |
+| 6 | Plan my fix: 5-question form, gives a first plan plus 1–3 links to the closest case or automation | form | `PlanForm`, `problems`, `work-catalogue.ts` (add a new flagship there when it goes live) |
 | 7 | Sign-off card + footer links | CTA | `site` |
 
 ### Systems `/systems/`
