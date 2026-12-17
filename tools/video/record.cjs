@@ -134,6 +134,15 @@ async function render(START, STOP, file) {
       mouseTw = { t0: now(), d, x0: mx, y0: my, x1: c.x, y1: c.y };
     } else if (s.do === 'click') { await p.mouse.down(); await p.mouse.up(); }
     else if (s.do === 'key') await p.keyboard.press(s.key);
+    else if (s.do === 'goto') {
+      // Cut to another page. The page clock carries on, so later cues keep their timing.
+      scrollTw = null; mouseTw = null;
+      await p.goto(new URL(s.url, plan.url).href, { waitUntil: 'load' });
+      await freeze();
+      await p.evaluate(() => document.fonts.ready);
+      await p.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), s.y || 0);
+      await p.mouse.move(mx, my);
+    }
     else if (s.do !== 'wait') throw new Error(`step ${n}: unknown action ${s.do}`);
     prevEnd = t + d;
   }

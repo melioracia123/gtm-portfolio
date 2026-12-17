@@ -57,6 +57,7 @@ Actions:
 - `move`: moves the cursor to the centre of an element. `i` picks the nth match, and `text` keeps only elements containing that text. `dur` defaults to 0.5 s. Hover effects fire.
 - `click`: clicks where the cursor is.
 - `key`: presses a key, e.g. `Escape`.
+- `goto`: cuts to another page (`url`, relative to the plan's URL; keep `?video`). `y` sets where it opens scrolled. Used by `plans/upwork-intro.cjs`.
 - `wait`: does nothing (use it with `dur` to hold).
 
 Timing: `at` is seconds, a phrase from the script (`'the first one'`), or `{ say, shift }` to land slightly before the word. Phrases are matched in order, so a repeated phrase matches its next appearance. Without `at`, a step starts when the previous one ends, plus `wait`.

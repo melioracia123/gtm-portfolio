@@ -1,0 +1,13 @@
+Hi, I'm Giorgi, a GTM engineer based in Tbilisi, Georgia. For six years I've built the systems behind B2B sales pipelines, for SaaS companies, IT services firms, recruitment agencies and outbound agencies.
+
+In plain words: I find the companies that are ready to buy right now, enrich them with the right contact and context, send outreach that lands in the inbox, and make sure your CRM keeps up. Then I automate the busywork around it.
+
+Here's what that looks like. This signal engine spots companies that are hiring, raising money or bringing in a new leader, and reaches the right person while the signal is still fresh. Every step is on the diagram, with the rule behind it.
+
+For an SEO link-building company, I rebuilt outreach for eight managers on more than two hundred mailboxes that watch their own health, with AI reading every reply. For a cybersecurity consultancy, I rebuilt HubSpot so calls, LinkedIn and email all update one record. And for an agency with twenty-three clients, I automated onboarding, reply alerts, weekly reports, and proposals that arrive minutes after a sales call.
+
+I work hands-on in Clay, Make, n8n, HubSpot, Airtable, Smartlead, Lemlist and Claude Code. AI agents do the research and the setup, and a person approves the steps that need judgment.
+
+Every project ends with documentation and a handover, so your team can run it without me.
+
+If your tools don't talk to each other, your emails land in spam, or your team still builds lists by hand, send me a message here on Upwork. Tell me where it's stuck, and I'll show you how I'd fix it.
