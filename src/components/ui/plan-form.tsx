@@ -13,12 +13,21 @@ type Plan = {
   budget: { build: string; tools_monthly: string; note: string };
   timeline: string;
   related?: { kind: "case" | "automation"; title: string; href: string; why: string }[];
+  problem?: string;           // their problem in one line (overview)
+  first_three_months?: string; // build + 3 months of tools (overview)
 };
 
 // What the wait looks like: one line at a time, roughly in step with what the model is doing.
 const WAIT = ["Reading your answers", "Matching it to systems I've built", "Choosing the tools", "Pricing the tools and the build", "Writing your plan"];
 
-const STACK = ["HubSpot", "Salesforce", "Pipedrive", "Clay", "Apollo", "Sales Navigator", "Lemlist", "Smartlead", "Instantly", "Make", "n8n", "Zapier", "Airtable", "Mostly spreadsheets"];
+const STACK: { group: string; tools: string[] }[] = [
+  { group: "CRM", tools: ["HubSpot", "Salesforce", "Pipedrive", "Zoho CRM", "Close", "Attio", "GoHighLevel", "Airtable", "Mostly spreadsheets"] },
+  { group: "Data and enrichment", tools: ["Clay", "Apollo", "ZoomInfo", "Lusha", "Prospeo", "Hunter", "Sales Navigator", "Apify"] },
+  { group: "Email sending", tools: ["Lemlist", "Smartlead", "Instantly", "PlusVibe", "Outreach", "Salesloft", "Google Workspace", "Microsoft 365"] },
+  { group: "LinkedIn", tools: ["Expandi", "HeyReach", "Dripify", "PhantomBuster"] },
+  { group: "Automation and AI", tools: ["Make", "n8n", "Zapier", "ChatGPT / OpenAI", "Claude"] },
+  { group: "Calls, website and chat", tools: ["Aircall", "Twilio", "RB2B", "Calendly", "Slack", "Intercom"] },
+];
 const TEAMS = ["Just me", "2–10", "11–50", "50+"];
 const BUDGETS = ["Under $1K", "$1K–3K", "$3K–7K", "$7K–15K", "$15K+", "Not sure yet"];
 const TIMELINES = ["As soon as possible", "This month", "This quarter", "Just exploring"];
@@ -46,6 +55,7 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
   const [step, setStep] = useState(0);
   const [a, setA] = useState<Answers>({ problems: [], stack: [], team: "", budget: "", timeline: "" });
   const [form, setForm] = useState({ description: "", email: "", name: "", company: "", website: "" });
+  const [otherTools, setOtherTools] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -94,7 +104,7 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
       const r = await fetch("/api/plan", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...a, ...form }),
+        body: JSON.stringify({ ...a, stack: [...a.stack, ...otherTools.split(",").map((t) => t.trim()).filter(Boolean)], ...form }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok || !data.ok) throw new Error(data.error || "Something went wrong.");
@@ -129,6 +139,19 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
         <h3 className="pf-h" tabIndex={-1} ref={head}>{plan ? plan.headline : "Thanks. Your details are with me."}</h3>
         {plan ? (
           <>
+            <section className="pf-glance" aria-label="At a glance">
+              <h4>At a glance</h4>
+              <dl>
+                {plan.problem && <div className="pf-g-wide"><dt>Your problem</dt><dd>{plan.problem}</dd></div>}
+                <div className="pf-g-wide"><dt>The fix</dt><dd>{plan.headline}</dd></div>
+                <div><dt>Tools</dt><dd>{(() => { const k = plan.stack.filter((t) => t.status === "keep").length, n = plan.stack.length - k; return [k && `${k} you have`, n && `${n} new`].filter(Boolean).join(" · ") || "—"; })()}</dd></div>
+                <div><dt>Build</dt><dd>{plan.budget.build}</dd></div>
+                <div><dt>Tools / month</dt><dd>{plan.budget.tools_monthly}</dd></div>
+                {plan.first_three_months && <div><dt>Build + 3 months</dt><dd>{plan.first_three_months}</dd></div>}
+                <div><dt>First version</dt><dd>{plan.timeline}</dd></div>
+                {plan.related?.[0] && <div className="pf-g-wide"><dt>Closest thing I've built</dt><dd><a href={plan.related[0].href}>{plan.related[0].title}</a></dd></div>}
+              </dl>
+            </section>
             <p className="pf-diag">{plan.diagnosis}</p>
             <div className="pf-grid">
               <section>
@@ -144,12 +167,6 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
                     <li key={i}><b>{t.tool}</b><span>{t.role}</span><em className={`pf-st pf-st-${t.status}`}>{t.status === "keep" ? "you have it" : t.status}</em></li>
                   ))}
                 </ul>
-                <h4>Rough budget</h4>
-                <dl className="pf-budget">
-                  <div><dt>Build</dt><dd>{plan.budget.build}</dd></div>
-                  <div><dt>Tools / month</dt><dd>{plan.budget.tools_monthly}</dd></div>
-                  <div><dt>First version</dt><dd>{plan.timeline}</dd></div>
-                </dl>
                 <p className="pf-note">{plan.budget.note}</p>
               </section>
             </div>
@@ -206,11 +223,17 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
       {name === "stack" && (
         <fieldset className="pf-step">
           <legend><h3 className="pf-h" tabIndex={-1} ref={head}>What do you use today?</h3><span className="pf-sub">Skip if you're not sure.</span></legend>
-          <div className="pf-opts">
-            {STACK.map((t) => (
-              <button type="button" key={t} className="pf-opt" aria-pressed={a.stack.includes(t)} onClick={() => toggle("stack", t)}>{t}</button>
-            ))}
-          </div>
+          {STACK.map((g) => (
+            <div className="pf-group" key={g.group}>
+              <p className="pf-label">{g.group}</p>
+              <div className="pf-opts">
+                {g.tools.map((t) => (
+                  <button type="button" key={t} className="pf-opt" aria-pressed={a.stack.includes(t)} onClick={() => toggle("stack", t)}>{t}</button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <label className="pf-field"><span>Anything else? <small>separate with commas</small></span><input value={otherTools} maxLength={300} placeholder="e.g. Monday, Reply.io, Gong" onChange={(e) => setOtherTools(e.target.value)} /></label>
         </fieldset>
       )}
 

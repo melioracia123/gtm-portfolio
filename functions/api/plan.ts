@@ -87,6 +87,7 @@ const arr = (items: unknown, description: string) => ({ type: 'array', descripti
 
 const SCHEMA = obj({
   brief: obj({
+    problem: S('Their problem in plain words, one line, under 14 words.'),
     headline: S('One sentence naming the fix, under 14 words.'),
     diagnosis: S('Two sentences: what is really going wrong and why.'),
     steps: arr(obj({ title: S('Under 6 words.'), detail: S('One sentence.') }), 'Exactly 3 steps in build order.'),
@@ -220,6 +221,8 @@ async function makePlan(env: Env, lead: Record<string, unknown>): Promise<Plan |
     })
     .filter(Boolean)
     .slice(0, 3);
+  // The overview on the site also shows build + 3 months of tools, which lives in the report.
+  plan.brief.first_three_months = plan.report?.costs?.first_three_months ?? '';
   return plan;
 }
 
@@ -240,6 +243,8 @@ const KIND: Record<string, string> = { case: 'Case study', automation: 'Automati
 function reportEmail(lead: Record<string, any>, plan: Plan, bookingUrl: string, origin: string) {
   const b = plan.brief, r = plan.report;
   const related: { kind: string; title: string; href: string; why: string }[] = b.related ?? [];
+  const keep = r.tools.filter((t: any) => t.status === 'keep').length;
+  const toolsLine = [keep && `${keep} you already have`, r.tools.length - keep && `${r.tools.length - keep} new`].filter(Boolean).join(', ') || '-';
   const hi = lead.name ? `Hi ${esc(lead.name)},` : 'Hi,';
   const h2 = (t: string) => `<h2 style="font-size:16px;margin:28px 0 10px;color:#1b1530">${t}</h2>`;
   const p = (t: string) => `<p style="margin:0 0 10px;line-height:1.55">${t}</p>`;
@@ -251,6 +256,20 @@ function reportEmail(lead: Record<string, any>, plan: Plan, bookingUrl: string, 
 <h1 style="font-size:22px;line-height:1.3;margin:0 0 16px;color:#1b1530">${esc(b.headline)}</h1>
 ${p(hi)}
 ${p('Thanks for the details. Here is the full version of the plan from the site: how I would build it, which tools, and what it would cost to run.')}
+<div style="margin:18px 0 6px;padding:16px 18px;background:#f3f1fb;border-radius:12px">
+<p style="margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6d5cf6">At a glance</p>
+<table style="width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.45">
+${b.problem ? `<tr><td style="padding:4px 10px 4px 0;color:#7a7490;vertical-align:top;width:38%">Your problem</td><td style="padding:4px 0"><b>${esc(b.problem)}</b></td></tr>` : ''}
+<tr><td style="padding:4px 10px 4px 0;color:#7a7490;vertical-align:top">The fix</td><td style="padding:4px 0"><b>${esc(b.headline)}</b></td></tr>
+<tr><td style="padding:4px 10px 4px 0;color:#7a7490">Tools</td><td style="padding:4px 0"><b>${esc(toolsLine)}</b></td></tr>
+<tr><td style="padding:4px 10px 4px 0;color:#7a7490">Build (one-off)</td><td style="padding:4px 0"><b>${esc(r.costs.build_one_off)}</b></td></tr>
+<tr><td style="padding:4px 10px 4px 0;color:#7a7490">Tools per month</td><td style="padding:4px 0"><b>${esc(r.costs.tools_monthly_low)} – ${esc(r.costs.tools_monthly_high)}</b></td></tr>
+<tr><td style="padding:4px 10px 4px 0;color:#7a7490">Build + 3 months</td><td style="padding:4px 0"><b>${esc(r.costs.first_three_months)}</b></td></tr>
+<tr><td style="padding:4px 10px 4px 0;color:#7a7490">First version</td><td style="padding:4px 0"><b>${esc(b.timeline)}</b></td></tr>
+${related[0] ? `<tr><td style="padding:4px 10px 4px 0;color:#7a7490;vertical-align:top">Closest thing I have built</td><td style="padding:4px 0"><a href="${esc(origin + related[0].href)}" style="color:#6d5cf6;font-weight:600">${esc(related[0].title)}</a></td></tr>` : ''}
+</table>
+<div style="margin:14px 0 0"><a href="${esc(bookingUrl)}" style="display:inline-block;background:#6d5cf6;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px">Book a 30-min call</a></div>
+</div>
 ${h2('Summary')}${p(esc(r.summary))}
 ${p(`<b>What is going wrong:</b> ${esc(b.diagnosis)}`)}
 ${related.length ? `${h2('Work I have already built that is close to this')}${related.map((w) => `<div style="margin:0 0 12px;padding:12px 14px;border:1px solid #ece9f5;border-radius:10px"><span style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6d5cf6">${esc(KIND[w.kind] ?? w.kind)}</span><br><a href="${esc(origin + w.href)}" style="color:#1b1530;font-weight:600">${esc(w.title)}</a><br><span style="color:#5a5470;font-size:13px">${esc(w.why)}</span></div>`).join('')}` : ''}
@@ -281,6 +300,12 @@ ${p('Giorgi Melikishvili<br><span style="color:#7a7490">GTM Engineer · Tbilisi<
 
   const lines = [
     b.headline, '', hi, '', 'Here is the full version of the plan from the site.', '',
+    'AT A GLANCE',
+    ...(b.problem ? [`Your problem: ${b.problem}`] : []),
+    `The fix: ${b.headline}`, `Tools: ${toolsLine}`, `Build: ${r.costs.build_one_off}`,
+    `Tools per month: ${r.costs.tools_monthly_low} – ${r.costs.tools_monthly_high}`, `Build + 3 months: ${r.costs.first_three_months}`,
+    `First version: ${b.timeline}`, ...(related[0] ? [`Closest thing I have built: ${related[0].title} (${origin}${related[0].href})`] : []),
+    `Book a 30-min call: ${bookingUrl}`, '',
     'SUMMARY', r.summary, '', `What is going wrong: ${b.diagnosis}`, '',
     ...(related.length ? ['WORK I HAVE ALREADY BUILT THAT IS CLOSE TO THIS', ...related.map((w) => `- ${w.title} (${origin}${w.href}): ${w.why}`), ''] : []),
     'HOW I WOULD BUILD IT',
@@ -343,7 +368,7 @@ export const onRequestPost = async ({ request, env, waitUntil }: Ctx) => {
     company: str(body.company, 160),
     description: str(body.description, 2000),
     problems: list(body.problems),
-    stack: list(body.stack, 16),
+    stack: list(body.stack, 40),
     team: oneOf(body.team, TEAMS),
     budget: oneOf(body.budget, BUDGETS),
     timeline: oneOf(body.timeline, TIMELINES),
