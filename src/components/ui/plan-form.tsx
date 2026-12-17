@@ -16,6 +16,7 @@ type Plan = {
   problem?: string;           // their problem in one line (overview)
   intro?: string;             // personal opening, written after reading their site
   hours?: string;             // estimated build hours (the build price is hours x rate)
+  scope_note?: string;        // part of the request this plan leaves out (e.g. a website build)
   first_three_months?: string; // build + 3 months of tools (overview)
 };
 
@@ -122,7 +123,8 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
     }
   }
 
-  const reset = () => { setNotFit(""); store(null); setSavedEmail(""); setStep(0); setState("idle"); setPlan(null); setEmailed(false); setError(""); };
+  // Start over wipes every answer, so nothing from the last request is sent with the next one.
+  const reset = () => { setNotFit(""); setA({ problems: [], stack: [], team: "", budget: "", timeline: "" }); setForm({ description: "", email: form.email, name: "", company: "", url: "", website: "" }); setOtherTools(""); store(null); setSavedEmail(""); setStep(0); setState("idle"); setPlan(null); setEmailed(false); setError(""); };
   const to = form.email.trim() || savedEmail;
 
   if (state === "sending") {
@@ -142,6 +144,7 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
         <p className="pf-kicker">{plan ? "A first take" : "Got it"}</p>
         <h3 className="pf-h" tabIndex={-1} ref={head}>{plan ? plan.headline : notFit ? "Thanks for reaching out." : "Thanks. Your details are with me."}</h3>
         {plan?.intro && <p className="pf-intro">{plan.intro}</p>}
+        {plan?.scope_note && <p className="pf-scope">{plan.scope_note}</p>}
         {plan ? (
           <>
             <section className="pf-glance" aria-label="At a glance">

@@ -61,6 +61,8 @@ A visitor described a problem in a short form. First decide if it is Giorgi's ki
 - "fit": GTM, outbound, inbound, RevOps, CRM, marketing operations, sales or marketing automation, data and enrichment, deliverability, AI agents inside sales/marketing workflows, or DevOps-style glue between those tools.
 - "dev": mainly a software build (a complex website, a web or mobile app, a SaaS product). Giorgi can do some of this, but not from a form. fit_message thanks them and asks them to reply to the email or book a call and say exactly what they want built, by when, and what already exists.
 - "out": unrelated to what he does (e.g. legal, accounting, hardware, physical services, homework, anything harmful). fit_message says politely, in two sentences, that this is outside Giorgi's expertise and he won't be able to help.
+Mixed requests: if ANY real part is Giorgi's kind of work (e.g. "a new website AND route the form leads into HubSpot with Slack alerts"), fit is "fit". Plan only that part, and put the rest in scope_note: one or two sentences naming the part this plan does not cover and inviting them to describe it on a call. Use "dev" or "out" only when nothing in the request is his kind of work.
+Judge ONLY this visitor's own words and answers. Never mention anything they did not write.
 When fit is "dev" or "out", still fill every field, but keep them minimal: empty strings and empty arrays. Only fit_message and intro matter then.
 
 When fit is "fit", write how Giorgi would solve it, in two layers:
@@ -98,6 +100,7 @@ const SCHEMA = obj({
   brief: obj({
     fit: { type: 'string', enum: ['fit', 'dev', 'out'], description: 'Is this Giorgi\'s kind of work? See the rules.' },
     fit_message: S('For "dev" or "out": the message shown instead of a plan. For "fit": an empty string.'),
+    scope_note: S('For a mixed request: the part this plan leaves out and why, one or two sentences. Otherwise an empty string.'),
     intro: S('One or two sentences from Giorgi to them, showing he looked at their company and how it connects to their problem. No flattery.'),
     company: S('What their company does, one line, from their website or search. Empty if unknown.'),
     problem: S('Their problem in plain words, one line, under 14 words.'),
@@ -325,6 +328,7 @@ function reportEmail(lead: Record<string, any>, plan: Plan, bookingUrl: string, 
 <h1 style="font-size:22px;line-height:1.3;margin:0 0 16px;color:#1b1530">${esc(b.headline)}</h1>
 ${p(hi)}
 ${b.intro ? p(esc(b.intro)) : ''}
+${b.scope_note ? `<p style="margin:0 0 10px;line-height:1.55;padding:10px 12px;border-left:3px solid #6d5cf6;background:#f6f5fb">${esc(b.scope_note)}</p>` : ''}
 ${p('Here is the full version of the plan from the site: how I would build it, which tools, and what it would cost to run.')}
 <div style="margin:18px 0 6px;padding:16px 18px;background:#f3f1fb;border-radius:12px">
 <p style="margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6d5cf6">At a glance</p>
@@ -377,7 +381,7 @@ ${p('Giorgi Melikishvili<br><span style="color:#7a7490">GTM Engineer · Tbilisi<
 </div></body></html>`;
 
   const lines = [
-    b.headline, '', hi, '', ...(b.intro ? [b.intro, ''] : []), 'Here is the full version of the plan from the site.', '',
+    b.headline, '', hi, '', ...(b.intro ? [b.intro, ''] : []), ...(b.scope_note ? [`Note: ${b.scope_note}`, ''] : []), 'Here is the full version of the plan from the site.', '',
     'AT A GLANCE',
     ...(b.problem ? [`Your problem: ${b.problem}`] : []),
     `The fix: ${b.headline}`, `Tools: ${toolsLine}`, `Build: ${r.costs.build_one_off}`,
