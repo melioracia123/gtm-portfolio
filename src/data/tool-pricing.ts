@@ -59,12 +59,61 @@ export const toolPricing: ToolPrice[] = [
   { tool: 'Cal.com / Calendly', category: 'Booking', plans: 'Free; paid ~$10–16/seat', usage: 'Booking links and routing forms.', typical: '$0–16' },
 ];
 
-// Giorgi's own work, so the AI prices the build consistently. [CONFIRM] these are placeholder rates: set your real ones.
-export const buildPricing = `Giorgi's build work (one-off, USD):
-- Small fix (one workflow, one integration, deliverability audit): $500–1,500, 3–7 days.
-- One full system (e.g. enrichment waterfall + sequencer + CRM sync, or inbound capture + routing): $2,000–5,000, 2–4 weeks.
-- Multi-part GTM build (signals + outbound + CRM + reporting, AI steps): $6,000–15,000, 4–8 weeks.
-- Ongoing support after launch: $500–2,000 per month.`;
+// Official pricing pages. The AI may open these (web search) to check current plans before it quotes.
+export const pricingPages: Record<string, string> = {
+  'Clay': 'https://www.clay.com/pricing',
+  'Apollo': 'https://www.apollo.io/pricing',
+  'Prospeo / Findymail / LeadMagic': 'https://prospeo.io/pricing',
+  'MillionVerifier / ZeroBounce': 'https://www.millionverifier.com/pricing',
+  'LinkedIn Sales Navigator': 'https://business.linkedin.com/sales-solutions/compare-plans',
+  'RB2B': 'https://www.rb2b.com/pricing',
+  'ZoomInfo': 'https://www.zoominfo.com/pricing',
+  'Lusha': 'https://www.lusha.com/pricing/',
+  'Hunter': 'https://hunter.io/pricing',
+  'Apify': 'https://apify.com/pricing',
+  'Smartlead': 'https://www.smartlead.ai/pricing',
+  'Instantly': 'https://instantly.ai/pricing',
+  'PlusVibe': 'https://www.plusvibe.ai/pricing',
+  'Outreach / Salesloft': 'https://www.salesloft.com/pricing',
+  'Lemlist': 'https://www.lemlist.com/pricing',
+  'Expandi / HeyReach': 'https://www.heyreach.io/pricing',
+  'Dripify / PhantomBuster': 'https://phantombuster.com/pricing',
+  'Sending mailboxes + domains': 'https://workspace.google.com/pricing',
+  'SendSpark': 'https://www.sendspark.com/pricing',
+  'HubSpot': 'https://www.hubspot.com/pricing/sales',
+  'Pipedrive': 'https://www.pipedrive.com/en/pricing',
+  'Zoho CRM': 'https://www.zoho.com/crm/zohocrm-pricing.html',
+  'Close': 'https://www.close.com/pricing',
+  'Attio': 'https://attio.com/pricing',
+  'GoHighLevel': 'https://www.gohighlevel.com/pricing',
+  'Salesforce': 'https://www.salesforce.com/sales/pricing/',
+  'Airtable': 'https://www.airtable.com/pricing',
+  'Slack': 'https://slack.com/pricing',
+  'Aircall': 'https://aircall.io/pricing/',
+  'Twilio': 'https://www.twilio.com/en-us/pricing',
+  'Intercom': 'https://www.intercom.com/pricing',
+  'Microsoft 365 mailboxes': 'https://www.microsoft.com/en-us/microsoft-365/business/compare-all-microsoft-365-business-products',
+  'Make': 'https://www.make.com/en/pricing',
+  'n8n': 'https://n8n.io/pricing/',
+  'Zapier': 'https://zapier.com/pricing',
+  'OpenAI / Claude API': 'https://openai.com/api/pricing/',
+  'Looker Studio': 'https://lookerstudio.google.com',
+  'Cal.com / Calendly': 'https://calendly.com/pricing',
+};
+
+// Giorgi's own rates (confirmed by Giorgi, 17 Dec 2026). The AI estimates HOURS; plan.ts multiplies by the rate,
+// so every price on the site and in the email is hours x rate and always adds up.
+export const rates = { build: 35, consulting: 100 };
+export const buildPricing = `Giorgi's rates (USD):
+- Build work (setting up tools, automations, integrations, data, AI steps): $${rates.build}/hour.
+- Consulting (calls, strategy, reviewing their setup, explaining, no building): $${rates.consulting}/hour.
+- Retainer after launch: a monthly block of build hours at $${rates.build}/hour (maintenance, new campaigns, fixes).
+Hour sizing (rules of thumb):
+- One workflow or one integration: 6–15 hours. Deliverability set-up (domains, mailboxes, DNS, warm-up): 8–16 hours.
+- Enrichment waterfall in Clay with scoring: 12–25 hours. Sequencer + CRM sync: 10–20 hours.
+- CRM clean-up and routing: 15–40 hours depending on data size. Reporting dashboard: 8–16 hours.
+- Discovery and documentation: 3–6 hours. Testing and hand-over: 10–15% of the build.
+No payment terms in the plan: the next step is always a call; a written proposal follows if they want one.`;
 
 export const pricingForPrompt = () =>
-  toolPricing.map((t) => `- ${t.tool} (${t.category}): ${t.plans}. ${t.usage} Typical: ${t.typical}/month.`).join('\n') + '\n\n' + buildPricing;
+  toolPricing.map((t) => `- ${t.tool} (${t.category}): ${t.plans}. ${t.usage} Typical: ${t.typical}/month.${pricingPages[t.tool] ? ` Pricing page: ${pricingPages[t.tool]}` : ''}`).join('\n') + '\n\n' + buildPricing;

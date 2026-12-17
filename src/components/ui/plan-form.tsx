@@ -14,11 +14,13 @@ type Plan = {
   timeline: string;
   related?: { kind: "case" | "automation"; title: string; href: string; why: string }[];
   problem?: string;           // their problem in one line (overview)
+  intro?: string;             // personal opening, written after reading their site
+  hours?: string;             // estimated build hours (the build price is hours x rate)
   first_three_months?: string; // build + 3 months of tools (overview)
 };
 
 // What the wait looks like: one line at a time, roughly in step with what the model is doing.
-const WAIT = ["Reading your answers", "Matching it to systems I've built", "Choosing the tools", "Pricing the tools and the build", "Writing your plan"];
+const WAIT = ["Reading your answers", "Looking at your website", "Matching it to systems I've built", "Choosing the tools", "Pricing the tools and the build", "Writing your plan"];
 
 const STACK: { group: string; tools: string[] }[] = [
   { group: "CRM", tools: ["HubSpot", "Salesforce", "Pipedrive", "Zoho CRM", "Close", "Attio", "GoHighLevel", "Airtable", "Mostly spreadsheets"] },
@@ -54,7 +56,8 @@ const STEPS = ["problems", "stack", "team", "budget", "details"] as const;
 export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[]; bookingUrl: string; email: string }) {
   const [step, setStep] = useState(0);
   const [a, setA] = useState<Answers>({ problems: [], stack: [], team: "", budget: "", timeline: "" });
-  const [form, setForm] = useState({ description: "", email: "", name: "", company: "", website: "" });
+  const [form, setForm] = useState({ description: "", email: "", name: "", company: "", url: "", website: "" });
+  const [notFit, setNotFit] = useState("");
   const [otherTools, setOtherTools] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
@@ -108,6 +111,7 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok || !data.ok) throw new Error(data.error || "Something went wrong.");
+      setNotFit(data.message ?? "");
       setPlan(data.brief ?? null);
       setEmailed(Boolean(data.emailed));
       store({ plan: data.brief ?? null, emailed: Boolean(data.emailed), email: form.email.trim(), at: Date.now() });
@@ -118,7 +122,7 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
     }
   }
 
-  const reset = () => { store(null); setSavedEmail(""); setStep(0); setState("idle"); setPlan(null); setEmailed(false); setError(""); };
+  const reset = () => { setNotFit(""); store(null); setSavedEmail(""); setStep(0); setState("idle"); setPlan(null); setEmailed(false); setError(""); };
   const to = form.email.trim() || savedEmail;
 
   if (state === "sending") {
@@ -136,7 +140,8 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
     return (
       <div className="pf-card pf-result" aria-live="polite">
         <p className="pf-kicker">{plan ? "A first take" : "Got it"}</p>
-        <h3 className="pf-h" tabIndex={-1} ref={head}>{plan ? plan.headline : "Thanks. Your details are with me."}</h3>
+        <h3 className="pf-h" tabIndex={-1} ref={head}>{plan ? plan.headline : notFit ? "Thanks for reaching out." : "Thanks. Your details are with me."}</h3>
+        {plan?.intro && <p className="pf-intro">{plan.intro}</p>}
         {plan ? (
           <>
             <section className="pf-glance" aria-label="At a glance">
@@ -145,7 +150,7 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
                 {plan.problem && <div className="pf-g-wide"><dt>Your problem</dt><dd>{plan.problem}</dd></div>}
                 <div className="pf-g-wide"><dt>The fix</dt><dd>{plan.headline}</dd></div>
                 <div><dt>Tools</dt><dd>{(() => { const k = plan.stack.filter((t) => t.status === "keep").length, n = plan.stack.length - k; return [k && `${k} you have`, n && `${n} new`].filter(Boolean).join(" · ") || "—"; })()}</dd></div>
-                <div><dt>Build</dt><dd>{plan.budget.build}</dd></div>
+                <div><dt>Build</dt><dd>{plan.budget.build}{plan.hours && <small className="pf-hrs">{plan.hours} h × $35</small>}</dd></div>
                 <div><dt>Tools / month</dt><dd>{plan.budget.tools_monthly}</dd></div>
                 {plan.first_three_months && <div><dt>Build + 3 months</dt><dd>{plan.first_three_months}</dd></div>}
                 <div><dt>First version</dt><dd>{plan.timeline}</dd></div>
@@ -189,7 +194,7 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
             <p className="pf-fine">Written by AI from your answers and my own price list. It's a starting point, not a quote.</p>
           </>
         ) : (
-          <p className="pf-diag">I'll read it and reply to {to} within a working day with how I'd approach it.</p>
+          <p className="pf-diag">{notFit || `I'll read it and reply to ${to} within a working day with how I'd approach it.`}</p>
         )}
         <div className="pf-actions">
           <a className="btn" href={bookingUrl}>Book a call</a>
@@ -270,6 +275,7 @@ export function PlanForm({ problems, bookingUrl, email }: { problems: Problem[];
             <label className="pf-field"><span>Email <small>the full report goes here</small></span><input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
             <label className="pf-field"><span>Name <small>optional</small></span><input autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
             <label className="pf-field"><span>Company <small>optional</small></span><input autoComplete="organization" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
+            <label className="pf-field"><span>Company website <small>optional, I'll look at it to tailor the plan</small></span><input type="text" inputMode="url" autoComplete="url" placeholder="yourcompany.com" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} /></label>
           </div>
           <label className="pf-hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label>
         </div>
