@@ -287,4 +287,30 @@ const ct = s.copyTest;
     }
     });
   </script>
+  <script>
+    // Case mailbox: pick an email from the list, read it on the right. Arrow keys move through the list.
+    document.addEventListener('astro:page-load', () => {
+      document.querySelectorAll('[data-mbx]').forEach((box) => {
+        if (box.dataset.ready) return; box.dataset.ready = '1';
+        const rows = [...box.querySelectorAll('.mb-row')], panes = [...box.querySelectorAll('.mb-pane')];
+        const pick = (i, focus) => {
+          rows.forEach((r, k) => { const on = k === i; r.classList.toggle('on', on); r.setAttribute('aria-selected', String(on)); r.tabIndex = on ? 0 : -1; });
+          panes.forEach((p, k) => { p.hidden = k !== i; });
+          rows[i].classList.remove('unread');
+          if (focus) rows[i].focus();
+        };
+        rows.forEach((r, i) => {
+          r.addEventListener('click', () => pick(i));
+          r.addEventListener('keydown', (e) => {
+            const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+            if (d) { e.preventDefault(); pick((i + d + rows.length) % rows.length, true); }
+          });
+        });
+        box.querySelectorAll('[data-mb-next]').forEach((b) => b.addEventListener('click', () => {
+          const ts = [...b.closest('[data-mb-ai]').querySelectorAll('.mb-ai-t')], cur = ts.findIndex((t) => !t.hidden);
+          ts.forEach((t, k) => { t.hidden = k !== (cur + 1) % ts.length; });
+        }));
+      });
+    });
+  </script>
 </Base>

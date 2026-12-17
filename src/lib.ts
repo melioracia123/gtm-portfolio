@@ -1,3 +1,4 @@
+import { mailboxHtml } from './mailbox';
 import { webcrypto as crypto } from 'node:crypto';
 import type { System, Shot } from './data/types';
 import { problems } from './data/site';
@@ -189,6 +190,7 @@ export function caseBody(s: System, part: 'all' | 'public' | 'private' = 'all'):
   ${signals(s)}
   ${s.nodes ? `<section class="block"><h2>The system <span class="muted">${s.compare ? 'typical outbound vs the signal engine, open any step' : 'open any step'}</span></h2>${workflow(s)}${s.strip ? `<div class="dstrip reveal"><span>${esc(s.strip.title)}</span><ul>${s.strip.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}</section>` : ''}
   ${s.copyTest ? '<!--copytest-->' : ''}
+  ${s.mailbox ? mailboxHtml(s.mailbox) : ''}
   ${s.panel ? `<section class="block"><h2>${esc(s.panel.title)}</h2><div class="cp glass"><p>${mark(s.panel.body)}</p>${s.shots?.[0] ? shotHtml(s.shots[0], s.shotsNote) : ''}</div></section>` : ''}`;
   const kpis = (s.kpis ?? (s.metric ? [s.metric] : [])).map(kpiTileHtml).join('');
   const priv = `

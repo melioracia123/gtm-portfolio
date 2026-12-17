@@ -64,10 +64,6 @@ export default {
       why: 'The proposal arrives while the call is still fresh, and the prospect can sign on the spot.' },
   ],
   strip: { title: 'Also automated', items: ['Internal calls: a short summary and next steps for the team', 'Voucher codes generated in Airtable', 'An MCP server for the LinkedIn platform, to run campaigns from Claude'] },
-  panel: {
-    title: 'What the client sees',
-    body: 'We tried Slack first. Some clients didn\'t want another app, so email became the one channel everyone got. I designed the emails in the agency\'s own brand: a reply alert for every new reply, with a suggested answer, and a weekly report every Monday.',
-  },
   decisions: [
     { title: 'Email over Slack', why: 'Slack was the first plan, but not every client used it. Email reached all of them, in the agency\'s brand.' },
     { title: 'Airtable as the admin panel', why: 'Every onboarding step, voucher and alert is logged in one place, so the team can see where each client is.' },
@@ -85,9 +81,36 @@ export default {
     'LinkedIn accounts disconnected without anyone noticing. A disconnected account sends nothing, and the team found out when a client asked. Now a disconnect sends an alert, and the team asks the client to reconnect.',
     'Clients didn\'t read notifications in the tool. Some never opened the platform, and Slack didn\'t suit everyone. Replies and reports moved to branded email, which every client reads.',
   ],
-  shots: [
-    { src: 'shots/linkedin-agency-reply-alert.webp', caption: 'Reply alert: who replied, what they said, and an AI-suggested answer', alt: 'Branded email titled "Maya replied to your campaign" with the prospect\'s name and role, their LinkedIn reply, a suggested reply written by AI, and buttons to reply in LinkedIn or see the conversation. Sample data.' },
-    { src: 'shots/linkedin-agency-weekly-report.webp', caption: 'Weekly report: the same six numbers for every client, plus leads left per campaign', alt: 'Branded weekly report email with six tiles (connection requests sent, accepted, replies, positive replies, contacts in a sequence, leads left) and a list of campaigns with leads left. Sample data.' },
-  ],
-  shotsNote: 'Illustration, sample data',
+  mailbox: {
+    title: 'What clients and the team got',
+    intro: 'We tried Slack first. Some clients didn\'t want another app, so email became the one channel everyone got, designed in the agency\'s own brand. Clients got a reply alert for every reply and a weekly report. The team got its own report and an alert when an account dropped.',
+    note: 'Illustration, sample data. Names, companies and numbers are made up.',
+    items: [
+      { audience: 'Client', from: 'Reply alert', subject: 'Maya replied to your campaign', preview: 'Thanks for the invite. The date works, but can you send me the agenda first?', time: '09:42',
+        body: { kind: 'reply', name: 'Maya Collins', role: 'Head of Partnerships, Northwind Logistics', campaign: 'Event invitations, Q2', step: 'Step 2 of 4',
+          text: 'Thanks for the invite. The date works, but can you send me the agenda first? I\'d want to bring someone from ops.',
+          suggested: [
+            'Hi Maya, glad the date works. Here\'s the agenda. Bringing someone from ops makes sense, since the second half is about warehouse planning. Should I add them to the guest list?',
+            'Thanks Maya. Agenda attached. Happy to save a seat for your ops lead too, just send me their name.',
+          ] } },
+      { audience: 'Client', from: 'Reply alert', subject: 'Daniel replied to your campaign', preview: 'Happy to share how we plan shifts. Does 15 minutes next week work?', time: '08:15', unread: true,
+        body: { kind: 'reply', name: 'Daniel Ortiz', role: 'Operations Director, Brightway Care', campaign: 'Ops leaders, research questions', step: 'Step 1 of 3',
+          text: 'Interesting question. Happy to share how we plan shifts across our sites. Does 15 minutes next week work?',
+          suggested: [
+            'Thanks Daniel, that would be great. Tuesday or Wednesday afternoon works on my side. Which suits you better?',
+            'Great, thank you. Here\'s my calendar so you can pick a slot that works: 15 minutes is plenty.',
+          ] } },
+      { audience: 'Client', from: 'Weekly report', subject: 'Your week on LinkedIn', preview: '140 requests sent, 46 accepted, 12 replies, 5 positive', time: 'Mon',
+        body: { kind: 'report', week: 'Week 14',
+          kpis: [ { value: '140', label: 'Connection requests sent' }, { value: '46', label: 'Connections accepted' }, { value: '12', label: 'Replies' }, { value: '5', label: 'Positive replies' }, { value: '310', label: 'Contacts in a sequence' }, { value: '420', label: 'Leads left in campaigns' } ],
+          campaigns: [ { name: 'Event invitations, Q2', type: 'Event invites', left: 220, of: 400 }, { name: 'Ops leaders, research questions', type: 'Soft research', left: 160, of: 300 }, { name: 'Founders, soft intro', type: 'Sales', left: 40, of: 300 } ] } },
+      { audience: 'Team', from: 'Internal report', subject: 'All clients, week 14', preview: '2 accounts disconnected, 3 campaigns running low, 2 clients in onboarding', time: 'Mon',
+        body: { kind: 'internal', week: 'week 14', total: '23 client accounts',
+          kpis: [ { value: '23', label: 'Client accounts' }, { value: '2', label: 'LinkedIn disconnected', warn: true }, { value: '3', label: 'Campaigns under 50 leads', warn: true }, { value: '41', label: 'Positive replies, all clients' } ],
+          onboarding: [ { step: 'Welcome email', count: 2 }, { step: 'Sign-up link', count: 1 }, { step: 'Onboarding call booked', count: 2 }, { step: 'Voucher sent', count: 1 } ],
+          accounts: [ { name: 'Client 07', linkedin: 'off', replies: 0, left: 180, of: 400 }, { name: 'Client 19', linkedin: 'off', replies: 1, left: 260, of: 400 }, { name: 'Client 12', linkedin: 'ok', replies: 6, left: 30, of: 300 }, { name: 'Client 03', linkedin: 'ok', replies: 9, left: 45, of: 300 } ] } },
+      { audience: 'Team', from: 'Account alert', subject: 'LinkedIn disconnected: Client 07', preview: 'Nothing is going out from this account. Ask the client to reconnect.', time: 'Sun',
+        body: { kind: 'disconnect', account: 'Client 07', since: 'since Sunday 18:10', steps: [ 'The alert reaches the team the moment the account drops.', 'The team asks the client to log in to the platform and reconnect LinkedIn.', 'The account is flagged in Airtable until it is connected again.' ] } },
+    ],
+  },
 } satisfies System;
