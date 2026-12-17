@@ -11,6 +11,7 @@ export default {
   tools: ['Expandi', 'Make', 'n8n', 'Airtable', 'OpenAI', 'HubSpot', 'Fireflies', 'PandaDoc'],
   status: 'Completed',
   period: '2025–2026',
+  video: { src: 'video/linkedin-agency-suite-walkthrough.mp4', poster: 'video/linkedin-agency-suite-walkthrough.webp' },
   kpis: [
     { value: '23', label: 'client accounts on the white-label platform', source: 'Agency platform, read through the Expandi API' },
     { value: '4', label: 'onboarding steps, each one logged in Airtable', source: 'build' },
